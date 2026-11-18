@@ -23,6 +23,7 @@ use Sabatier\Service\LLM\LLMMessageRole;
  * @property float $cost
  * @property Project|null $project
  * @property Set<Message> $messages
+ * @property Interruption|null $interruption
  * @method void addMessagesObject(Message $object)
  * @method void removeMessagesObject(Message $object)
  * @method void addMessages(Set<Message> $objects)
@@ -34,7 +35,7 @@ final class Conversation extends ManagedObject
 {
     /** @var Dictionary<mixed> */
     public Dictionary $dictionaryRepresentation {
-        get => new Dictionary(["objectID" => $this->objectID, "title" => $this->title, "provider" => $this->provider, "messages" => $this->messages->map(fn(Message $message): Dictionary => $message->dictionaryRepresentation)]);
+        get => new Dictionary(["objectID" => $this->objectID, "title" => $this->title, "provider" => $this->provider, "messages" => $this->messages->map(fn(Message $message): Dictionary => $message->dictionaryRepresentation), "interruption" => $this->interruption?->dictionaryRepresentation]);
     }
     /**
      * The agent loop persists one message per round, so a reply that queried three times arrives as three separate "Used 1 tool" messages. This folds the consecutive rounds that carry no text onto the next assistant message that does, which reads as a single "Used 3 tools". A message with content closes the group — its text and its calls belong together. When the last round is left without a reply (an error, or still in flight), the message carrying it is kept so the block is not lost.

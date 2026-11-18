@@ -7,9 +7,8 @@ namespace App\LLM;
 use JsonSerializable;
 use Override;
 use Sabatier\Service\LLM\LLMRun;
-use Sabatier\Service\LLM\LLMRunStopReason;
 
-/** Run status for the UI, separate from the history sent to the model. */
+/** Run status for the UI, separate from the history sent to the model. The notice of a run that stopped midway comes from the conversation's `Interruption`, which outlives the response. */
 final readonly class RunStatus implements JsonSerializable
 {
     private LLMRun $run;
@@ -20,7 +19,7 @@ final readonly class RunStatus implements JsonSerializable
     }
 
     /**
-     * @return array{stopReason: string, isComplete: bool, isRetryable: ?bool, message: ?string}
+     * @return array{stopReason: string, isComplete: bool, isRetryable: ?bool}
      */
     #[Override]
     public function jsonSerialize(): array
@@ -29,30 +28,6 @@ final readonly class RunStatus implements JsonSerializable
             "stopReason" => $this->run->stopReason->value,
             "isComplete" => $this->run->isComplete,
             "isRetryable" => $this->run->isRetryable,
-            "message" => $this->run->isComplete ? null : $this->message(),
         ];
-    }
-
-    /** A provider failure appends the provider's own words, because the stop reason alone cannot tell a bad key from an unknown model or a rate limit. */
-    private function message(): string
-    {
-        $message = match ($this->run->stopReason) {
-            LLMRunStopReason::done => "The run ended without a complete answer.",
-            LLMRunStopReason::iterationCap => "The iteration limit was reached.",
-            LLMRunStopReason::deadline => "The run time limit was reached.",
-            LLMRunStopReason::providerFailure => "The model provider could not complete the request.",
-            LLMRunStopReason::toolProviderFailure => "The tool provider could not complete the request.",
-            LLMRunStopReason::outputLimit => "The model reached its output limit.",
-            LLMRunStopReason::refusal => "The model declined the request.",
-            LLMRunStopReason::toolCallLimit => "The tool call limit was reached.",
-            LLMRunStopReason::subagentCallLimit => "The subagent call limit was reached.",
-            LLMRunStopReason::inputTokenLimit => "The input token budget was exhausted.",
-            LLMRunStopReason::outputTokenLimit => "The output token budget was exhausted.",
-            LLMRunStopReason::totalTokenLimit => "The total token budget was exhausted.",
-            LLMRunStopReason::writeApprovalRequired => "A tool requires write approval; that call was not executed.",
-            LLMRunStopReason::contextLimit => "The context exceeds the configured limit.",
-        };
-        $failureReason = trim((string)$this->run->failureReason);
-        return $failureReason === "" ? $message : "$message $failureReason";
     }
 }

@@ -39,7 +39,12 @@ type RunStatus = {
     stopReason: string
     isComplete: boolean
     isRetryable: boolean | null
-    message: string | null
+}
+
+// What stopped a run midway, as the conversation stores it until a run completes.
+type Interruption = {
+    stopReason: string
+    message: string
 }
 
 type ChatMessage = {
@@ -63,6 +68,7 @@ export class EditorChatController {
     private selectedModel: string = DEFAULT_MODEL
     private pendingAttachments: File[] = []
     private readonly runStatuses = new Map<string, RunStatus>()
+    private readonly interruptions = new Map<string, Interruption>()
     private isSending = false
     private apps: Promise<Record<string, ChatAppResource>> | null = null
 
@@ -153,6 +159,7 @@ export class EditorChatController {
         const messagesContainer = document.getElementById("chat-messages")
         this.currentConversationID = messagesContainer instanceof HTMLElement ? (messagesContainer.dataset.conversationId ?? null) : null
         this.currentConversationTitle = messagesContainer instanceof HTMLElement ? (messagesContainer.dataset.conversationTitle ?? null) : null
+        this.restoreInterruption(messagesContainer)
 
         if (sendBtn instanceof HTMLButtonElement && sendBtn !== this.currentSendBtn) {
             this.currentSendBtn?.removeEventListener("click", this.onSendClick)
@@ -341,8 +348,9 @@ export class EditorChatController {
                 return
             }
 
-            const data = await response.json() as {objectID: string; title: string; messages: ChatMessage[]; run: RunStatus}
+            const data = await response.json() as {objectID: string; title: string; messages: ChatMessage[]; interruption: Interruption | null; run: RunStatus}
             this.runStatuses.set(String(data.objectID), data.run)
+            this.storeInterruption(String(data.objectID), data.interruption)
             if (!this.currentConversationID) {
                 this.currentConversationID = String(data.objectID)
             }
@@ -403,8 +411,9 @@ export class EditorChatController {
                 this.setStatus("error")
                 return
             }
-            const data = await response.json() as {objectID: string; run: RunStatus}
+            const data = await response.json() as {objectID: string; interruption: Interruption | null; run: RunStatus}
             this.runStatuses.set(String(data.objectID), data.run)
+            this.storeInterruption(String(data.objectID), data.interruption)
             // The continued run may have added tool rounds after messages already on screen, so the conversation is rendered again from the server rather than appended to.
             await this.context.viewNavigator.push(window.location.href)
             this.renderRunStatus()
@@ -878,27 +887,38 @@ export class EditorChatController {
         arrow?.classList.toggle("ai-tool-group__arrow--open", !list.hidden)
     }
 
+    // The stored interruption lives in the page the server renders, so the notice is still there after reopening the conversation or the application.
+    private restoreInterruption(messagesContainer: HTMLElement | null): void {
+        if (!(messagesContainer instanceof HTMLElement) || !this.currentConversationID) return
+        const encoded = messagesContainer.dataset.interruption
+        this.storeInterruption(this.currentConversationID, encoded ? JSON.parse(encoded) as Interruption | null : null)
+    }
+
+    private storeInterruption(conversationID: string, interruption: Interruption | null): void {
+        if (interruption) {
+            this.interruptions.set(conversationID, interruption)
+        } else {
+            this.interruptions.delete(conversationID)
+        }
+    }
+
     private renderRunStatus(): void {
         document.getElementById("chat-run-status")?.remove()
         const run = this.currentConversationID ? this.runStatuses.get(this.currentConversationID) : undefined
-        if (!run) return
-        this.setStatus(run.isComplete ? "done" : "stopped")
-        if (run.isComplete) return
+        const interruption = this.currentConversationID ? this.interruptions.get(this.currentConversationID) : undefined
+        if (run) this.setStatus(run.isComplete ? "done" : "stopped")
+        if (!interruption) return
+        if (!run) this.setStatus("stopped")
         const container = this.messagesContainer()
         if (!container) return
         const notice = document.createElement("div")
         notice.id = "chat-run-status"
         notice.className = "alert alert-warning"
         notice.setAttribute("role", "status")
-        notice.title = run.stopReason
-        notice.textContent = run.message
-        if (run.isRetryable === true) {
-            notice.textContent += " This failure may be transient. Review completed actions before trying again."
-        } else if (run.isRetryable === false) {
-            notice.textContent += " Repeating the same request is not considered recoverable."
-        }
+        notice.title = interruption.stopReason
+        notice.textContent = interruption.message
         // Only where the run stopped midway and the stored history can continue it. Offered even when the failure is not recoverable: the model can be changed before retrying.
-        if (run.stopReason === "providerFailure" || run.stopReason === "deadline") {
+        if (interruption.stopReason === "providerFailure" || interruption.stopReason === "deadline") {
             const retry = document.createElement("button")
             retry.type = "button"
             retry.className = "btn btn-sm btn-outline-warning d-flex align-items-center gap-1 mt-2"

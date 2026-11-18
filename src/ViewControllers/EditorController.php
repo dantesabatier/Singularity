@@ -23,6 +23,7 @@ use App\Model\Attribute;
 use App\Model\CompositeType;
 use App\Model\Configuration;
 use App\Model\Conversation;
+use App\Model\Interruption;
 use App\Model\Entity;
 use App\Model\EntityType;
 use App\Model\FetchIndex;
@@ -68,6 +69,7 @@ use Sabatier\Service\LLM\LLMAgent;
 use Sabatier\Service\LLM\LLMExecutionPolicy;
 use Sabatier\Service\LLM\LLMMessage;
 use Sabatier\Service\LLM\LLMMessageRole;
+use Sabatier\Service\LLM\LLMRun;
 use Sabatier\Service\LLM\LLMToolCall;
 use Sabatier\Service\MCP\MCPInstructionsProvider;
 use Sabatier\Service\MCP\Resources\ResourceRegistry;
@@ -775,11 +777,28 @@ final class EditorController extends ProjectController
         $conversation->inputTokens += $run->inputTokens;
         $conversation->outputTokens += $run->outputTokens;
         $conversation->totalTokens = $conversation->inputTokens + $conversation->outputTokens;
+        $this->recordInterruption($conversation, $run);
         $project->addConversationsObject($conversation);
         $project->selectedConversation = $conversation;
         $this->managedObjectContext->save();
         $data = $conversation->dictionaryRepresentation;
         $data["run"] = new RunStatus($run);
         $this->data = $data;
+    }
+
+    /** The interruption is stored so the notice and its retry are still there when the conversation is opened again, and it is deleted as soon as a run completes. */
+    private function recordInterruption(Conversation $conversation, LLMRun $run): void
+    {
+        $interruption = $conversation->interruption;
+        if ($run->isComplete) {
+            if ($interruption !== null) {
+                $this->managedObjectContext->delete($interruption);
+            }
+            return;
+        }
+        $interruption ??= new Interruption($this->managedObjectContext);
+        $interruption->stopReason = $run->stopReason;
+        $interruption->failureReason = $run->failureReason;
+        $conversation->interruption = $interruption;
     }
 }

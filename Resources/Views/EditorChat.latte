@@ -78,7 +78,7 @@
             </div>
             <span id="ai-status" class="ai-status-pill is-idle">Idle</span>
         </div>
-        <div id="chat-messages" class="scroll-view ai-chat-messages flex-grow-1"{if $selectedConversation} data-conversation-id="{$selectedConversation->objectID|json}" data-conversation-title="{$selectedConversation->title|json}"{/if}>
+        <div id="chat-messages" class="scroll-view ai-chat-messages flex-grow-1"{if $selectedConversation} data-conversation-id="{$selectedConversation->objectID|json}" data-conversation-title="{$selectedConversation->title|json}" data-interruption="{$selectedConversation->interruption?->dictionaryRepresentation|json}"{/if}>
             <div n:if="!$selectedConversation" class="ai-chat-empty">
                 <span class="material-symbols-outlined">auto_awesome</span>
                 <p>Select a conversation or start typing below</p>
