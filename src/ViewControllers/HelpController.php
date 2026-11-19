@@ -72,7 +72,7 @@ final class HelpController extends ViewController
                 "title" => "Application Tools",
                 "pages" => new ArrayClass([
                     new Dictionary(["anchor" => "preferences", "title" => "Preferences", "icon" => "tune"]),
-                    new Dictionary(["anchor" => "copilot", "title" => "AI Copilot", "icon" => "auto_awesome"]),
+                    new Dictionary(["anchor" => "assistant", "title" => "Assistant", "icon" => "auto_awesome"]),
                 ]),
             ]),
         ]);

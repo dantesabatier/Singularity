@@ -75,9 +75,9 @@ final class ToolCallResultTest extends CoreDataTestCase
     }
 
     #[Test]
-    public function chatTemplateCompilesWithPendingToolStates(): void
+    public function assistantTemplateCompilesWithPendingToolStates(): void
     {
-        $compiled = new Engine()->compile(dirname(__DIR__, 2) . "/Resources/Views/EditorChat.latte");
+        $compiled = new Engine()->compile(dirname(__DIR__, 2) . "/Resources/Views/EditorAssistant.latte");
         $this->assertStringContainsString("Not completed", $compiled);
         $this->assertStringContainsString("pendingToolCallCount", $compiled);
     }

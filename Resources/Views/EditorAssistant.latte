@@ -1,9 +1,9 @@
 {templateType App\ViewControllers\EditorController}
-{define editorChat}
-    <div id="ai-chat-panel" class="ai-chat-panel" data-project-object-id="{$project->objectID|json}" data-project-name="{$project->name}" data-ai-provider="{($selectedConversation?->provider ?? $selectedLLMProviderIdentifier) ?? 'anthropic'}" data-ai-model="{$selectedAIModel ?? 'claude-opus-5'}" {if $selectedConversation && !$selectedConversation->messages->isEmpty}data-conversation-locked="true"{/if}>
-        <div class="ai-chat-header">
+{define editorAssistant}
+    <div id="ai-assistant-panel" class="ai-assistant-panel" data-project-object-id="{$project->objectID|json}" data-project-name="{$project->name}" data-ai-provider="{($selectedConversation?->provider ?? $selectedLLMProviderIdentifier) ?? 'anthropic'}" data-ai-model="{$selectedAIModel ?? 'claude-opus-5'}" {if $selectedConversation && !$selectedConversation->messages->isEmpty}data-conversation-locked="true"{/if}>
+        <div class="ai-assistant-header">
             <div class="dropdown">
-                <button class="btn btn-icon ai-chat-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Conversations">
+                <button class="btn btn-icon ai-assistant-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Conversations">
                     <span class="material-symbols-outlined">history</span>
                 </button>
                 <ul class="dropdown-menu">
@@ -33,13 +33,13 @@
                     {/if}
                 </ul>
             </div>
-            <span class="ai-chat-title text-truncate flex-grow-1">{$selectedConversation?->title ?? ""}</span>
+            <span class="ai-assistant-title text-truncate flex-grow-1">{$selectedConversation?->title ?? ""}</span>
             {* Selector de proveedor (secundario y discreto): solo el ícono + caret.
                Queda fijo una vez que la conversación tiene mensajes, porque cambiar de
                proveedor invalidaría el modelo elegido. *}
             <div class="dropdown">
-                <button class="btn ai-provider-picker-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Select AI Provider" id="chat-provider-picker-btn" {if $selectedConversation && !$selectedConversation->messages->isEmpty}disabled{/if}>
-                    <span class="ai-provider-icon" id="chat-provider-icon"></span>
+                <button class="btn ai-provider-picker-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Select AI Provider" id="assistant-provider-picker-btn" {if $selectedConversation && !$selectedConversation->messages->isEmpty}disabled{/if}>
+                    <span class="ai-provider-icon" id="assistant-provider-icon"></span>
                     <span class="material-symbols-outlined" style="font-size: 8px; opacity: 0.5;">expand_more</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end ai-provider-dropdown">
@@ -57,12 +57,12 @@
                momento, incluso con mensajes. Lista solo los modelos del proveedor
                seleccionado; se repuebla desde el TS al cambiar de proveedor. *}
             <div class="dropdown">
-                <button class="btn ai-model-picker-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Select AI Model" id="chat-model-picker-btn">
-                    <span class="ai-model-indicator ai-model-indicator-selected" id="chat-model-indicator"></span>
-                    <span class="ai-model-name" id="chat-model-name">Opus 5</span>
+                <button class="btn ai-model-picker-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Select AI Model" id="assistant-model-picker-btn">
+                    <span class="ai-model-indicator ai-model-indicator-selected" id="assistant-model-indicator"></span>
+                    <span class="ai-model-name" id="assistant-model-name">Opus 5</span>
                     <span class="material-symbols-outlined" style="font-size: 8px; opacity: 0.5;">expand_more</span>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end ai-model-dropdown" id="chat-model-dropdown">
+                <ul class="dropdown-menu dropdown-menu-end ai-model-dropdown" id="assistant-model-dropdown">
                     {foreach $aiProviders as $provider}
                         {foreach $provider->models as $model}
                             <li class="ai-model-option" data-provider="{$provider->identifier}"{if $provider->identifier !== (($selectedConversation?->provider ?? $selectedLLMProviderIdentifier) ?? 'anthropic')} hidden{/if}>
@@ -78,8 +78,8 @@
             </div>
             <span id="ai-status" class="ai-status-pill is-idle">Idle</span>
         </div>
-        <div id="chat-messages" class="scroll-view ai-chat-messages flex-grow-1"{if $selectedConversation} data-conversation-id="{$selectedConversation->objectID|json}" data-conversation-title="{$selectedConversation->title|json}" data-interruption="{$selectedConversation->interruption?->dictionaryRepresentation|json}"{/if}>
-            <div n:if="!$selectedConversation" class="ai-chat-empty">
+        <div id="assistant-messages" class="scroll-view ai-assistant-messages flex-grow-1"{if $selectedConversation} data-conversation-id="{$selectedConversation->objectID|json}" data-conversation-title="{$selectedConversation->title|json}" data-interruption="{$selectedConversation->interruption?->dictionaryRepresentation|json}"{/if}>
+            <div n:if="!$selectedConversation" class="ai-assistant-empty">
                 <span class="material-symbols-outlined">auto_awesome</span>
                 <p>Select a conversation or start typing below</p>
             </div>
@@ -145,20 +145,20 @@
                     {/if}
                 </div>
             {/foreach}
-            <div id="chat-thinking" class="ai-thinking">
+            <div id="assistant-thinking" class="ai-thinking">
                 <span></span><span></span><span></span>
             </div>
         </div>
-        <div class="ai-chat-input-bar flex-shrink-0">
-            <input type="file" id="chat-file-input" accept="image/*" multiple style="display:none">
-            <div id="chat-context" class="ai-context-bar" hidden></div>
-            <div id="chat-attachments" class="ai-attachment-preview"></div>
-            <div class="ai-chat-input-row">
-                <button type="button" id="chat-attach-btn" class="ai-attach-btn" title="Attach image">
+        <div class="ai-assistant-input-bar flex-shrink-0">
+            <input type="file" id="assistant-file-input" accept="image/*" multiple style="display:none">
+            <div id="assistant-context" class="ai-context-bar" hidden></div>
+            <div id="assistant-attachments" class="ai-attachment-preview"></div>
+            <div class="ai-assistant-input-row">
+                <button type="button" id="assistant-attach-btn" class="ai-attach-btn" title="Attach image">
                     <span class="material-symbols-outlined">attach_file</span>
                 </button>
-                <textarea aria-label="chat" id="chat-input" class="ai-chat-textarea" rows="2" placeholder="Ask the AI…"></textarea>
-                <button type="button" id="chat-send-btn" class="ai-send-btn" disabled>
+                <textarea aria-label="Message" id="assistant-input" class="ai-assistant-textarea" rows="2" placeholder="Ask the AI…"></textarea>
+                <button type="button" id="assistant-send-btn" class="ai-send-btn" disabled>
                     <span class="material-symbols-outlined">arrow_upward</span>
                 </button>
             </div>

@@ -68,7 +68,7 @@ export class ViewNavigator {
         return true
     }
 
-    public replaceZones(html: string, url: string, zones = ["content", "inspector-pane", "ai-copilot-pane", "editor-actions-menu", "breadcrumb-list"]): void {
+    public replaceZones(html: string, url: string, zones = ["content", "inspector-pane", "ai-assistant-pane", "editor-actions-menu", "breadcrumb-list"]): void {
         const doc = new DOMParser().parseFromString(html, "text/html")
         const scrollPositions = this.captureScrollPositions()
         for (const id of zones) {

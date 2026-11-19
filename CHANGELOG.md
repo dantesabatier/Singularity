@@ -12,7 +12,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Rector and PHPUnit are the tools this project uses; the other three
   configured linters nothing ran, and a contributor who took them at face
   value got findings no review would ask them to act on.
-- The model-design copilot is explicitly told that `Property` is abstract and must not be created directly; it should create an `Attribute`, `Relationship` or `FetchedProperty` instead.
+- The in-editor AI is called the Assistant everywhere. The sidebar tab said
+  "Chat" while the help, the welcome page and Preferences said "AI Copilot",
+  so one feature read as two. Its actions moved from `/chat` to `/assistant`
+  (`/assistant/retry`, `/assistant/apps`, `/assistant/apps/call`), and the
+  preference that remembers the open sidebar tab is now
+  `editorAssistantEnabled`: an editor that had the tab open starts on the
+  Inspector once.
+- The Assistant is explicitly told that `Property` is abstract and must not be created directly; it should create an `Attribute`, `Relationship` or `FetchedProperty` instead.
 - The Anthropic provider offers Opus 5, Sonnet 5 and Haiku 4.5, and a fresh install starts on Opus 5. A model already chosen in preferences is kept; this is the list a provider carries before anyone edits it.
 
 ### Fixed

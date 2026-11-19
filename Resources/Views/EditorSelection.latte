@@ -9,9 +9,9 @@
 <div id="inspector-pane">
     {include inspector from "Inspector.latte"}
 </div>
-<div id="ai-copilot-pane">
-    {if $isCopilotEnabled}
-        {include editorChat from "EditorChat.latte"}
+<div id="ai-assistant-pane">
+    {if $isAssistantEnabled}
+        {include editorAssistant from "EditorAssistant.latte"}
     {/if}
 </div>
 <ul id="editor-actions-menu">

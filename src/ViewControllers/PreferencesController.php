@@ -20,7 +20,7 @@ use Sabatier\Service\ViewController;
 use const App\AutomaticallyDeleteProjectFoldersPreferencesKey;
 use const App\AutomaticallyDeleteMappingModelFilesPreferencesKey;
 use const App\CompanyNamePreferencesKey;
-use const App\EditorCopilotEnabledPreferencesKey;
+use const App\EditorAssistantEnabledPreferencesKey;
 use const App\EditorSelectedViewPreferencesKey;
 use const App\EditorSplitSizesPreferencesKey;
 use const App\ExportIncludeCommentsPreferencesKey;
@@ -76,10 +76,10 @@ final class PreferencesController extends ViewController
         }
     }
     #[Outlet]
-    public bool $editorCopilotEnabled {
-        get => UserDefaults::standard()->bool(EditorCopilotEnabledPreferencesKey);
+    public bool $editorAssistantEnabled {
+        get => UserDefaults::standard()->bool(EditorAssistantEnabledPreferencesKey);
         set {
-            UserDefaults::standard()->setBool($value, EditorCopilotEnabledPreferencesKey);
+            UserDefaults::standard()->setBool($value, EditorAssistantEnabledPreferencesKey);
         }
     }
     #[Outlet]

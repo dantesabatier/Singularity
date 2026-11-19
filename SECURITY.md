@@ -53,8 +53,8 @@ In scope:
   name, bundle identifier or model name that writes outside the intended
   project directory, and generated `.env` files that land with credentials
   readable beyond the owner.
-- **The AI Copilot and its MCP tools** — prompt content reaching
-  `EditorController::chat` that drives the tools in `src/MCPTools/` into acting
+- **The Assistant and its MCP tools** — prompt content reaching
+  `EditorController::send` that drives the tools in `src/MCPTools/` into acting
   outside the selected project, reading files the agent was not given, or
   exfiltrating the configured provider API key. Model data is untrusted input
   to the agent; a tool that treats it as instruction is in scope.
@@ -69,10 +69,10 @@ Out of scope:
 
 - Anything that assumes an attacker already has the ability to reach the editor
   and use it as intended. Editing models, generating projects and running the
-  copilot is what the editor is for.
+  Assistant is what the editor is for.
 - Findings that require an already-compromised host, a modified deployment or
   local filesystem access.
-- Denial of service through sheer input volume, or by asking the copilot to
+- Denial of service through sheer input volume, or by asking the Assistant to
   spend tokens.
 - The generated project's own security posture once you have modified it. The
   baseline Service application's guarantees are documented in

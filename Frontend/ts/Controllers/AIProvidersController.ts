@@ -341,7 +341,7 @@ export class AIProvidersController extends ViewController {
             editorAIProviders: this.providers,
         }
         if (wasSelected) {
-            // Reassign the default to the first provider with models; if none remain, clear the preferences so they don't point at a deleted provider (the chat falls back to its own defaults).
+            // Reassign the default to the first provider with models; if none remain, clear the preferences so they don't point at a deleted provider (the Assistant falls back to its own defaults).
             const nextProvider = this.providers.find((candidate) => candidate.models.length > 0)
             if (nextProvider) {
                 payload.editorAIProvider = nextProvider.identifier

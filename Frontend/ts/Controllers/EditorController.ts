@@ -1,6 +1,6 @@
 import {ViewController} from "@/Application/ViewController"
 import {EditorSplitViewController} from "@/Controllers/Editor/EditorSplitViewController"
-import {EditorChatController} from "./Editor/EditorChatController"
+import {EditorAssistantController} from "./Editor/EditorAssistantController"
 import {EditorGraphController} from "@/Controllers/Editor/EditorGraphController"
 
 type ManagedReference = {
@@ -27,7 +27,7 @@ type ServiceError = {
 export class EditorController extends ViewController {
     private readonly compositeTypeAttributeValue = "2100"
     private readonly splitController = new EditorSplitViewController(this.context)
-    private readonly copilotController = new EditorChatController(this.context)
+    private readonly assistantController = new EditorAssistantController(this.context)
     private readonly graphController = new EditorGraphController(this.context)
     private readonly onDocumentClick = (event: MouseEvent): void => {
         const target = event.target
@@ -312,7 +312,7 @@ export class EditorController extends ViewController {
 
     // Core Data compares the incoming snapshot with the current one to detect the change, so the relationship travels with its elementary attributes: a body with only the objectID is saved without ever assigning the conversation.
     private projectSelectionSnapshot(projectID: string, conversationID: string): Record<string, unknown> {
-        const panel = document.getElementById("ai-chat-panel")
+        const panel = document.getElementById("ai-assistant-panel")
         const name = panel instanceof HTMLElement ? panel.dataset.projectName : undefined
         return {
             entityName: "Project",
@@ -524,7 +524,7 @@ export class EditorController extends ViewController {
     }
 
     private async newConversation(): Promise<void> {
-        const panel = document.getElementById("ai-chat-panel")
+        const panel = document.getElementById("ai-assistant-panel")
         if (!(panel instanceof HTMLElement)) {
             return
         }
@@ -576,9 +576,9 @@ export class EditorController extends ViewController {
         if (!result?.response) {
             return
         }
-        const panel = document.getElementById("ai-chat-panel")
+        const panel = document.getElementById("ai-assistant-panel")
         const projectID = panel instanceof HTMLElement ? panel.dataset.projectObjectId : null
-        const messagesContainer = document.getElementById("chat-messages")
+        const messagesContainer = document.getElementById("assistant-messages")
         const selectedID = messagesContainer instanceof HTMLElement ? messagesContainer.dataset.conversationId : null
         try {
             if (projectID && selectedID === conversationID) {
@@ -606,7 +606,7 @@ export class EditorController extends ViewController {
 
     private initializeSubcontrollers(): void {
         this.splitController.initialize()
-        this.copilotController.initialize()
+        this.assistantController.initialize()
         this.graphController.initialize()
     }
 }

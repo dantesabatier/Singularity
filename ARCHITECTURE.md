@@ -1,6 +1,6 @@
 # Singularity — Architecture Guide
 
-This document describes how Singularity is built: how a project is opened and scaffolded, how the model is edited and saved, how PHP source is generated from that model, and how the editor's AI copilot operates on the live object graph.
+This document describes how Singularity is built: how a project is opened and scaffolded, how the model is edited and saved, how PHP source is generated from that model, and how the editor's Assistant operates on the live object graph.
 
 Singularity is a [Sabatier Service](../Service/ARCHITECTURE.md) application. Everything the framework provides — the responder chain, attribute routing, the transformer pipeline, `PersistentSpace`, the MCP server — applies here unchanged and is documented there rather than repeated. This guide covers what Singularity adds on top.
 
@@ -17,7 +17,7 @@ The relationship is worth stating plainly: **Singularity was modeled in its own 
 5. [Model Versions and Migration](#5-model-versions-and-migration)
 6. [View Controllers](#6-view-controllers)
 7. [The Frontend](#7-the-frontend)
-8. [The AI Copilot](#8-the-ai-copilot)
+8. [The Assistant](#8-the-assistant)
 9. [MCP Tools](#9-mcp-tools)
 10. [The Electron Shell](#10-the-electron-shell)
 
@@ -39,7 +39,7 @@ Property (base of Attribute, Relationship, FetchedProperty) → AccessControl �
 Two further groups hang off the same model:
 
 - **Mapping** — `ModelMap → EntityMap → PropertyMap`, the editable representation of a Core Data mapping model. Used only for migrations that cannot be inferred (§5).
-- **Copilot** — `Conversation → Message → ToolCall`, plus `Attachment` for images. Conversations persist as managed objects like everything else, with token accounting on the conversation.
+- **Assistant** — `Conversation → Message → ToolCall`, plus `Attachment` for images. Conversations persist as managed objects like everything else, with token accounting on the conversation.
 
 These are managed objects in Singularity's own store. They are *not* the model being edited — that lives in the target project's `.mom` file. Opening a project reads the `.mom` and materializes it into these entities; saving writes it back out.
 
@@ -164,7 +164,7 @@ Seven `ViewController`s and one `Responder`, each declaring its route with `#[En
 | Route | Class | Purpose |
 |-------|-------|---------|
 | `/` | `WelcomeController` | Project list and CRUD (`open`, `create`, `rename`, `remove`) |
-| `/Editor` | `EditorController` | The model editor (`save`, `subclass`, `import`, `reorder`, `version`, `seed`, `localize`, `chat`) |
+| `/Editor` | `EditorController` | The model editor (`save`, `subclass`, `import`, `reorder`, `version`, `seed`, `localize`, `send`) |
 | `/Mapping` | `MappingController` | The mapping-model editor (`upgrade`) |
 | `/Viewer` | `ViewerController` | SQL schema viewer (`export`, `moved`) |
 | `/Preferences` | `PreferencesController` | Preferences and AI provider config (`synchronize`) |
@@ -192,9 +192,9 @@ Dev mode injects the Vite client when `VITE_DEV_SERVER` is set; production reads
 
 ---
 
-## 8. The AI Copilot
+## 8. The Assistant
 
-`EditorController::chat` (`POST /Editor/chat`) runs an agent loop against the live model.
+`EditorController::send` (`POST /assistant`) runs an agent loop against the live model.
 
 The sequence:
 
@@ -213,7 +213,7 @@ The agent runtime itself — loops, budgets, deadlines, write approval, context 
 
 ## 9. MCP Tools
 
-[`src/MCPTools/`](src/MCPTools/) holds Singularity's own tools, discovered automatically by the framework and shared by two callers: the MCP server at `/mcp`, and the in-editor copilot through its `ToolRegistry`.
+[`src/MCPTools/`](src/MCPTools/) holds Singularity's own tools, discovered automatically by the framework and shared by two callers: the MCP server at `/mcp`, and the in-editor Assistant through its `ToolRegistry`.
 
 | Tool | Read-only | Effect |
 |------|-----------|--------|

@@ -1,10 +1,10 @@
 type AppCSP = {connectDomains?: string[]; resourceDomains?: string[]; frameDomains?: string[]; baseUriDomains?: string[]}
 
 /** An interface a tool declares, as `resources/read` answers it. */
-export type ChatAppResource = {uri: string; mimeType: string; text: string; _meta?: {ui?: {csp?: AppCSP; prefersBorder?: boolean}}}
+export type AssistantAppResource = {uri: string; mimeType: string; text: string; _meta?: {ui?: {csp?: AppCSP; prefersBorder?: boolean}}}
 
 /** The stored call whose answer the interface renders. */
-export type ChatAppToolCall = {name: string; input: unknown; result?: string | null; structuredContent?: Record<string, unknown> | null; isError?: boolean}
+export type AssistantAppToolCall = {name: string; input: unknown; result?: string | null; structuredContent?: Record<string, unknown> | null; isError?: boolean}
 
 type JSONRPCMessage = {jsonrpc: "2.0"; id?: number | string; method?: string; params?: Record<string, unknown>; result?: unknown; error?: {code: number; message: string}}
 
@@ -48,14 +48,14 @@ function composeDocument(markup: string, csp?: AppCSP): string {
 }
 
 /**
- * Hosts one MCP App beside a chat answer. The iframe has an opaque origin, so the interface reaches nothing of the
+ * Hosts one MCP App beside an Assistant answer. The iframe has an opaque origin, so the interface reaches nothing of the
  * editor's own: everything it needs it asks for over `postMessage`, and the host decides whether to serve it.
  */
-export class EditorChatAppFrame {
+export class EditorAssistantAppFrame {
     public readonly element: HTMLElement
     private readonly frame: HTMLIFrameElement
     private readonly onMessage = (event: MessageEvent): void => {
-        // The chat is re-rendered on navigation, so a frame no longer in the document stops listening on its own.
+        // The Assistant is re-rendered on navigation, so a frame no longer in the document stops listening on its own.
         if (!this.frame.isConnected) {
             this.disconnect()
             return
@@ -83,7 +83,7 @@ export class EditorChatAppFrame {
         this.notify("ui/notifications/host-context-changed", {theme: this.theme})
     })
 
-    public constructor(private readonly toolCall: ChatAppToolCall, private readonly app: ChatAppResource) {
+    public constructor(private readonly toolCall: AssistantAppToolCall, private readonly app: AssistantAppResource) {
         // The frame is always the host's, since it carries the header; `prefersBorder` adds no second one.
         this.element = document.createElement("div")
         this.element.className = "ai-app"
@@ -203,7 +203,7 @@ export class EditorChatAppFrame {
     }
 
     private async callTool(name: string, args: unknown): Promise<unknown> {
-        const response = await fetch("/chat/apps/call", {
+        const response = await fetch("/assistant/apps/call", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json; charset=utf-8",

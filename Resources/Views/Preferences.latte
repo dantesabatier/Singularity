@@ -88,7 +88,7 @@
                                         <span class="material-symbols-outlined me-1">add</span> Add Provider
                                     </button>
                                 </div>
-                                <p class="text-muted small mb-3">Click a model to set it as default in chat.</p>
+                                <p class="text-muted small mb-3">Click a model to set it as default in the Assistant.</p>
                                 <div id="providers-list" class="d-flex flex-column gap-2 mb-3">
                                     {foreach $aiProviders as $provider}
                                         <div class="provider-card" data-provider="{$provider->redactedDictionaryRepresentation|json}">

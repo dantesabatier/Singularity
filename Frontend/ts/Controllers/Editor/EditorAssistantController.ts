@@ -10,7 +10,7 @@ import xml from "highlight.js/lib/languages/xml"
 import css from "highlight.js/lib/languages/css"
 import sql from "highlight.js/lib/languages/sql"
 import DOMPurify from "dompurify"
-import {ChatAppResource, ChatAppToolCall, EditorChatAppFrame} from "@/Controllers/Editor/EditorChatAppFrame"
+import {AssistantAppResource, AssistantAppToolCall, EditorAssistantAppFrame} from "@/Controllers/Editor/EditorAssistantAppFrame"
 
 let languagesRegistered = false
 
@@ -33,7 +33,7 @@ function registerHighlightLanguages(): void {
     hljs.registerAliases(["sh", "shell", "zsh"], {languageName: "bash"})
 }
 
-type ChatToolCall = {id: string; name: string; input: unknown; result?: string | null; structuredContent?: Record<string, unknown> | null; isError?: boolean; status?: number}
+type AssistantToolCall = {id: string; name: string; input: unknown; result?: string | null; structuredContent?: Record<string, unknown> | null; isError?: boolean; status?: number}
 
 type RunStatus = {
     stopReason: string
@@ -47,11 +47,11 @@ type Interruption = {
     message: string
 }
 
-type ChatMessage = {
+type AssistantMessage = {
     objectID?: string | null
     role: "user" | "assistant" | "tool"
     content: string | null
-    toolCalls?: ChatToolCall[] | null
+    toolCalls?: AssistantToolCall[] | null
     toolCallId?: string | null
     images?: Array<{ name: string; mimeType: string; data: string }>
     thumbnailURLs?: string[]
@@ -60,7 +60,7 @@ type ChatMessage = {
 const DEFAULT_PROVIDER = "anthropic"
 const DEFAULT_MODEL = "claude-opus-5"
 
-export class EditorChatController {
+export class EditorAssistantController {
     private currentConversationID: string | null = null
     private currentConversationTitle: string | null = null
     private currentProjectID: string | null = null
@@ -70,7 +70,7 @@ export class EditorChatController {
     private readonly runStatuses = new Map<string, RunStatus>()
     private readonly interruptions = new Map<string, Interruption>()
     private isSending = false
-    private apps: Promise<Record<string, ChatAppResource>> | null = null
+    private apps: Promise<Record<string, AssistantAppResource>> | null = null
 
     private readonly onSendClick = (): void => {
         void this.sendMessage()
@@ -136,7 +136,7 @@ export class EditorChatController {
     }
 
     public initialize(): void {
-        if (!document.getElementById("ai-chat-panel")) {
+        if (!document.getElementById("ai-assistant-panel")) {
             return
         }
         this.bindElements()
@@ -151,12 +151,12 @@ export class EditorChatController {
     }
 
     private bindElements(): void {
-        const sendBtn = document.getElementById("chat-send-btn")
-        const input = document.getElementById("chat-input")
-        const panel = document.getElementById("ai-chat-panel")
+        const sendBtn = document.getElementById("assistant-send-btn")
+        const input = document.getElementById("assistant-input")
+        const panel = document.getElementById("ai-assistant-panel")
         const projectObjectID = panel instanceof HTMLElement ? (panel.dataset.projectObjectId ?? "") : ""
         this.currentProjectID = projectObjectID || null
-        const messagesContainer = document.getElementById("chat-messages")
+        const messagesContainer = document.getElementById("assistant-messages")
         this.currentConversationID = messagesContainer instanceof HTMLElement ? (messagesContainer.dataset.conversationId ?? null) : null
         this.currentConversationTitle = messagesContainer instanceof HTMLElement ? (messagesContainer.dataset.conversationTitle ?? null) : null
         this.restoreInterruption(messagesContainer)
@@ -174,20 +174,20 @@ export class EditorChatController {
             this.currentInput = input
         }
 
-        const fileInput = document.getElementById("chat-file-input")
+        const fileInput = document.getElementById("assistant-file-input")
         if (fileInput instanceof HTMLInputElement && fileInput !== this.currentFileInput) {
             this.currentFileInput?.removeEventListener("change", this.onFileInputChange)
             fileInput.addEventListener("change", this.onFileInputChange)
             this.currentFileInput = fileInput
         }
-        const attachBtn = document.getElementById("chat-attach-btn")
+        const attachBtn = document.getElementById("assistant-attach-btn")
         if (attachBtn && attachBtn !== this.currentAttachBtn) {
             this.currentAttachBtn?.removeEventListener("click", this.onAttachClick)
             attachBtn.addEventListener("click", this.onAttachClick)
             this.currentAttachBtn = attachBtn
         }
 
-        const messages = document.getElementById("chat-messages")
+        const messages = document.getElementById("assistant-messages")
         if (messages && messages !== this.currentMessages) {
             this.currentMessages?.removeEventListener("click", this.onMessagesClick)
             messages.addEventListener("click", this.onMessagesClick)
@@ -198,7 +198,7 @@ export class EditorChatController {
     }
 
     private loadSelectionsFromDOM(): void {
-        const panel = document.getElementById("ai-chat-panel")
+        const panel = document.getElementById("ai-assistant-panel")
         if (!(panel instanceof HTMLElement)) {
             return
         }
@@ -235,11 +235,11 @@ export class EditorChatController {
 
         const providerBtn = document.querySelector<HTMLElement>(`.ai-provider-item[data-provider="${provider}"]`)
         const label = providerBtn?.dataset.label ?? provider
-        const icon = document.getElementById("chat-provider-icon")
+        const icon = document.getElementById("assistant-provider-icon")
         if (icon) {
             icon.textContent = label.charAt(0)
         }
-        const pickerBtn = document.getElementById("chat-provider-picker-btn")
+        const pickerBtn = document.getElementById("assistant-provider-picker-btn")
         if (pickerBtn) {
             pickerBtn.title = label
         }
@@ -247,7 +247,7 @@ export class EditorChatController {
         // The model menu must only offer this provider's models.
         let firstModelOfProvider: string | null = null
         let currentStillValid = false
-        document.querySelectorAll<HTMLElement>("#chat-model-dropdown .ai-model-option").forEach((option) => {
+        document.querySelectorAll<HTMLElement>("#assistant-model-dropdown .ai-model-option").forEach((option) => {
             const matches = option.dataset.provider === provider
             option.hidden = !matches
             if (matches) {
@@ -275,14 +275,14 @@ export class EditorChatController {
         const modelBtn = document.querySelector<HTMLElement>(`.ai-model-item[data-model="${model}"]`)
         const label = modelBtn?.dataset.label ?? model
 
-        const nameEl = document.getElementById("chat-model-name")
+        const nameEl = document.getElementById("assistant-model-name")
         if (nameEl) {
             nameEl.textContent = label
         }
-        document.querySelectorAll<HTMLElement>("#chat-model-dropdown .ai-model-item").forEach((item) => {
+        document.querySelectorAll<HTMLElement>("#assistant-model-dropdown .ai-model-item").forEach((item) => {
             item.querySelector(".ai-model-item-dot")?.classList.toggle("ai-model-item-dot-selected", item.dataset.model === model)
         })
-        document.getElementById("chat-model-indicator")?.classList.add("ai-model-indicator-selected")
+        document.getElementById("assistant-model-indicator")?.classList.add("ai-model-indicator-selected")
         if (persist) {
             void this.context.actionDispatcher.dispatch("Synchronize", {
                 editorAIModel: model,
@@ -294,7 +294,7 @@ export class EditorChatController {
         if (this.isSending) {
             return
         }
-        const input = document.getElementById("chat-input")
+        const input = document.getElementById("assistant-input")
         if (!(input instanceof HTMLTextAreaElement)) {
             return
         }
@@ -305,7 +305,7 @@ export class EditorChatController {
         this.isSending = true
         input.value = ""
         if (this.currentConversationID) this.runStatuses.delete(this.currentConversationID)
-        document.getElementById("chat-run-status")?.remove()
+        document.getElementById("assistant-run-status")?.remove()
         this.setStatus("thinking")
 
         const thumbnailURLs = this.pendingAttachments.map(f => URL.createObjectURL(f))
@@ -333,7 +333,7 @@ export class EditorChatController {
         }
 
         try {
-            const response = await fetch("/chat", {
+            const response = await fetch("/assistant", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json; charset=utf-8",
@@ -348,14 +348,14 @@ export class EditorChatController {
                 return
             }
 
-            const data = await response.json() as {objectID: string; title: string; messages: ChatMessage[]; interruption: Interruption | null; run: RunStatus}
+            const data = await response.json() as {objectID: string; title: string; messages: AssistantMessage[]; interruption: Interruption | null; run: RunStatus}
             this.runStatuses.set(String(data.objectID), data.run)
             this.storeInterruption(String(data.objectID), data.interruption)
             if (!this.currentConversationID) {
                 this.currentConversationID = String(data.objectID)
             }
             this.currentConversationTitle = data.title
-            const titleEl = document.querySelector(".ai-chat-title")
+            const titleEl = document.querySelector(".ai-assistant-title")
             if (titleEl) {
                 titleEl.textContent = data.title
             }
@@ -389,10 +389,10 @@ export class EditorChatController {
         }
         this.isSending = true
         this.runStatuses.delete(this.currentConversationID)
-        document.getElementById("chat-run-status")?.remove()
+        document.getElementById("assistant-run-status")?.remove()
         this.setStatus("thinking")
         try {
-            const response = await fetch("/chat/retry", {
+            const response = await fetch("/assistant/retry", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json; charset=utf-8",
@@ -580,7 +580,7 @@ export class EditorChatController {
     }
 
     private renderAttachmentChips(): void {
-        const container = document.getElementById("chat-attachments")
+        const container = document.getElementById("assistant-attachments")
         if (!container) {
             return
         }
@@ -614,7 +614,7 @@ export class EditorChatController {
     }
 
     private clearAttachmentChips(): void {
-        const container = document.getElementById("chat-attachments")
+        const container = document.getElementById("assistant-attachments")
         if (container) {
             container.innerHTML = ""
         }
@@ -664,8 +664,8 @@ export class EditorChatController {
     }
 
     private messagesContainer(): HTMLElement | null {
-        const container = document.getElementById("chat-messages")
-        container?.querySelector(".ai-chat-empty")?.remove()
+        const container = document.getElementById("assistant-messages")
+        container?.querySelector(".ai-assistant-empty")?.remove()
         return container
     }
 
@@ -685,7 +685,7 @@ export class EditorChatController {
     }
 
     private insertBeforeThinking(container: HTMLElement, wrapper: HTMLElement): void {
-        container.insertBefore(wrapper, document.getElementById("chat-thinking"))
+        container.insertBefore(wrapper, document.getElementById("assistant-thinking"))
     }
 
     private async reloadSelectedConversation(): Promise<void> {
@@ -694,7 +694,7 @@ export class EditorChatController {
         await this.context.viewNavigator.navigatePartial(nextUrl)
     }
 
-    private appendMessageBubble(message: ChatMessage): HTMLElement | undefined {
+    private appendMessageBubble(message: AssistantMessage): HTMLElement | undefined {
         if (message.role === "tool") {
             return undefined
         }
@@ -756,21 +756,21 @@ export class EditorChatController {
         return wrapper
     }
 
-    // The interfaces are few and fixed for the session, so they are asked for once; without them the chat is still whole, and the calls show in their group as before.
-    private loadApps(): Promise<Record<string, ChatAppResource>> {
-        this.apps ??= fetch("/chat/apps", {
+    // The interfaces are few and fixed for the session, so they are asked for once; without them the Assistant is still whole, and the calls show in their group as before.
+    private loadApps(): Promise<Record<string, AssistantAppResource>> {
+        this.apps ??= fetch("/assistant/apps", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json; charset=utf-8",
                 "X-Requested-With": "XmlHttpRequest",
             },
             body: "{}",
-        }).then(response => response.ok ? response.json() as Promise<Record<string, ChatAppResource>> : {}).catch(() => ({}))
+        }).then(response => response.ok ? response.json() as Promise<Record<string, AssistantAppResource>> : {}).catch(() => ({}))
         return this.apps
     }
 
     // A call that answered with data leaves a slot, as the server-rendered history does; it becomes an interface once the tool turns out to declare one.
-    private appendAppSlots(wrapper: HTMLElement, toolCalls: ChatToolCall[]): void {
+    private appendAppSlots(wrapper: HTMLElement, toolCalls: AssistantToolCall[]): void {
         for (const call of toolCalls) {
             if (call.structuredContent && !call.isError) {
                 const slot = document.createElement("div")
@@ -785,13 +785,13 @@ export class EditorChatController {
     private async mountApps(): Promise<void> {
         const apps = await this.loadApps()
         for (const message of this.messagesContainer()?.querySelectorAll(".ai-msg") ?? []) {
-            const slots = [...message.querySelectorAll<HTMLElement>(":scope > .ai-app-slot")].map(slot => ({slot, call: JSON.parse(slot.dataset.toolCall ?? "{}") as ChatAppToolCall}))
+            const slots = [...message.querySelectorAll<HTMLElement>(":scope > .ai-app-slot")].map(slot => ({slot, call: JSON.parse(slot.dataset.toolCall ?? "{}") as AssistantAppToolCall}))
             // A round that called the same tool several times was refining it: only its last answer is shown, not one interface per attempt.
             const last = new Map(slots.filter(({call}) => apps[call.name]).map(({slot, call}) => [call.name, slot]))
             for (const {slot, call} of slots) {
                 const app = apps[call.name]
                 if (app && last.get(call.name) === slot) {
-                    slot.replaceWith(new EditorChatAppFrame(call, app).element)
+                    slot.replaceWith(new EditorAssistantAppFrame(call, app).element)
                 } else {
                     slot.remove()
                 }
@@ -800,10 +800,10 @@ export class EditorChatController {
     }
 
     // The agent loop persists one message per round, so a reply that queried three times arrives as three "Used 1 tool" messages; consecutive text-less rounds are folded onto the next assistant message that carries text, showing a single "Used 3 tools". A message with content closes the group, keeping its text and calls together, and if the last round ends without a reply (error or still in flight) the carrier message is kept so the block is not lost.
-    private groupToolCallRounds(messages: ChatMessage[]): ChatMessage[] {
-        const grouped: ChatMessage[] = []
-        let pending: NonNullable<ChatMessage["toolCalls"]> = []
-        let carrier: ChatMessage | null = null
+    private groupToolCallRounds(messages: AssistantMessage[]): AssistantMessage[] {
+        const grouped: AssistantMessage[] = []
+        let pending: NonNullable<AssistantMessage["toolCalls"]> = []
+        let carrier: AssistantMessage | null = null
         for (const msg of messages) {
             if (msg.role === "assistant" && !msg.content) {
                 pending.push(...(msg.toolCalls ?? []))
@@ -827,7 +827,7 @@ export class EditorChatController {
         return grouped
     }
 
-    private buildToolGroup(toolCalls: ChatToolCall[]): HTMLElement {
+    private buildToolGroup(toolCalls: AssistantToolCall[]): HTMLElement {
         const group = document.createElement("div")
         group.className = "ai-tool-group"
 
@@ -870,7 +870,7 @@ export class EditorChatController {
 
     private lockProviderPicker(): void {
         // The provider is locked once the conversation has messages; the model stays free, since changing provider would invalidate the chosen model.
-        const btn = document.getElementById("chat-provider-picker-btn")
+        const btn = document.getElementById("assistant-provider-picker-btn")
         if (btn instanceof HTMLButtonElement && !btn.disabled) {
             btn.disabled = true
             btn.title = "Provider locked for this conversation"
@@ -903,7 +903,7 @@ export class EditorChatController {
     }
 
     private renderRunStatus(): void {
-        document.getElementById("chat-run-status")?.remove()
+        document.getElementById("assistant-run-status")?.remove()
         const run = this.currentConversationID ? this.runStatuses.get(this.currentConversationID) : undefined
         const interruption = this.currentConversationID ? this.interruptions.get(this.currentConversationID) : undefined
         if (run) this.setStatus(run.isComplete ? "done" : "stopped")
@@ -912,7 +912,7 @@ export class EditorChatController {
         const container = this.messagesContainer()
         if (!container) return
         const notice = document.createElement("div")
-        notice.id = "chat-run-status"
+        notice.id = "assistant-run-status"
         notice.className = "alert alert-warning"
         notice.setAttribute("role", "status")
         notice.title = interruption.stopReason
@@ -937,18 +937,18 @@ export class EditorChatController {
             statusEl.classList.add(`is-${state}`)
             statusEl.textContent = ({"idle": "Idle", "thinking": "Thinking…", "error": "Error", "done": "Done", "stopped": "Incomplete"})[state]
         }
-        const thinkingEl = document.getElementById("chat-thinking")
+        const thinkingEl = document.getElementById("assistant-thinking")
         const isRunning = state === "thinking"
         if (thinkingEl) {
             thinkingEl.classList.toggle("is-visible", isRunning)
             if (isRunning) {
-                const container = document.getElementById("chat-messages")
+                const container = document.getElementById("assistant-messages")
                 if (container) {
                     container.scrollTop = container.scrollHeight
                 }
             }
         }
-        const sendBtn = document.getElementById("chat-send-btn")
+        const sendBtn = document.getElementById("assistant-send-btn")
         if (sendBtn instanceof HTMLButtonElement) {
             const icon = sendBtn.querySelector<HTMLElement>(".material-symbols-outlined")
             if (state === "thinking") {
@@ -962,7 +962,7 @@ export class EditorChatController {
     }
 
     private updateContextIndicator(): void {
-        const bar = document.getElementById("chat-context")
+        const bar = document.getElementById("assistant-context")
         if (!bar) return
         const urlParams = new URLSearchParams(window.location.search)
         const keys: Array<{ key: string; label: string; icon: string }> = [
@@ -981,8 +981,8 @@ export class EditorChatController {
     }
 
     private updateSendButton(): void {
-        const sendBtn = document.getElementById("chat-send-btn")
-        const input = document.getElementById("chat-input")
+        const sendBtn = document.getElementById("assistant-send-btn")
+        const input = document.getElementById("assistant-input")
         if (sendBtn instanceof HTMLButtonElement) {
             const hasContent = (input instanceof HTMLTextAreaElement && input.value.trim().length > 0)
                 || this.pendingAttachments.length > 0
@@ -991,7 +991,7 @@ export class EditorChatController {
     }
 
     private renderServerMessages(): void {
-        const container = document.getElementById("chat-messages")
+        const container = document.getElementById("assistant-messages")
         if (!container) {
             return
         }
@@ -1008,7 +1008,7 @@ export class EditorChatController {
     }
 
     private scrollToBottom(): void {
-        const container = document.getElementById("chat-messages")
+        const container = document.getElementById("assistant-messages")
         if (!container) {
             return
         }

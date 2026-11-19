@@ -88,7 +88,7 @@ use Sabatier\Service\MCP\Tools\ToolRegistry;
 use Sabatier\Service\NotFoundException;
 use Sabatier\Service\Outlet;
 use Throwable;
-use const App\EditorCopilotEnabledPreferencesKey;
+use const App\EditorAssistantEnabledPreferencesKey;
 use const App\EditorGraphViewValue;
 use const App\EditorSelectedViewPreferencesKey;
 use const App\EditorSplitSizesPreferencesKey;
@@ -127,10 +127,10 @@ final class EditorController extends ProjectController
         }
     }
     #[Outlet]
-    public bool $isCopilotEnabled {
-        get => UserDefaults::standard()->bool(EditorCopilotEnabledPreferencesKey);
+    public bool $isAssistantEnabled {
+        get => UserDefaults::standard()->bool(EditorAssistantEnabledPreferencesKey);
         set {
-            UserDefaults::standard()->setBool($value, EditorCopilotEnabledPreferencesKey);
+            UserDefaults::standard()->setBool($value, EditorAssistantEnabledPreferencesKey);
         }
     }
     #[Outlet]
@@ -152,7 +152,7 @@ final class EditorController extends ProjectController
     private(set) ArrayClass $aiProviders {
         get => $this->aiProviders ??= Provider::all();
     }
-    /** @var ArrayClass<string> The tools whose answers the chat renders in an interface of their own. */
+    /** @var ArrayClass<string> The tools whose answers the Assistant renders in an interface of their own. */
     #[Outlet]
     private(set) ArrayClass $appToolNames {
         get => $this->appToolNames ??= $this->appResources->keys;
@@ -637,8 +637,8 @@ final class EditorController extends ProjectController
     /**
      * @throws Throwable
      */
-    #[Action(transformers: [JSONTransformer::class])]
-    public function chat(): void
+    #[Action(HTTPRequestMethod::post, "/assistant", [JSONTransformer::class])]
+    public function send(): void
     {
         $parameters = $this->request->parameters;
         /** @var string $content */
@@ -673,7 +673,7 @@ final class EditorController extends ProjectController
      *
      * @throws Throwable
      */
-    #[Action(HTTPRequestMethod::post, "/chat/retry", [JSONTransformer::class])]
+    #[Action(HTTPRequestMethod::post, "/assistant/retry", [JSONTransformer::class])]
     public function retry(): void
     {
         $conversation = $this->conversation();
@@ -682,8 +682,8 @@ final class EditorController extends ProjectController
         $this->run($conversation);
     }
 
-    /** Answers with the interfaces the tools declare, by tool name: the markup the chat renders beside an answer. They travel together because they are few and the chat does not know which it needs until it shows the calls. */
-    #[Action(HTTPRequestMethod::post, "/chat/apps", [JSONTransformer::class])]
+    /** Answers with the interfaces the tools declare, by tool name: the markup the Assistant renders beside an answer. They travel together because they are few and the Assistant does not know which it needs until it shows the calls. */
+    #[Action(HTTPRequestMethod::post, "/assistant/apps", [JSONTransformer::class])]
     public function apps(): void
     {
         $this->data = $this->appResources;
@@ -694,7 +694,7 @@ final class EditorController extends ProjectController
      *
      * @throws Throwable
      */
-    #[Action(HTTPRequestMethod::post, "/chat/apps/call", [JSONTransformer::class])]
+    #[Action(HTTPRequestMethod::post, "/assistant/apps/call", [JSONTransformer::class])]
     public function callApp(): void
     {
         $parameters = $this->request->parameters;

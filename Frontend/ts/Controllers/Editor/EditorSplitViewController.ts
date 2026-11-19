@@ -11,7 +11,7 @@ type SplitInstance = {
 
 export class EditorSplitViewController {
     private splitInstance: SplitInstance | null = null
-    private isCopilotEnabled = false
+    private isAssistantEnabled = false
     private currentContainer: HTMLElement | null = null
     private sidebarTabAbortController: AbortController | null = null
 
@@ -23,7 +23,7 @@ export class EditorSplitViewController {
         if (!(container instanceof HTMLElement)) {
             return
         }
-        this.isCopilotEnabled = container.dataset.copilotEnabled === "true"
+        this.isAssistantEnabled = container.dataset.assistantEnabled === "true"
         this.updateSidebarMode()
         this.sidebarTabAbortController?.abort()
         this.sidebarTabAbortController = new AbortController()
@@ -31,7 +31,7 @@ export class EditorSplitViewController {
         document.querySelectorAll<HTMLButtonElement>("[data-sidebar-tab]").forEach(btn => {
             btn.addEventListener("click", () => {
                 const target = btn.dataset.sidebarTab
-                if (target === "inspector" || target === "chat") {
+                if (target === "inspector" || target === "assistant") {
                     void this.selectSidebarTab(target)
                 }
             }, {signal})
@@ -58,15 +58,15 @@ export class EditorSplitViewController {
         this.togglePanel("sidebar")
     }
 
-    public async selectSidebarTab(tab: "inspector" | "chat"): Promise<void> {
+    public async selectSidebarTab(tab: "inspector" | "assistant"): Promise<void> {
         if (!this.supportsCurrentView()) {
             return
         }
-        this.isCopilotEnabled = tab === "chat"
+        this.isAssistantEnabled = tab === "assistant"
         this.updateSidebarMode()
         this.updateToggleButtons()
         await this.context.actionDispatcher.dispatch("Synchronize", {
-            editorCopilotEnabled: this.isCopilotEnabled,
+            editorAssistantEnabled: this.isAssistantEnabled,
         })
     }
 
@@ -135,16 +135,16 @@ export class EditorSplitViewController {
 
     private updateSidebarMode(): void {
         const inspectorPane = document.getElementById("inspector-pane")
-        const aiPane = document.getElementById("ai-copilot-pane")
+        const aiPane = document.getElementById("ai-assistant-pane")
         if (!(inspectorPane instanceof HTMLElement) || !(aiPane instanceof HTMLElement)) {
             return
         }
-        inspectorPane.style.display = this.isCopilotEnabled ? "none" : "block"
-        aiPane.style.display = this.isCopilotEnabled ? "block" : "none"
+        inspectorPane.style.display = this.isAssistantEnabled ? "none" : "block"
+        aiPane.style.display = this.isAssistantEnabled ? "block" : "none"
         document.querySelectorAll<HTMLButtonElement>("[data-sidebar-tab]").forEach(btn => {
             const isActive =
-                (btn.dataset.sidebarTab === "chat" && this.isCopilotEnabled) ||
-                (btn.dataset.sidebarTab === "inspector" && !this.isCopilotEnabled)
+                (btn.dataset.sidebarTab === "assistant" && this.isAssistantEnabled) ||
+                (btn.dataset.sidebarTab === "inspector" && !this.isAssistantEnabled)
             btn.classList.toggle("active", isActive)
         })
     }

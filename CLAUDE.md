@@ -67,7 +67,7 @@ public ArrayClass $projects { get { /* auto-injected lazy property */ } }
 
 The eight controllers in `src/ViewControllers/`:
 - `WelcomeController` — root `/`, project CRUD (`open`, `create`, `rename`, `remove`)
-- `EditorController` — `/Editor`, the main editor interface, model editing, code generation, and the AI Copilot (`save`, `subclass`, `import`, `reorder`, `chat`)
+- `EditorController` — `/Editor`, the main editor interface, model editing, code generation, and the Assistant (`save`, `subclass`, `import`, `reorder`, `send`)
 - `ViewerController` — `/Viewer`, the SQL Schema Viewer (`export`, `moved`)
 - `PreferencesController` — `/Preferences`, app-wide settings and AI provider config (`synchronize`)
 - `HelpController` — `/Help`, the structured Help book (5 sections, 15 pages under `Resources/Views/HelpPages/`)
@@ -158,11 +158,11 @@ Server-rendered with **Latte** (`latte/latte`). Templates live in `Resources/Vie
 ### Code Generation Pipeline
 `src/Bundles/` handles project scaffolding and updates. `src/FileWriters/` generates actual PHP files (managed object subclasses, delegates, `.env`, `.mom` model files). Writers use an AST-style `ClassFileAssembler` rather than string templates.
 
-### AI Copilot
-The in-editor AI Copilot is driven by `EditorController::chat` (`POST /Editor/chat`) and lives in `src/LLM/` and `src/MCPTools/`. There is no `ModelPatch`/`*PatchProcessor` pipeline — it runs an agent loop:
+### Assistant
+The in-editor Assistant is driven by `EditorController::send` (`POST /assistant`) and lives in `src/LLM/` and `src/MCPTools/`. There is no `ModelPatch`/`*PatchProcessor` pipeline — it runs an agent loop:
 
 - `src/LLM/Provider.php` resolves the configured provider (Anthropic and others) and builds the client for the selected model.
-- `EditorController::chat` assembles the `LLMMessage` history, builds a system prompt via `buildSystemPrompt` (which injects the selected project/entity/property context plus `MCPInstructionsProvider` output), then runs `Sabatier\Service\LLM\LLMAgent` with a `ToolRegistry`.
+- `EditorController::send` assembles the `LLMMessage` history, builds a system prompt via `buildSystemPrompt` (which injects the selected project/entity/property context plus `MCPInstructionsProvider` output), then runs `Sabatier\Service\LLM\LLMAgent` with a `ToolRegistry`.
 - The agent's tools are the MCP tools in `src/MCPTools/` — `DesignModelTool`, `GenerateSubclassesTool`, `SaveProjectTool` — resolved and registered through `ToolResolver`. They operate directly on the live managed objects.
 - Conversations persist as `Conversation → Message → ToolCall` managed objects, with input/output token accounting on the conversation.
 

@@ -762,10 +762,10 @@ button {
 }
 
 /* ============================================
-   8.5 AI Chat Panel
+   8.5 AI Assistant Panel
    ============================================ */
 
-.ai-chat-panel {
+.ai-assistant-panel {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -773,7 +773,7 @@ button {
 
 /* Header */
 
-.ai-chat-header {
+.ai-assistant-header {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -790,7 +790,7 @@ button {
 }
 
 
-.ai-chat-icon-btn {
+.ai-assistant-icon-btn {
   width: 22px;
   height: 22px;
   padding: 0;
@@ -805,7 +805,7 @@ button {
   flex-shrink: 0;
 }
 
-.ai-chat-icon-btn:hover {
+.ai-assistant-icon-btn:hover {
   background-color: var(--bg-hover);
   color: var(--text-primary);
 }
@@ -830,7 +830,7 @@ button {
   }
 }
 
-.ai-chat-title {
+.ai-assistant-title {
   font-size: 11px;
   color: var(--text-secondary);
   min-width: 0;
@@ -1176,7 +1176,7 @@ button {
 
 /* Empty state */
 
-.ai-chat-empty {
+.ai-assistant-empty {
   display: flex;
   flex-grow: 1;
   flex-direction: column;
@@ -1188,13 +1188,13 @@ button {
   text-align: center;
 }
 
-.ai-chat-empty .material-symbols-outlined {
+.ai-assistant-empty .material-symbols-outlined {
   font-size: 22px;
   opacity: 0.3;
   margin-bottom: 4px;
 }
 
-.ai-chat-empty p {
+.ai-assistant-empty p {
   font-size: 11px;
   margin: 0;
   line-height: 1.5;
@@ -1202,7 +1202,7 @@ button {
 
 /* Messages */
 
-.ai-chat-messages {
+.ai-assistant-messages {
   overflow-y: auto;
   padding: 8px;
   display: flex;
@@ -1213,7 +1213,7 @@ button {
   transition: scrollbar-color 0.3s;
 }
 
-.ai-chat-messages:hover {
+.ai-assistant-messages:hover {
   scrollbar-color: var(--bg-active) transparent;
 }
 
@@ -1641,7 +1641,7 @@ button {
 
 /* Input bar */
 
-.ai-chat-input-bar {
+.ai-assistant-input-bar {
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -1649,7 +1649,7 @@ button {
   border-top: 1px solid var(--border-color);
 }
 
-.ai-chat-input-row {
+.ai-assistant-input-row {
   display: flex;
   align-items: flex-end;
   gap: 6px;
@@ -1765,7 +1765,7 @@ button {
   border-radius: 6px;
 }
 
-.ai-chat-textarea {
+.ai-assistant-textarea {
   flex: 1;
   background-color: var(--bg-primary);
   border: 1px solid var(--border-color);
@@ -1779,13 +1779,13 @@ button {
   transition: border-color 0.15s ease;
 }
 
-.ai-chat-textarea:focus {
+.ai-assistant-textarea:focus {
   outline: none;
   border-color: var(--border-focus);
   box-shadow: 0 0 0 1px var(--border-focus);
 }
 
-.ai-chat-textarea::placeholder {
+.ai-assistant-textarea::placeholder {
   color: var(--text-disabled);
   font-style: italic;
 }

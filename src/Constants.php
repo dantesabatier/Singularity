@@ -25,8 +25,8 @@ const EntityPositionsMappingPreferencesKey = "entityPositionsMapping";
 const EditorSelectedViewPreferencesKey = "editorSelectedView";
 /** @var string The editor's three pane widths as percentages, read with `UserDefaults::array()`. Three numbers that a resize writes back; a fourth pane would need the shape changed, not just the value. */
 const EditorSplitSizesPreferencesKey = "editorSplitSizes";
-/** @var string Whether the copilot panel is available in the editor, read with `UserDefaults::bool()`. */
-const EditorCopilotEnabledPreferencesKey = "editorCopilotEnabled";
+/** @var string Whether the Assistant panel is available in the editor, read with `UserDefaults::bool()`. */
+const EditorAssistantEnabledPreferencesKey = "editorAssistantEnabled";
 /** @var string The value `EditorSelectedViewPreferencesKey` holds when the user has not chosen the graph view. */
 const EditorTableViewValue = "tableView";
 /** @var string The other value `EditorSelectedViewPreferencesKey` can hold, compared against by `EditorController::$isGraphViewSelected` through the class constant `EditorController::$graphViewValue`. */
@@ -43,7 +43,7 @@ const ExportLastDirectoryPreferencesKey = "exportLastDirectory";
 const UndefinedStringValue = "UndefinedStringValue";
 /** @var string Environment variable, not a preference: when set, `LatteRenderer` loads assets from the Vite dev server at this URL instead of the built manifest. Empty or unset means read `Build/.vite/manifest.json`. */
 const ViteDevServerEnvironmentKey = "VITE_DEV_SERVER";
-/** @var string The identifier of the provider the copilot calls, read with `UserDefaults::string()`. Must match the `$identifier` of a `Provider` in `LLMProvidersPreferencesKey`. */
+/** @var string The identifier of the provider the Assistant calls, read with `UserDefaults::string()`. Must match the `$identifier` of a `Provider` in `LLMProvidersPreferencesKey`. */
 const LLMProviderPreferencesKey = "llmProvider";
 /** @var string Registered when the user has expressed no provider preference. Must match the `$identifier` of a `Provider`, or `Provider::client()` falls through to `StandardLLMClient`. */
 const LLMProviderPreferencesDefault = "anthropic";
