@@ -28,11 +28,6 @@ final class RunStatusTest extends TestCase
         $this->assertSame($reason->value, $status["stopReason"]);
         $this->assertSame($retryable, $status["isRetryable"]);
         $this->assertSame($reason === LLMRunStopReason::done, $status["isComplete"]);
-        if ($status["isComplete"]) {
-            $this->assertNull($status["message"]);
-        } else {
-            $this->assertNotEmpty($status["message"]);
-        }
     }
 
     /** @return iterable<string, array{LLMRunStopReason, ?bool}> */
@@ -53,17 +48,7 @@ final class RunStatusTest extends TestCase
             $status = new RunStatus(new LLMRun($messages))->jsonSerialize();
             $this->assertSame("done", $status["stopReason"]);
             $this->assertFalse($status["isComplete"]);
-            $this->assertNotEmpty($status["message"]);
         }
-    }
-
-    #[Test]
-    public function aProviderFailureReportsTheProvidersOwnWords(): void
-    {
-        $run = new LLMRun(new ArrayClass(), stopReason: LLMRunStopReason::providerFailure, isRetryable: false, failureReason: "The LLM provider returned HTTP 401: invalid x-api-key");
-        $status = new RunStatus($run)->jsonSerialize();
-
-        $this->assertSame("The model provider could not complete the request. The LLM provider returned HTTP 401: invalid x-api-key", $status["message"]);
     }
 
     #[Test]
@@ -71,6 +56,6 @@ final class RunStatusTest extends TestCase
     {
         $status = new RunStatus(new LLMRun(new ArrayClass([new LLMMessage(LLMMessageRole::assistant, "Private content")])));
         $wire = json_encode(new Dictionary(["run" => $status]), JSON_THROW_ON_ERROR);
-        $this->assertSame("{\"run\":{\"stopReason\":\"done\",\"isComplete\":true,\"isRetryable\":null,\"message\":null}}", $wire);
+        $this->assertSame("{\"run\":{\"stopReason\":\"done\",\"isComplete\":true,\"isRetryable\":null}}", $wire);
     }
 }
