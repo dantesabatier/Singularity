@@ -9,6 +9,7 @@ namespace App\ViewControllers;
 use App\Bundles\BundleUpdater;
 use App\Bundles\ExtractLocalizablesTransaction;
 use App\Bundles\NewModelVersionTransaction;
+use App\Bundles\ReorderPropertiesTransaction;
 use App\Bundles\SaveBundleTransaction;
 use App\Bundles\SubclassTransaction;
 use App\FileWriters\Generators\AuthorizableCodeGenerator;
@@ -555,33 +556,8 @@ final class EditorController extends ProjectController
         $model = $this->project->model;
         /** @var Entity $entity */
         $entity = $model->entitiesByName[$name] ?? throw new NotFoundException("Entity `$name` was not found");
-        if ($fromIndex === $toIndex) {
-            $this->data = $entity;
-            return;
-        }
-        /** @var ArrayClass<Property> $subset */
-        $subset = $entity->valueForKey($key);
-        $subset = $subset->map(fn(Property $property): Property => $property)->sorted([new SortDescriptor("position")]);
-        /** @var Property $moved */
-        $moved = $subset[$fromIndex];
-        /** @var Property $target */
-        $target = $subset[$toIndex];
-        /** @var ArrayClass<Property> $properties */
-        $properties = $entity->attributes->map(fn(Property $property): Property => $property)->sorted([new SortDescriptor("position")]);
-        $properties->appendContentsOf($entity->relationships->map(fn(Property $property): Property => $property)->sorted([new SortDescriptor("position")]));
-        $properties->appendContentsOf($entity->fetchedProperties->map(fn(Property $property): Property => $property)->sorted([new SortDescriptor("position")]));
-        $properties->remove($moved);
-        /** @var int<0, max> $globalToIndex */
-        $globalToIndex = $properties->indexOf($target);
-        if ($toIndex > $fromIndex) {
-            $globalToIndex += 1;
-        }
-        $properties->insertAt($moved, $globalToIndex);
-        $properties = $properties->map(function (Property $property, int $idx): Property {
-            $property->position = max($idx, 0);
-            return $property;
-        });
-        $entity->properties = new Set($properties);
+        $transaction = new ReorderPropertiesTransaction($entity, $key, $fromIndex, $toIndex);
+        $transaction->execute();
         $this->managedObjectContext->save();
         $this->data = $entity;
     }

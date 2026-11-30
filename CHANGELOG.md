@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Reordering properties in the editor keeps the attributes' default values. Dragging a property reassigned the entity's whole property set, which re-applied every attribute's values onto itself; an attribute whose default needs no "Set Default" checkbox — integer, decimal, boolean — came out of the move with its default cleared.
 - Generated projects require the stack from Packagist. Every `composer.json` Singularity emitted named the three packages by relative path, so a generated project resolved only on a machine with the stack checked out beside it.
 - `Info.plist` reports the released version. It still read `0.7`, the version this carried while it was a private project, through the `1.0.0` tag.
 - PHP sources check out with LF on every platform. `* text=auto` left the
