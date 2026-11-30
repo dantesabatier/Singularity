@@ -6,8 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+### Added
+
+- The Assistant draws a tool's interface beside its answer, as an MCP host does. The interface runs in an opaque-origin iframe under the CSP it declares, can call the read-only tools, and an older conversation is drawn with what the tool answered then, without running it again.
+- A run that ends on a provider failure or a deadline offers Retry, which continues over the stored history instead of adding the question again — retrying used to mean typing it again, and every copy added to the tokens of every later request.
+- A failed run says what the provider reported, not only that it failed.
+- The notice of an interrupted run is stored with the conversation, so it comes back with its Retry after the application is closed and reopened, until a run completes.
+
 ### Changed
 
+- Singularity requires `sabatier/service` 1.11.0 or later.
 - `phpcs.xml`, `phpstan.neon` and `.php-cs-fixer.dist.php` are gone. Psalm,
   Rector and PHPUnit are the tools this project uses; the other three
   configured linters nothing ran, and a contributor who took them at face
@@ -20,13 +30,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   `editorAssistantEnabled`: an editor that had the tab open starts on the
   Inspector once.
 - The Assistant is explicitly told that `Property` is abstract and must not be created directly; it should create an `Attribute`, `Relationship` or `FetchedProperty` instead.
-- The Anthropic provider offers Opus 5, Sonnet 5 and Haiku 4.5, and a fresh install starts on Opus 5. A model already chosen in preferences is kept; this is the list a provider carries before anyone edits it.
 
 ### Fixed
 
 - Reordering properties in the editor keeps the attributes' default values. Dragging a property reassigned the entity's whole property set, which re-applied every attribute's values onto itself; an attribute whose default needs no "Set Default" checkbox — integer, decimal, boolean — came out of the move with its default cleared.
-- Generated projects require the stack from Packagist. Every `composer.json` Singularity emitted named the three packages by relative path, so a generated project resolved only on a machine with the stack checked out beside it.
-- `Info.plist` reports the released version. It still read `0.7`, the version this carried while it was a private project, through the `1.0.0` tag.
+- The Assistant works with Gemini 3 tools. Gemini signs each tool call and rejects a request whose calls come back unsigned, and a conversation rebuilt from the store — a retry, or a new message after a tool call — sent them without the signature, which is now stored with the call.
+- A model request is no longer cut off at 60 seconds.
 - PHP sources check out with LF on every platform. `* text=auto` left the
   decision to the platform, so on Windows a fresh clone received CRLF and
   `PropertyBlockTest` compared a CRLF heredoc against the LF the generator
@@ -36,6 +45,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   matches neither on a case-sensitive filesystem: `npm install` there left
   `node_modules` untracked rather than ignored, and the documented command
   failed outright on Linux and macOS.
+
+## [1.0.1] - 2026-09-26
+
+### Changed
+
+- The Anthropic provider offers Opus 5, Sonnet 5 and Haiku 4.5, and a fresh install starts on Opus 5. A model already chosen in preferences is kept; this is the list a provider carries before anyone edits it.
+
+### Fixed
+
+- Generated projects require the stack from Packagist. Every `composer.json` Singularity emitted named the three packages by relative path, so a generated project resolved only on a machine with the stack checked out beside it.
+- `Info.plist` reports the released version. It still read `0.7`, the version this carried while it was a private project, through the `1.0.0` tag.
 
 ## [1.0.0] - 2026-09-18
 
