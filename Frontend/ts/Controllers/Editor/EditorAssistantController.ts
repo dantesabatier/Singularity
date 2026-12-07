@@ -12,6 +12,7 @@ import sql from "highlight.js/lib/languages/sql"
 import DOMPurify from "dompurify"
 import {AssistantAppResource, AssistantAppToolCall, EditorAssistantAppFrame} from "@/Controllers/Editor/EditorAssistantAppFrame"
 import {AudioRecorder} from "@/Services/AudioRecorder"
+import {ServiceError} from "@/Services/HttpClient"
 
 let languagesRegistered = false
 
@@ -670,7 +671,7 @@ export class EditorAssistantController {
         try {
             await this.recorder.start()
         } catch (error) {
-            this.appendErrorBubble(this.microphoneErrorMessage(error))
+            await this.context.desktopBridge.showErrorBox(this.microphoneError(error))
             return
         }
         this.dictationStartedAt = Date.now()
@@ -694,7 +695,10 @@ export class EditorAssistantController {
                 await this.transcribe(recording)
             }
         } catch {
-            this.appendErrorBubble("The recording could not be transcribed.\nCheck the dictation settings in Preferences, then try again.")
+            await this.context.desktopBridge.showErrorBox({
+                localizedDescription: "The recording could not be transcribed.",
+                localizedRecoverySuggestion: "Check the dictation settings in Preferences, then try again.",
+            })
         } finally {
             this.setDictationState("idle")
         }
@@ -713,7 +717,7 @@ export class EditorAssistantController {
             mimeType: recording.type,
         })
         if (!response.ok) {
-            this.appendErrorBubble(await this.extractErrorMessage(response))
+            await this.context.desktopBridge.showErrorBox(await this.context.httpClient.errorDescription(response))
             return
         }
         const data = await response.json() as {text?: string | null}
@@ -732,18 +736,18 @@ export class EditorAssistantController {
         input.focus()
     }
 
-    private microphoneErrorMessage(error: unknown): string {
+    private microphoneError(error: unknown): ServiceError {
         const name = error instanceof DOMException ? error.name : ""
         if (name === "NotAllowedError" || name === "SecurityError") {
-            return "Microphone access was denied.\nAllow Singularity to use the microphone in your system's privacy settings, then try again."
+            return {localizedDescription: "Microphone access was denied.", localizedRecoverySuggestion: "Allow Singularity to use the microphone in your system's privacy settings, then try again."}
         }
         if (name === "NotFoundError") {
-            return "No microphone was found.\nConnect a microphone, then try again."
+            return {localizedDescription: "No microphone was found.", localizedRecoverySuggestion: "Connect a microphone, then try again."}
         }
         if (name === "NotReadableError") {
-            return "The microphone could not be opened.\nAnother application may be using it."
+            return {localizedDescription: "The microphone could not be opened.", localizedFailureReason: "Another application may be using it."}
         }
-        return "Dictation could not start."
+        return {localizedDescription: "Dictation could not start."}
     }
 
     private elapsedDictationSeconds(): number {
@@ -766,9 +770,10 @@ export class EditorAssistantController {
         const state = this.dictationState
         const button = this.currentMicBtn
         if (button) {
-            const label = {idle: "Dictate", recording: "Stop dictating", transcribing: "Transcribing…"}[state]
+            const isConfigured = button.dataset.configured !== "false"
+            const label = isConfigured ? {idle: "Dictate", recording: "Stop dictating", transcribing: "Transcribing…"}[state] : "Set up dictation in Preferences"
             button.dataset.state = state
-            button.disabled = state === "transcribing"
+            button.disabled = !isConfigured || state === "transcribing"
             button.title = label
             button.setAttribute("aria-label", label)
             button.setAttribute("aria-pressed", String(state === "recording"))

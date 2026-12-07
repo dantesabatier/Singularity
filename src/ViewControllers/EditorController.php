@@ -141,6 +141,11 @@ final class EditorController extends ProjectController
             UserDefaults::standard()->setBool($value, EditorAssistantEnabledPreferencesKey);
         }
     }
+    /** @var bool Whether dictation can reach a transcription service: the default endpoint is OpenAI's, which refuses a recording without a key, while a server the user pointed it at may need none. */
+    #[Outlet]
+    public bool $isDictationConfigured {
+        get => $this->transcriptionClient->key !== null || $this->transcriptionClient->endpoint?->absoluteString !== TranscriptionURLPreferencesDefault;
+    }
     #[Outlet]
     public string $selectedLLMProviderIdentifier {
         get => UserDefaults::standard()->string(LLMProviderPreferencesKey) ?? LLMProviderPreferencesDefault;

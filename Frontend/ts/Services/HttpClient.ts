@@ -8,6 +8,12 @@ export interface ErrorResponse {
     readonly error?: string
 }
 
+export type ServiceError = {
+    localizedDescription?: string | null
+    localizedFailureReason?: string | null
+    localizedRecoverySuggestion?: string | null
+}
+
 // noinspection JSUnusedGlobalSymbols
 export class HttpClient {
     public async request(url: string, options: RequestOptions = {}): Promise<Response> {
@@ -39,6 +45,17 @@ export class HttpClient {
 
     public async delete(url: string, body?: unknown): Promise<Response> {
         return await this.request(url, {method: "DELETE", body})
+    }
+
+    // The service replies with the error described ({error: {localizedDescription, ...}}); it is returned as-is since showErrorBox presents exactly those fields.
+    public async errorDescription(response: Response): Promise<ServiceError> {
+        const described = await response.clone().json().then(
+            (body: {error?: ServiceError}) => body?.error,
+            () => undefined,
+        )
+        return described ?? {
+            localizedDescription: await this.tryGetErrorMessage(response) ?? `${response.status} ${response.statusText}`,
+        }
     }
 
     public async tryGetErrorMessage(response: Response): Promise<string | undefined> {

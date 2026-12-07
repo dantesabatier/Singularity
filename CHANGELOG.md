@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- A dictation that fails, whether the microphone cannot be opened or the transcription service refuses the recording, is reported in an alert instead of in the conversation.
+- The dictation button is disabled while dictation points at OpenAI without an API key, and its tooltip says to set it up in Preferences.
+
 ## [1.3.0] - 2026-12-07
 
 ### Added

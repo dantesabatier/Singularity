@@ -18,12 +18,6 @@ type RoleReference = ManagedReference & {
     name?: string
 }
 
-type ServiceError = {
-    localizedDescription?: string | null
-    localizedFailureReason?: string | null
-    localizedRecoverySuggestion?: string | null
-}
-
 export class EditorController extends ViewController {
     private readonly compositeTypeAttributeValue = "2100"
     private readonly splitController = new EditorSplitViewController(this.context)
@@ -289,18 +283,11 @@ export class EditorController extends ViewController {
         }
     }
 
-    // The service replies with the error described ({error: {localizedDescription, ...}}); propagate it as-is since showErrorBox presents exactly those fields.
     private async requireOK(response: Response): Promise<Response> {
         if (response.ok) {
             return response
         }
-        const described = await response.clone().json().then(
-            (body: {error?: ServiceError}) => body?.error,
-            () => undefined,
-        )
-        throw described ?? {
-            localizedDescription: await this.context.httpClient.tryGetErrorMessage(response) ?? `${response.status} ${response.statusText}`,
-        }
+        throw await this.context.httpClient.errorDescription(response)
     }
 
     // The IPC bridge clones the payload, so an Error does not survive the trip with its message.
