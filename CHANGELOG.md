@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-07
+
 ### Added
 
 - Preferences has an Appearance section: Singularity follows the operating system's light or dark appearance, or stays in the one chosen. The change applies at once to every open window, including the title bar and the native dialogs of the desktop app.
