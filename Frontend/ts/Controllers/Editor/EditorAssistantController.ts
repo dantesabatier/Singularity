@@ -11,6 +11,7 @@ import css from "highlight.js/lib/languages/css"
 import sql from "highlight.js/lib/languages/sql"
 import DOMPurify from "dompurify"
 import {AssistantAppResource, AssistantAppToolCall, EditorAssistantAppFrame} from "@/Controllers/Editor/EditorAssistantAppFrame"
+import {AudioRecorder} from "@/Services/AudioRecorder"
 
 let languagesRegistered = false
 
@@ -57,8 +58,11 @@ type AssistantMessage = {
     thumbnailURLs?: string[]
 }
 
+type DictationState = "idle" | "recording" | "transcribing"
+
 const DEFAULT_PROVIDER = "anthropic"
 const DEFAULT_MODEL = "claude-opus-5"
+const MAXIMUM_DICTATION_SECONDS = 300
 
 export class EditorAssistantController {
     private currentConversationID: string | null = null
@@ -71,6 +75,18 @@ export class EditorAssistantController {
     private readonly interruptions = new Map<string, Interruption>()
     private isSending = false
     private apps: Promise<Record<string, AssistantAppResource>> | null = null
+    private readonly recorder = new AudioRecorder()
+    private dictationState: DictationState = "idle"
+    private dictationStartedAt = 0
+    private dictationTimer: number | null = null
+    private currentMicBtn: HTMLButtonElement | null = null
+    private readonly onMicClick = (): void => {
+        if (this.dictationState === "recording") {
+            void this.finishDictation()
+        } else if (this.dictationState === "idle") {
+            void this.startDictation()
+        }
+    }
 
     private readonly onSendClick = (): void => {
         void this.sendMessage()
@@ -78,6 +94,9 @@ export class EditorAssistantController {
     private readonly onInputKeydown = (event: KeyboardEvent): void => {
         if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
             void this.sendMessage()
+        } else if (event.key === "Escape" && this.dictationState === "recording") {
+            event.preventDefault()
+            this.cancelDictation()
         }
     }
     private readonly onInputChange = (): void => {
@@ -186,6 +205,15 @@ export class EditorAssistantController {
             attachBtn.addEventListener("click", this.onAttachClick)
             this.currentAttachBtn = attachBtn
         }
+
+        const micBtn = document.getElementById("assistant-mic-btn")
+        if (micBtn instanceof HTMLButtonElement && micBtn !== this.currentMicBtn) {
+            this.currentMicBtn?.removeEventListener("click", this.onMicClick)
+            micBtn.addEventListener("click", this.onMicClick)
+            micBtn.hidden = !AudioRecorder.isSupported
+            this.currentMicBtn = micBtn
+        }
+        this.renderDictationState()
 
         const messages = document.getElementById("assistant-messages")
         if (messages && messages !== this.currentMessages) {
@@ -622,16 +650,143 @@ export class EditorAssistantController {
         }
     }
 
-    private fileToBase64(file: File): Promise<{ name: string; mimeType: string; data: string }> {
+    private async fileToBase64(file: File): Promise<{ name: string; mimeType: string; data: string }> {
+        return { name: file.name, mimeType: file.type, data: await this.blobToBase64(file) }
+    }
+
+    private blobToBase64(blob: Blob): Promise<string> {
         return new Promise((resolve, reject) => {
             const reader = new FileReader()
             reader.onload = () => {
                 const dataUrl = reader.result as string
-                resolve({ name: file.name, mimeType: file.type, data: dataUrl.split(",")[1] ?? "" })
+                resolve(dataUrl.split(",")[1] ?? "")
             }
             reader.onerror = reject
-            reader.readAsDataURL(file)
+            reader.readAsDataURL(blob)
         })
+    }
+
+    private async startDictation(): Promise<void> {
+        try {
+            await this.recorder.start()
+        } catch (error) {
+            this.appendErrorBubble(this.microphoneErrorMessage(error))
+            return
+        }
+        this.dictationStartedAt = Date.now()
+        this.dictationTimer = window.setInterval(() => {
+            if (this.elapsedDictationSeconds() >= MAXIMUM_DICTATION_SECONDS) {
+                void this.finishDictation()
+            } else {
+                this.renderDictationState()
+            }
+        }, 1000)
+        this.setDictationState("recording")
+        this.currentInput?.focus()
+    }
+
+    private async finishDictation(): Promise<void> {
+        this.stopDictationTimer()
+        this.setDictationState("transcribing")
+        try {
+            const recording = await this.recorder.stop()
+            if (recording) {
+                await this.transcribe(recording)
+            }
+        } catch {
+            this.appendErrorBubble("The recording could not be transcribed.\nCheck the dictation settings in Preferences, then try again.")
+        } finally {
+            this.setDictationState("idle")
+        }
+    }
+
+    private cancelDictation(): void {
+        this.stopDictationTimer()
+        this.recorder.cancel()
+        this.setDictationState("idle")
+    }
+
+    private async transcribe(recording: Blob): Promise<void> {
+        const response = await this.context.httpClient.post("/assistant/transcribe", {
+            project: this.currentProjectID,
+            audio: await this.blobToBase64(recording),
+            mimeType: recording.type,
+        })
+        if (!response.ok) {
+            this.appendErrorBubble(await this.extractErrorMessage(response))
+            return
+        }
+        const data = await response.json() as {text?: string | null}
+        this.insertDictatedText(data.text ?? "")
+    }
+
+    private insertDictatedText(text: string): void {
+        const input = this.currentInput
+        if (!input || text.length === 0) {
+            return
+        }
+        const precedingText = input.value.slice(0, input.selectionStart)
+        const separator = precedingText.length > 0 && !/\s$/.test(precedingText) ? " " : ""
+        input.setRangeText(separator + text, input.selectionStart, input.selectionEnd, "end")
+        input.dispatchEvent(new Event("input", {bubbles: true}))
+        input.focus()
+    }
+
+    private microphoneErrorMessage(error: unknown): string {
+        const name = error instanceof DOMException ? error.name : ""
+        if (name === "NotAllowedError" || name === "SecurityError") {
+            return "Microphone access was denied.\nAllow Singularity to use the microphone in your system's privacy settings, then try again."
+        }
+        if (name === "NotFoundError") {
+            return "No microphone was found.\nConnect a microphone, then try again."
+        }
+        if (name === "NotReadableError") {
+            return "The microphone could not be opened.\nAnother application may be using it."
+        }
+        return "Dictation could not start."
+    }
+
+    private elapsedDictationSeconds(): number {
+        return Math.floor((Date.now() - this.dictationStartedAt) / 1000)
+    }
+
+    private stopDictationTimer(): void {
+        if (this.dictationTimer !== null) {
+            window.clearInterval(this.dictationTimer)
+            this.dictationTimer = null
+        }
+    }
+
+    private setDictationState(state: DictationState): void {
+        this.dictationState = state
+        this.renderDictationState()
+    }
+
+    private renderDictationState(): void {
+        const state = this.dictationState
+        const button = this.currentMicBtn
+        if (button) {
+            const label = {idle: "Dictate", recording: "Stop dictating", transcribing: "Transcribing…"}[state]
+            button.dataset.state = state
+            button.disabled = state === "transcribing"
+            button.title = label
+            button.setAttribute("aria-label", label)
+            button.setAttribute("aria-pressed", String(state === "recording"))
+            const icon = button.querySelector(".material-symbols-outlined")
+            if (icon) {
+                icon.textContent = {idle: "mic", recording: "stop", transcribing: "progress_activity"}[state]
+            }
+        }
+        const input = this.currentInput
+        if (input) {
+            input.dataset.placeholder ??= input.placeholder
+            const elapsed = this.elapsedDictationSeconds()
+            input.placeholder = {
+                idle: input.dataset.placeholder,
+                recording: `Listening… ${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")} · Esc to cancel`,
+                transcribing: "Transcribing…",
+            }[state]
+        }
     }
 
     private async extractErrorMessage(response: Response): Promise<string> {

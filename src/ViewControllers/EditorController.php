@@ -72,6 +72,7 @@ use Sabatier\Service\LLM\LLMMessage;
 use Sabatier\Service\LLM\LLMMessageRole;
 use Sabatier\Service\LLM\LLMRun;
 use Sabatier\Service\LLM\LLMToolCall;
+use Sabatier\Service\LLM\TranscriptionClient;
 use Sabatier\Service\MCP\MCPInstructionsProvider;
 use Sabatier\Service\MCP\Resources\ResourceRegistry;
 use Sabatier\Service\MCP\Resources\ResourceResolver;
@@ -97,6 +98,12 @@ use const App\EditorTableViewValue;
 use const App\LLMModelPreferencesKey;
 use const App\LLMProviderPreferencesDefault;
 use const App\LLMProviderPreferencesKey;
+use const App\TranscriptionAPIKeyPreferencesKey;
+use const App\TranscriptionLanguagePreferencesKey;
+use const App\TranscriptionModelPreferencesDefault;
+use const App\TranscriptionModelPreferencesKey;
+use const App\TranscriptionURLPreferencesDefault;
+use const App\TranscriptionURLPreferencesKey;
 use const Sabatier\CoreData\SQLStoreType;
 use const Sabatier\Foundation\kCFBundleDocumentTypesKey;
 use const Sabatier\Foundation\kCFBundleTypeNameKey;
@@ -401,6 +408,17 @@ final class EditorController extends ProjectController
     private string $providerID {
         get => $this->providerID ??= (string)($this->request->parameters["provider"] ?? UserDefaults::standard()->string(LLMProviderPreferencesKey) ?? throw new BadRequestException("No provider configured."));
     }
+    private TranscriptionClient $transcriptionClient {
+        get {
+            if (isset($this->transcriptionClient)) {
+                return $this->transcriptionClient;
+            }
+            $defaults = UserDefaults::standard();
+            $client = new TranscriptionClient($defaults->string(TranscriptionModelPreferencesKey) ?? TranscriptionModelPreferencesDefault, new URL($defaults->string(TranscriptionURLPreferencesKey) ?? TranscriptionURLPreferencesDefault), $defaults->string(TranscriptionAPIKeyPreferencesKey) ?: null);
+            $client->language = $defaults->string(TranscriptionLanguagePreferencesKey) ?: null;
+            return $this->transcriptionClient = $client;
+        }
+    }
     /**
      * @throws Exception
      */
@@ -656,6 +674,21 @@ final class EditorController extends ProjectController
         $last = $conversation->messages->last;
         $last !== null && ($last->role !== LLMMessageRole::assistant || !$last->toolCalls->isEmpty) ?: throw new BadRequestException("The conversation has no run to retry.");
         $this->run($conversation);
+    }
+
+    /**
+     * Answers with the text of a dictated message, which the composer shows for review rather than sending: a transcript misheard is the user's to correct before the Assistant acts on it. The project's entity names go with the recording as the prompt, so the model spells them as the model under edit does instead of as it would guess.
+     *
+     * @throws Throwable
+     */
+    #[Action(HTTPRequestMethod::post, "/assistant/transcribe", [JSONTransformer::class])]
+    public function transcribe(): void
+    {
+        $parameters = $this->request->parameters;
+        $audio = base64_decode((string)($parameters["audio"] ?? throw new BadRequestException("`audio` is required")), true) ?: throw new BadRequestException("`audio` must be a base64-encoded recording.");
+        $mimeType = (string)($parameters["mimeType"] ?? throw new BadRequestException("`mimeType` is required"));
+        $entityNames = $this->project->model?->entities->map(fn(Entity $entity): string => $entity->name)->join(", ");
+        $this->data = new Dictionary(["text" => $this->transcriptionClient->transcribe($audio, $mimeType, $entityNames ? "Entities: $entityNames." : null)]);
     }
 
     /** Answers with the interfaces the tools declare, by tool name: the markup the Assistant renders beside an answer. They travel together because they are few and the Assistant does not know which it needs until it shows the calls. */

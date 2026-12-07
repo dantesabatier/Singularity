@@ -10,6 +10,9 @@ module.exports = {
         appCopyright: "Copyright © 2026 Dante Sabatier. All rights reserved.",
         icon: "icon",
         asar: true,
+        extendInfo: {
+            NSMicrophoneUsageDescription: "Singularity uses the microphone to dictate messages to the Assistant.",
+        },
     },
     rebuildConfig: {},
     makers: [

@@ -30,6 +30,20 @@
         the one the Assistant uses by default; the default model is marked with a check.
     </p>
 
+    <h2 class="help-heading">Dictation</h2>
+    <p>
+        Below the providers, Dictation sets the service that turns what you say to the Assistant into text.
+        Any service that answers OpenAI's transcription API works: OpenAI itself, with an API key, or a
+        server running on this computer, such as whisper.cpp or speaches, which needs none and keeps the
+        recordings on the machine.
+    </p>
+    <ul class="help-list">
+        <li><strong>Endpoint</strong> &mdash; the transcription URL, ending in <code>/v1/audio/transcriptions</code>.</li>
+        <li><strong>API Key</strong> &mdash; never shown once saved; type another to replace it.</li>
+        <li><strong>Model</strong> &mdash; such as <code>gpt-4o-mini-transcribe</code> or <code>whisper-1</code>. A local server may ignore it.</li>
+        <li><strong>Language</strong> &mdash; a two-letter code such as <code>es</code>. Naming it improves accuracy; leave it empty to have the language detected.</li>
+    </ul>
+
     <div class="help-callout">
         <span class="material-symbols-outlined">warning</span>
         <div>

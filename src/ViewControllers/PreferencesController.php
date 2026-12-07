@@ -9,6 +9,7 @@ use Override;
 use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\Networking\HTTPRequestMethod;
+use Sabatier\Foundation\Nil;
 use Sabatier\Foundation\UserDefaults;
 use Sabatier\Service\Action;
 use Sabatier\Service\Endpoint;
@@ -31,6 +32,10 @@ use const App\ExportLastDirectoryPreferencesKey;
 use const App\LLMModelPreferencesKey;
 use const App\LLMProviderPreferencesKey;
 use const App\LLMProvidersPreferencesKey;
+use const App\TranscriptionAPIKeyPreferencesKey;
+use const App\TranscriptionLanguagePreferencesKey;
+use const App\TranscriptionModelPreferencesKey;
+use const App\TranscriptionURLPreferencesKey;
 
 #[Endpoint("Preferences", transformers: [HTMLTransformer::class])]
 final class PreferencesController extends ViewController
@@ -133,6 +138,39 @@ final class PreferencesController extends ViewController
             UserDefaults::standard()->setObject($value, LLMProvidersPreferencesKey);
         }
     }
+    #[Outlet]
+    public ?string $transcriptionURL {
+        get => UserDefaults::standard()->string(TranscriptionURLPreferencesKey);
+        set {
+            UserDefaults::standard()->setObject($value, TranscriptionURLPreferencesKey);
+        }
+    }
+    #[Outlet]
+    public ?string $transcriptionModel {
+        get => UserDefaults::standard()->string(TranscriptionModelPreferencesKey);
+        set {
+            UserDefaults::standard()->setObject($value, TranscriptionModelPreferencesKey);
+        }
+    }
+    #[Outlet]
+    public ?string $transcriptionLanguage {
+        get => UserDefaults::standard()->string(TranscriptionLanguagePreferencesKey);
+        set {
+            UserDefaults::standard()->setObject($value, TranscriptionLanguagePreferencesKey);
+        }
+    }
+    /** @var string|null Write-only, so the stored credential is never rendered into the page, with the same tidiness `Provider::$redactedDictionaryRepresentation` describes; an empty value is the untouched field of a form that does not show it, and keeps the stored key. */
+    public ?string $transcriptionAPIKey {
+        set {
+            if ($value !== null && $value !== "") {
+                UserDefaults::standard()->setObject($value, TranscriptionAPIKeyPreferencesKey);
+            }
+        }
+    }
+    #[Outlet]
+    public bool $hasTranscriptionAPIKey {
+        get => (UserDefaults::standard()->string(TranscriptionAPIKeyPreferencesKey) ?? "") !== "";
+    }
     /** @var ArrayClass<Provider> */
     #[Outlet]
     private(set) ArrayClass $aiProviders {
@@ -156,7 +194,7 @@ final class PreferencesController extends ViewController
             if ($key === "editorAIProviders") {
                 $value = $this->editorAIProvidersWithPreservedAPIKeys($value);
             }
-            $this->$key = $value;
+            $this->$key = $value instanceof Nil ? null : $value;
         }
         $this->data = UserDefaults::standard()->dictionaryRepresentation();
     }

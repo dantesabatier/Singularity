@@ -1866,6 +1866,46 @@ button {
   }
 }
 
+.ai-mic-btn {
+  &[hidden] {
+    display: none;
+  }
+
+  &[data-state="recording"] {
+    color: white;
+    background-color: var(--accent-red-fill);
+    animation: aiMicPulse 1.6s ease-in-out infinite;
+
+    &:hover {
+      color: white;
+      background-color: var(--accent-red-fill);
+    }
+  }
+
+  &[data-state="transcribing"] {
+    cursor: progress;
+
+    .material-symbols-outlined {
+      animation: aiMicSpin 0.9s linear infinite;
+    }
+  }
+}
+
+@keyframes aiMicPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-red-fill) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-red-fill) 0%, transparent);
+  }
+}
+
+@keyframes aiMicSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .ai-context-bar {
   display: flex;
   flex-wrap: wrap;

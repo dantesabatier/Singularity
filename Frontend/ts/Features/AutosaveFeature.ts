@@ -24,6 +24,14 @@ export class AutosaveFeature extends Feature {
             await this.context.formSubmissionService.submit(selectForm)
             return
         }
+        const input = target.closest<HTMLInputElement>("input[data-autosave=true]")
+        if (input?.form) {
+            event.stopPropagation()
+            if (input.checkValidity()) {
+                await this.context.formSubmissionService.submit(input.form)
+            }
+            return
+        }
         const textareaForm = target.closest<HTMLTextAreaElement>("textarea")?.form
         if (!textareaForm) {
             return

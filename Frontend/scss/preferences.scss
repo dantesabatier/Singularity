@@ -219,6 +219,13 @@
     margin: 0;
 }
 
+#main[data-view="preferences"] .preferences-section-title {
+    margin: 24px 2px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-bright);
+}
+
 #main[data-view="preferences"] .settings-group {
     background-color: var(--preferences-surface);
     border: 1px solid var(--border-color);

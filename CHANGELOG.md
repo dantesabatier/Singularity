@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Messages to the Assistant can be dictated. The microphone beside the input field records until it is clicked again, and the transcript lands in the input field for review instead of being sent; the project's entity names travel with the recording so they come back spelled as in the model. Recordings are transcribed by any service that answers OpenAI's transcription API — OpenAI's own, or a local whisper.cpp or speaches server — set under Dictation in the AI section of Preferences.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

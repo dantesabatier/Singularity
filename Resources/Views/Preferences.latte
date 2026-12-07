@@ -127,6 +127,38 @@
                             <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
                             <p>Add a provider to use the Assistant.</p>
                         </div>
+                        <h2 class="preferences-section-title">Dictation</h2>
+                        <p class="settings-caption settings-caption-lead">The microphone in the Assistant turns speech into text through any service that answers OpenAI's transcription API: OpenAI itself, or a server on this computer such as whisper.cpp or speaches.</p>
+                        <div class="settings-group">
+                            <div class="settings-row">
+                                <div class="settings-row-text">
+                                    <label for="transcriptionURL" class="settings-row-label">Endpoint</label>
+                                    <p class="settings-row-description">Where recordings are sent to be transcribed.</p>
+                                </div>
+                                <input type="url" name="transcriptionURL" id="transcriptionURL" class="form-control settings-row-control" value="{$transcriptionURL}" placeholder="https://api.openai.com/v1/audio/transcriptions" autocomplete="off" data-autosave="true">
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-text">
+                                    <label for="transcriptionAPIKey" class="settings-row-label">API Key</label>
+                                    <p class="settings-row-description">{if $hasTranscriptionAPIKey}A key is saved. Type another to replace it.{else}Not needed by a local server.{/if}</p>
+                                </div>
+                                <input type="password" name="transcriptionAPIKey" id="transcriptionAPIKey" class="form-control settings-row-control" placeholder="{if $hasTranscriptionAPIKey}••••••••{else}sk-…{/if}" autocomplete="off" data-autosave="true">
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-text">
+                                    <label for="transcriptionModel" class="settings-row-label">Model</label>
+                                    <p class="settings-row-description">Such as <code>gpt-4o-mini-transcribe</code> or <code>whisper-1</code>.</p>
+                                </div>
+                                <input type="text" name="transcriptionModel" id="transcriptionModel" class="form-control settings-row-control" value="{$transcriptionModel}" placeholder="gpt-4o-mini-transcribe" autocomplete="off" data-autosave="true">
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-text">
+                                    <label for="transcriptionLanguage" class="settings-row-label">Language</label>
+                                    <p class="settings-row-description">A two-letter code such as <code>es</code> or <code>en</code>. Leave it empty to detect the language.</p>
+                                </div>
+                                <input type="text" name="transcriptionLanguage" id="transcriptionLanguage" class="form-control settings-row-control" value="{$transcriptionLanguage}" placeholder="Detect" pattern="[a-z][a-z]" data-pattern-message="Use a two-letter lowercase code, such as es." maxlength="2" autocomplete="off" data-autosave="true">
+                            </div>
+                        </div>
                     </section>
                     <input class="d-none" type="submit">
                 </form>

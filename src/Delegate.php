@@ -21,6 +21,7 @@ use Sabatier\Service\Application;
 use Sabatier\Service\ApplicationDelegate;
 use Sabatier\Service\PublicAccessPolicy;
 use Sabatier\Service\RedisIdempotencyStore;
+use Sabatier\Service\SecurityHeadersPolicy;
 use Sabatier\Service\ViewController;
 use Throwable;
 use function Sabatier\Foundation\full_user_name;
@@ -29,6 +30,9 @@ use const Sabatier\CoreData\PersistentStoreRemoteChangeNotificationPostOptionKey
 
 final class Delegate extends ObjectClass implements ApplicationDelegate
 {
+    /** @var string The service's default with the microphone opened to the app's own pages, which the Assistant's dictation records from. */
+    private const string permissionsPolicy = "camera=(), microphone=(self), geolocation=()";
+
     #[Override]
     public static function initialize(): void
     {
@@ -51,6 +55,8 @@ final class Delegate extends ObjectClass implements ApplicationDelegate
             LLMProviderPreferencesKey => LLMProviderPreferencesDefault,
             LLMModelPreferencesKey => LLMModelPreferencesDefault,
             LLMProvidersPreferencesKey => new ArrayClass([Provider::anthropic()->dictionaryRepresentation]),
+            TranscriptionURLPreferencesKey => TranscriptionURLPreferencesDefault,
+            TranscriptionModelPreferencesKey => TranscriptionModelPreferencesDefault,
         ]));
     }
 
@@ -59,6 +65,8 @@ final class Delegate extends ObjectClass implements ApplicationDelegate
     {
         $application->accessPolicy = new PublicAccessPolicy();
         $application->idempotencyStore = new RedisIdempotencyStore();
+        $policy = $application->securityHeadersPolicy;
+        $application->securityHeadersPolicy = new SecurityHeadersPolicy($policy->contentSecurityPolicy, $policy->strictTransportSecurity, $policy->xContentTypeOptions, $policy->xFrameOptions, $policy->referrerPolicy, self::permissionsPolicy);
         $application->persistentContainer->viewContext->mergePolicy = MergePolicy::mergeByPropertyObjectTrump();
     }
 
