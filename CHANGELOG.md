@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-07
+
 ### Changed
 
 - A dictation that fails, whether the microphone cannot be opened or the transcription service refuses the recording, is reported in an alert instead of in the conversation.
