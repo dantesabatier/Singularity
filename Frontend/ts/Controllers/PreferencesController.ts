@@ -1,83 +1,99 @@
 import {ViewController} from "@/Application/ViewController"
+import {ActionDispatcher} from "@/Services/ActionDispatcher"
+import {ThemeManager} from "@/Services/ThemeManager"
 
 export class PreferencesController extends ViewController {
-    private observer: IntersectionObserver | null = null
-    private activeSectionID: string = "general"
+    private readonly defaultPaneID = "general"
+    private readonly savedDuration = 2000
+    private savedTimer: number | null = null
+
+    private readonly onActionDidSucceed = (): void => {
+        this.showSaved()
+    }
 
     protected override supportsCurrentView(): boolean {
-        return document.querySelector('#main[data-view="preferences"]') !== null
+        return document.querySelector("#main[data-view=preferences]") !== null
     }
 
     protected override setup(): void {
-        this.activeSectionID = window.location.hash.slice(1) || "general"
-        this.bindNavigation(true)
+        document.addEventListener(ActionDispatcher.didSucceedEvent, this.onActionDidSucceed)
+        this.bindView()
     }
 
     protected override viewDidUpdate(): void {
-        this.activeSectionID = window.location.hash.slice(1) || this.activeSectionID || "general"
-        this.bindNavigation(false)
+        this.bindView()
     }
 
-    private bindNavigation(scrollToHash = false): void {
-        this.observer?.disconnect()
-        const sections = Array.from(document.querySelectorAll<HTMLElement>('#main[data-view="preferences"] section[id]'))
-        const navItems = Array.from(document.querySelectorAll<HTMLAnchorElement>('#main[data-view="preferences"] .nav-item'))
-        if (sections.length === 0 || navItems.length === 0) {
-            return
+    private bindView(): void {
+        this.bindNavigation()
+        this.showPane(window.location.hash.slice(1))
+        this.bindAppearanceTheme()
+        if (this.savedTimer !== null) {
+            this.renderStatus(true)
         }
-        this.updateActiveNavItem(navItems, this.activeSectionID)
+    }
 
-        this.observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) {
-                    return
+    private bindAppearanceTheme(): void {
+        document.querySelectorAll<HTMLInputElement>("input[name=appearanceTheme]").forEach((input) => {
+            input.onchange = () => {
+                if (input.checked) {
+                    ThemeManager.apply(input.value)
                 }
-                this.activeSectionID = entry.target.id
-                this.updateActiveNavItem(navItems, entry.target.id)
-            })
-        }, {
-            root: null,
-            rootMargin: "-20% 0px -70% 0px",
-            threshold: 0,
-        })
-        sections.forEach((section) => this.observer?.observe(section))
-        navItems.forEach((item) => {
-            item.onclick = (event) => {
-                const href = item.getAttribute("href")
-                if (!href || !href.startsWith("#")) {
-                    return
-                }
-                event.preventDefault()
-                const sectionID = href.slice(1)
-                const section = document.getElementById(sectionID)
-                if (!section) {
-                    return
-                }
-                this.activeSectionID = sectionID
-                this.updateActiveNavItem(navItems, sectionID)
-                section.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start",
-                })
-                history.pushState(null, "", href)
             }
         })
-        if (!scrollToHash || !window.location.hash) {
-            return
-        }
-        const initialSectionID = window.location.hash.slice(1)
-        const section = document.getElementById(initialSectionID)
-        if (!section) {
-            return
-        }
-        section.scrollIntoView({behavior: "smooth"})
-        this.activeSectionID = initialSectionID
-        this.updateActiveNavItem(navItems, initialSectionID)
     }
 
-    private updateActiveNavItem(navItems: HTMLAnchorElement[], sectionID: string): void {
-        navItems.forEach((item) => {
-            item.classList.toggle("active", item.getAttribute("href") === `#${sectionID}`)
+    private bindNavigation(): void {
+        this.navItems.forEach((item) => {
+            item.onclick = (event) => {
+                event.preventDefault()
+                const paneID = item.hash.slice(1)
+                this.showPane(paneID)
+                history.replaceState(history.state, "", `#${paneID}`)
+            }
         })
+    }
+
+    private showPane(requestedID: string): void {
+        const panes = Array.from(document.querySelectorAll<HTMLElement>("#main[data-view=preferences] .preferences-pane"))
+        const paneID = panes.some((pane) => pane.id === requestedID) ? requestedID : this.defaultPaneID
+        panes.forEach((pane) => {
+            pane.hidden = pane.id !== paneID
+        })
+        this.navItems.forEach((item) => {
+            const isActive = item.hash === `#${paneID}`
+            item.classList.toggle("active", isActive)
+            if (isActive) {
+                item.setAttribute("aria-current", "page")
+            } else {
+                item.removeAttribute("aria-current")
+            }
+        })
+    }
+
+    private get navItems(): HTMLAnchorElement[] {
+        return Array.from(document.querySelectorAll<HTMLAnchorElement>("#preferences-sidebar .nav-item"))
+    }
+
+    private showSaved(): void {
+        if (this.savedTimer !== null) {
+            window.clearTimeout(this.savedTimer)
+        }
+        this.renderStatus(true)
+        this.savedTimer = window.setTimeout(() => {
+            this.savedTimer = null
+            this.renderStatus(false)
+        }, this.savedDuration)
+    }
+
+    private renderStatus(isSaved: boolean): void {
+        const status = document.getElementById("preferences-status")
+        const [icon, label] = Array.from(status?.children ?? [])
+        if (!status || !icon || !label) {
+            return
+        }
+        status.classList.toggle("is-saved", isSaved)
+        icon.textContent = isSaved ? "check_circle" : "cloud_done"
+        label.textContent = isSaved ? "Saved" : "Saves automatically"
     }
 }

@@ -4,7 +4,7 @@
 {block head}{/block}
 {block content}
     <div id="main" data-view="preferences" class="user-select-none">
-        <nav class="navbar sticky-top bg-dark border-bottom border-black p-0 h-navbar">
+        <nav class="navbar sticky-top theme-navbar border-bottom p-0 h-navbar">
             <div class="container-fluid justify-content-start">
                 <div class="navbar-brand d-flex align-items-center gap-2 mb-0">
                     <img src="/Resources/Images/icon16@1x.png" srcset="/Resources/Images/icon16@2x.png 2x, /Resources/Images/icon16@3x.png 3x" alt="{$title}" class="d-inline-block">
@@ -12,123 +12,124 @@
                 </div>
             </div>
         </nav>
-        <div class="container-fluid p-0 h-content">
-            <div class="row g-0 h-100">
-                <div class="col-3 bg-dark-subtle border-end d-flex flex-column h-content">
-                    <div id="preferences-sidebar" class="p-2 scroll-view overflow-auto flex-grow-1">
-                        <h6 class="text-secondary text-uppercase fw-semibold px-2 mb-2 sidebar-header">
-                            Settings
-                        </h6>
-                        <nav class="nav flex-column">
-                            <a class="nav-item" href="#general"><span class="material-symbols-outlined me-2">settings</span><span>General</span></a>
-                            <a class="nav-item" href="#projects"><span class="material-symbols-outlined me-2">folder</span><span>Projects</span></a>
-                            <a class="nav-item" href="#ai"><span class="material-symbols-outlined me-2">auto_awesome</span><span>AI</span></a>
-                        </nav>
-                    </div>
+        <div class="preferences-body">
+            <nav id="preferences-sidebar" class="preferences-sidebar border-end" aria-label="Preferences">
+                <div class="nav flex-column">
+                    <a class="nav-item active" href="#general" aria-current="page"><span class="material-symbols-outlined me-2" aria-hidden="true">settings</span><span>General</span></a>
+                    <a class="nav-item" href="#appearance"><span class="material-symbols-outlined me-2" aria-hidden="true">palette</span><span>Appearance</span></a>
+                    <a class="nav-item" href="#projects"><span class="material-symbols-outlined me-2" aria-hidden="true">folder</span><span>Projects</span></a>
+                    <a class="nav-item" href="#ai"><span class="material-symbols-outlined me-2" aria-hidden="true">auto_awesome</span><span>AI</span></a>
                 </div>
-                <div class="col-9 d-flex flex-column h-content">
-                    <div id="preferences-content" class="scroll-view overflow-auto flex-grow-1 p-4">
-                        <form action="/Synchronize" method="POST" class="needs-validation">
-                            <section id="general" class="mb-5">
-                                <h5 class="fw-semibold mb-3 pb-2 border-bottom">General</h5>
-                                <div class="row mb-4">
-                                    <div class="col-md-8">
-                                        <label for="companyName" class="form-label d-flex align-items-center gap-2">
-                                            <span class="material-symbols-outlined text-muted">business</span> <span>Company Name</span> </label>
-                                        <input type="text" name="companyName" id="companyName" placeholder="Enter your company name" class="form-control" value="{$companyName}" autocomplete="off" required>
-                                        <small class="form-text text-muted mt-1 d-block"> This name will be used throughout the application </small>
-                                    </div>
+                <div id="preferences-status" class="preferences-status" role="status" aria-live="polite">
+                    <span class="material-symbols-outlined" aria-hidden="true">cloud_done</span><span>Saves automatically</span>
+                </div>
+            </nav>
+            <div id="preferences-content" class="preferences-content scroll-view">
+                <form action="/Synchronize" method="POST" class="needs-validation">
+                    <section id="general" class="preferences-pane" aria-labelledby="general-title">
+                        <h1 id="general-title" class="preferences-pane-title">General</h1>
+                        <div class="settings-group">
+                            <div class="settings-row">
+                                <div class="settings-row-text">
+                                    <label for="companyName" class="settings-row-label">Company Name</label>
+                                    <p class="settings-row-description">Used in the metadata of the projects Singularity generates.</p>
                                 </div>
-                            </section>
-                            <section id="projects" class="mb-5">
-                                <h5 class="fw-semibold mb-3 pb-2 border-bottom">Projects</h5>
-                                <div class="card border-0 mb-3">
-                                    <div class="card-body p-3">
-                                        <div class="d-flex align-items-start gap-3">
-                                            <div class="form-check mt-1">
-                                                <input class="form-check-input" type="checkbox" name="automaticallyDeleteProjectFolders" id="automaticallyDeleteProjectFolders" value="{$automaticallyDeleteProjectFolders|json}" {$automaticallyDeleteProjectFolders ? 'checked' : ''}>
-                                            </div>
-                                            <div class="flex-grow-1">
-                                                <label class="form-check-label fw-medium mb-1 cursor-pointer" for="automaticallyDeleteProjectFolders"> Delete project folders automatically </label>
-                                                <p class="text-muted small mb-0">
-                                                    When enabled, deleting a project will also remove its folder from the disk.
-                                                    <span class="text-warning">This action cannot be undone.</span>
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="card border-0 mb-3">
-                                    <div class="card-body p-3">
-                                        <div class="d-flex align-items-start gap-3">
-                                            <div class="form-check mt-1">
-                                                <input class="form-check-input" type="checkbox" name="automaticallyDeleteMappingModelFiles" id="automaticallyDeleteMappingModelFiles" value="{$automaticallyDeleteMappingModelFiles|json}" {$automaticallyDeleteMappingModelFiles ? "checked" : ""}>
-                                            </div>
-                                            <div class="flex-grow-1">
-                                                <label class="form-check-label fw-medium mb-1 cursor-pointer" for="automaticallyDeleteMappingModelFiles"> Delete mapping model files automatically </label>
-                                                <p class="text-muted small mb-0">
-                                                    When enabled, deleting a mapping model will also remove its generated <code>.cdm</code> file from the project.
-                                                    Frozen model versions are not affected.
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="alert alert-warning border-0 d-flex align-items-start gap-2" role="alert">
-                                    <span class="material-symbols-outlined ms-filled mt-1">warning</span>
-                                    <div>
-                                        <strong>Warning:</strong> These options permanently delete files from your system when removing projects or mapping models.
-                                    </div>
-                                </div>
-                            </section>
-                            <section id="ai" class="mb-5">
-                                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                                    <h5 class="fw-semibold mb-0">AI</h5>
-                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addLLMProvider">
-                                        <span class="material-symbols-outlined me-1">add</span> Add Provider
-                                    </button>
-                                </div>
-                                <p class="text-muted small mb-3">Click a model to set it as default in the Assistant.</p>
-                                <div id="providers-list" class="d-flex flex-column gap-2 mb-3">
-                                    {foreach $aiProviders as $provider}
-                                        <div class="provider-card" data-provider="{$provider->redactedDictionaryRepresentation|json}">
-                                            <span class="ai-provider-avatar">{$provider->name|first|upper}</span>
-                                            <div class="ai-provider-body">
-                                                <div class="ai-provider-name">{$provider->name}</div>
-                                                <div class="ai-provider-url">{$provider->url}</div>
-                                                <div n:if="!$provider->models->isEmpty" class="ai-provider-models">
-                                                    <button n:foreach="$provider->models as $model"
-                                                        type="button"
-                                                        class="ai-model-chip{if $editorAIProvider === $provider->identifier && $editorAIModel === $model->identifier} ai-model-chip-selected{/if}"
-                                                        data-ai-action="selectDefaultModel"
-                                                        data-provider="{$provider->identifier}"
-                                                        data-model="{$model->identifier}"
-                                                        title="{if $editorAIProvider === $provider->identifier && $editorAIModel === $model->identifier}Default model{else}Use as default{/if}">
-                                                        <span class="ai-model-chip-dot{if $editorAIProvider === $provider->identifier && $editorAIModel === $model->identifier} ai-model-chip-dot-selected{/if}"></span>
-                                                        <span class="ai-model-chip-name">{$model->name}</span>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            <div class="ai-provider-actions">
-                                                <button type="button" class="btn btn-sm btn-icon" data-ai-action="editProvider" title="Edit">
-                                                    <span class="material-symbols-outlined">edit</span>
-                                                </button>
-                                                <button type="button" class="btn btn-sm btn-icon btn-icon-danger" data-ai-action="deleteProvider" title="Delete">
-                                                    <span class="material-symbols-outlined">delete</span>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    {/foreach}
-                                </div>
-                            </section>
-                            <input class="d-none" type="submit">
-                        </form>
-                        <div class="mt-5 pt-4 border-top">
-                            <small class="text-muted d-flex align-items-center gap-2"> <span class="material-symbols-outlined">info</span><span>Changes are saved automatically</span>
-                            </small>
+                                <input type="text" name="companyName" id="companyName" placeholder="Your name or company" class="form-control settings-row-control" value="{$companyName}" autocomplete="off" required>
+                            </div>
                         </div>
-                    </div>
-                </div>
+                    </section>
+                    <section id="appearance" class="preferences-pane" aria-labelledby="appearance-title" hidden>
+                        <h1 id="appearance-title" class="preferences-pane-title">Appearance</h1>
+                        <div class="settings-group">
+                            <fieldset class="theme-choices">
+                                <legend class="visually-hidden">Theme</legend>
+                                <label class="theme-choice">
+                                    <input class="visually-hidden" type="radio" name="appearanceTheme" value="system" {$appearanceTheme === "system" ? "checked" : ""}>
+                                    <span class="theme-thumbnail" aria-hidden="true"><span class="theme-thumbnail-pane" data-bs-theme="light"><i></i><b></b></span><span class="theme-thumbnail-pane" data-bs-theme="dark"><i></i><b></b></span></span>
+                                    <span class="theme-choice-name">System</span>
+                                </label>
+                                <label class="theme-choice">
+                                    <input class="visually-hidden" type="radio" name="appearanceTheme" value="light" {$appearanceTheme === "light" ? "checked" : ""}>
+                                    <span class="theme-thumbnail" aria-hidden="true"><span class="theme-thumbnail-pane" data-bs-theme="light"><i></i><b></b></span></span>
+                                    <span class="theme-choice-name">Light</span>
+                                </label>
+                                <label class="theme-choice">
+                                    <input class="visually-hidden" type="radio" name="appearanceTheme" value="dark" {$appearanceTheme === "dark" ? "checked" : ""}>
+                                    <span class="theme-thumbnail" aria-hidden="true"><span class="theme-thumbnail-pane" data-bs-theme="dark"><i></i><b></b></span></span>
+                                    <span class="theme-choice-name">Dark</span>
+                                </label>
+                            </fieldset>
+                        </div>
+                        <p class="settings-caption">System follows the appearance of your operating system.</p>
+                    </section>
+                    <section id="projects" class="preferences-pane" aria-labelledby="projects-title" hidden>
+                        <h1 id="projects-title" class="preferences-pane-title">Projects</h1>
+                        <div class="settings-group">
+                            <div class="settings-row">
+                                <div class="settings-row-text">
+                                    <label class="settings-row-label" for="automaticallyDeleteProjectFolders">Delete project folders automatically</label>
+                                    <p class="settings-row-description">Removing a project also deletes its folder from the disk.</p>
+                                </div>
+                                <div class="form-check form-switch settings-row-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" name="automaticallyDeleteProjectFolders" id="automaticallyDeleteProjectFolders" value="{$automaticallyDeleteProjectFolders|json}" {$automaticallyDeleteProjectFolders ? "checked" : ""}>
+                                </div>
+                            </div>
+                            <div class="settings-row">
+                                <div class="settings-row-text">
+                                    <label class="settings-row-label" for="automaticallyDeleteMappingModelFiles">Delete mapping model files automatically</label>
+                                    <p class="settings-row-description">Removing a mapping model also deletes its generated <code>.cdm</code> file. Frozen model versions are not affected.</p>
+                                </div>
+                                <div class="form-check form-switch settings-row-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" name="automaticallyDeleteMappingModelFiles" id="automaticallyDeleteMappingModelFiles" value="{$automaticallyDeleteMappingModelFiles|json}" {$automaticallyDeleteMappingModelFiles ? "checked" : ""}>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="settings-caption settings-caption-warning"><span class="material-symbols-outlined ms-filled" aria-hidden="true">warning</span><span>Files deleted this way cannot be recovered.</span></p>
+                    </section>
+                    <section id="ai" class="preferences-pane" aria-labelledby="ai-title" hidden>
+                        <div class="preferences-pane-header">
+                            <h1 id="ai-title" class="preferences-pane-title">AI</h1>
+                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addLLMProvider">
+                                <span class="material-symbols-outlined me-1" aria-hidden="true">add</span> Add Provider
+                            </button>
+                        </div>
+                        <p class="settings-caption settings-caption-lead">Choose the model the Assistant uses by default.</p>
+                        <div n:if="!$aiProviders->isEmpty" id="providers-list" class="settings-group">
+                            {foreach $aiProviders as $provider}
+                                <div class="provider-card settings-row" data-provider="{$provider->redactedDictionaryRepresentation|json}">
+                                    <span class="ai-provider-avatar" aria-hidden="true">{$provider->name|first|upper}</span>
+                                    <div class="ai-provider-body">
+                                        <div class="ai-provider-name">{$provider->name}</div>
+                                        <div class="ai-provider-url">{$provider->url}</div>
+                                        <div n:if="!$provider->models->isEmpty" class="ai-provider-models">
+                                            {foreach $provider->models as $model}
+                                                {var bool $isDefault = $editorAIProvider === $provider->identifier && $editorAIModel === $model->identifier}
+                                                <button type="button" class="ai-model-chip{if $isDefault} ai-model-chip-selected{/if}" data-ai-action="selectDefaultModel" data-provider="{$provider->identifier}" data-model="{$model->identifier}" aria-pressed="{$isDefault|json}" title="{if $isDefault}Default model{else}Use as default{/if}">
+                                                    <span n:if="$isDefault" class="material-symbols-outlined ai-model-chip-check" aria-hidden="true">check</span>
+                                                    <span n:if="!$isDefault" class="ai-model-chip-dot" aria-hidden="true"></span>
+                                                    <span class="ai-model-chip-name">{$model->name}</span>
+                                                </button>
+                                            {/foreach}
+                                        </div>
+                                    </div>
+                                    <div class="ai-provider-actions">
+                                        <button type="button" class="btn btn-sm btn-icon" data-ai-action="editProvider" title="Edit {$provider->name}">
+                                            <span class="material-symbols-outlined">edit</span>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-icon btn-icon-danger" data-ai-action="deleteProvider" title="Delete {$provider->name}">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            {/foreach}
+                        </div>
+                        <div n:if="$aiProviders->isEmpty" class="settings-group settings-empty">
+                            <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                            <p>Add a provider to use the Assistant.</p>
+                        </div>
+                    </section>
+                    <input class="d-none" type="submit">
+                </form>
             </div>
         </div>
     </div>

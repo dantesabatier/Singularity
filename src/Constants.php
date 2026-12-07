@@ -15,6 +15,8 @@ namespace App;
 
 /** @var string The user's name or company, read with `UserDefaults::string()`. Also seeds the bundle identifier and the Composer vendor of a generated project. */
 const CompanyNamePreferencesKey = "companyName";
+/** @var string The preferred application color scheme, read with `AppearanceTheme::preferred()`. Holds an `AppearanceTheme` value. */
+const AppearanceThemePreferencesKey = "appearanceTheme";
 /** @var string Whether deleting a project also deletes its folder on disk, read with `UserDefaults::bool()`. */
 const AutomaticallyDeleteProjectFoldersPreferencesKey = "automaticallyDeleteProjectFolders";
 /** @var string Whether deleting a mapping model also deletes the file it generated, read with `UserDefaults::bool()`. */

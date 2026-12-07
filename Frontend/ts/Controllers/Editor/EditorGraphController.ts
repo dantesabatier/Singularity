@@ -1,4 +1,5 @@
 import {ApplicationContext} from "@/Application/ApplicationContext"
+import {ThemeManager} from "@/Services/ThemeManager"
 
 type GraphAttribute = {
     name: string
@@ -50,6 +51,7 @@ type CytoscapeInstance = {
         target: CytoscapeNode
     }) => void): void
     container(): HTMLElement
+    style(stylesheet: Array<Record<string, unknown>>): unknown
     nodeHtmlLabel?(options: Array<Record<string, unknown>>): void
 }
 
@@ -108,6 +110,7 @@ export class EditorGraphController {
 
     public constructor(private readonly context: ApplicationContext) {
         document.addEventListener("click", this.onDocumentClick)
+        document.addEventListener(ThemeManager.themeDidChangeEvent, () => this.cy?.style(this.graphStyle))
     }
 
     public initialize(): void {
@@ -245,6 +248,8 @@ export class EditorGraphController {
     }
 
     private get graphStyle(): Array<Record<string, unknown>> {
+        const styles = window.getComputedStyle(document.documentElement)
+        const color = (name: string): string => styles.getPropertyValue(name).trim()
         return [
             {
                 selector: "node",
@@ -263,13 +268,13 @@ export class EditorGraphController {
                     "curve-style": "taxi",
                     "taxi-direction": "vertical",
                     "taxi-turn": 20,
-                    "line-color": "#6c757d",
-                    "target-arrow-color": "#6c757d",
-                    "source-arrow-color": "#6c757d",
+                    "line-color": color("--text-secondary"),
+                    "target-arrow-color": color("--text-secondary"),
+                    "source-arrow-color": color("--text-secondary"),
                     "arrow-scale": 1.2,
-                    color: "#adb5bd",
+                    color: color("--text-primary"),
                     "font-size": 10,
-                    "text-background-color": "#1e1f22",
+                    "text-background-color": color("--bg-primary"),
                     "text-background-opacity": 0.8,
                     "text-background-padding": 2,
                     label: "",
@@ -281,8 +286,8 @@ export class EditorGraphController {
                     "target-arrow-shape": "triangle",
                     "target-arrow-fill": "hollow",
                     "line-style": "dashed",
-                    "line-color": "#c7a651",
-                    "target-arrow-color": "#c7a651",
+                    "line-color": color("--accent-yellow"),
+                    "target-arrow-color": color("--accent-yellow"),
                 },
             },
             {
@@ -324,26 +329,26 @@ export class EditorGraphController {
     private renderNodeHtml(data: GraphNodeData): string {
         const attributes = data.attributes ?? []
         const totalHeight = data.height ?? 60
-        const borderColor = data.type === "abstract" ? "#c7a651" : "#5a98d7"
-        const headerBackground = data.type === "abstract" ? "#3a3530" : "#313335"
-        let html = `<div style="width:200px; height:${totalHeight}px; background:#2b2d30; border:1px solid ${borderColor}; border-radius:4px; overflow:hidden; display:flex; flex-direction:column; box-sizing:border-box;">`
-        html += `<div style="height:28px; background:${headerBackground}; color:#e8eaed; font-weight:600; padding:0 8px; display:flex; align-items:center; border-bottom:1px solid ${borderColor}; font-size:12px;">${data.label ?? data.id}</div>`
+        const borderColor = data.type === "abstract" ? "var(--accent-yellow)" : "var(--accent-blue)"
+        const headerBackground = data.type === "abstract" ? "var(--bg-elevated)" : "var(--bg-tertiary)"
+        let html = `<div style="width:200px; height:${totalHeight}px; background:var(--bg-secondary); border:1px solid ${borderColor}; border-radius:4px; overflow:hidden; display:flex; flex-direction:column; box-sizing:border-box; color:var(--text-primary);">`
+        html += `<div style="height:28px; background:${headerBackground}; color:var(--text-bright); font-weight:600; padding:0 8px; display:flex; align-items:center; border-bottom:1px solid ${borderColor}; font-size:12px;">${data.label ?? data.id}</div>`
         html += "<div style=\"flex:1; display:flex; flex-direction:column; overflow:hidden;\">"
         if (attributes.length === 0) {
-            html += "<div style=\"flex:1; display:flex; align-items:center; justify-content:center; color:#868991; font-style:italic; font-size:11px;\">No attributes</div>"
+            html += "<div style=\"flex:1; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); font-style:italic; font-size:11px;\">No attributes</div>"
             html += "</div></div>"
             return html
         }
         const maxAttributes = 10
         const visibleAttributes = attributes.slice(0, maxAttributes)
         visibleAttributes.forEach((attribute) => {
-            html += "<div style=\"height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 8px; border-bottom:1px solid #3d3f41; font-size:11px;\">"
-            html += `<span style="color:#bcbec4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${attribute.name}</span>`
-            html += `<span style="color:#868991; font-size:10px; margin-left:8px;">${attribute.type}</span>`
+            html += "<div style=\"height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 8px; border-bottom:1px solid var(--border-color); font-size:11px;\">"
+            html += `<span style="color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${attribute.name}</span>`
+            html += `<span style="color:var(--text-secondary); font-size:10px; margin-left:8px;">${attribute.type}</span>`
             html += "</div>"
         })
         if (attributes.length > maxAttributes) {
-            html += `<div style="height:24px; display:flex; justify-content:center; align-items:center; color:#868991; font-style:italic; font-size:10px;">+ ${attributes.length - maxAttributes} more</div>`
+            html += `<div style="height:24px; display:flex; justify-content:center; align-items:center; color:var(--text-secondary); font-style:italic; font-size:10px;">+ ${attributes.length - maxAttributes} more</div>`
         }
         html += "</div></div>"
         return html

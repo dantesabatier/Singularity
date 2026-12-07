@@ -14,11 +14,13 @@ use Sabatier\Service\Action;
 use Sabatier\Service\Endpoint;
 use Sabatier\Service\HTMLTransformer;
 use Sabatier\Service\JSONTransformer;
+use App\AppearanceTheme;
 use App\LLM\Provider;
 use Sabatier\Service\Outlet;
 use Sabatier\Service\ViewController;
 use const App\AutomaticallyDeleteProjectFoldersPreferencesKey;
 use const App\AutomaticallyDeleteMappingModelFilesPreferencesKey;
+use const App\AppearanceThemePreferencesKey;
 use const App\CompanyNamePreferencesKey;
 use const App\EditorAssistantEnabledPreferencesKey;
 use const App\EditorSelectedViewPreferencesKey;
@@ -45,6 +47,13 @@ final class PreferencesController extends ViewController
         get => UserDefaults::standard()->string(CompanyNamePreferencesKey);
         set {
             UserDefaults::standard()->setObject($value, CompanyNamePreferencesKey);
+        }
+    }
+    #[Outlet]
+    public string $appearanceTheme {
+        get => AppearanceTheme::preferred()->value;
+        set {
+            UserDefaults::standard()->setObject((AppearanceTheme::tryFrom($value) ?? AppearanceTheme::system)->value, AppearanceThemePreferencesKey);
         }
     }
     #[Outlet]

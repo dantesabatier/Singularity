@@ -1,6 +1,24 @@
 import "../scss/main.scss"
 import * as bootstrap from "bootstrap"
+import {ThemeManager} from "@/Services/ThemeManager"
 window.bootstrap = bootstrap
+ThemeManager.start()
+
+const closeOpenDropdowns = (event: MouseEvent): void => {
+    const target = event.target
+    if (!(target instanceof Element)) {
+        return
+    }
+    document.querySelectorAll<HTMLElement>(".dropdown-menu.show").forEach((menu) => {
+        const container = menu.closest<HTMLElement>(".dropdown, .dropup, .dropstart, .dropend")
+        const toggle = container?.querySelector<HTMLElement>("[data-bs-toggle=dropdown]")
+        if (toggle && !toggle.contains(target)) {
+            bootstrap.Dropdown.getOrCreateInstance(toggle).hide()
+        }
+    })
+}
+
+document.addEventListener("click", closeOpenDropdowns, true)
 
 const initializeApp = async (): Promise<void> => {
     const currentView = document.querySelector("#main")?.getAttribute("data-view")

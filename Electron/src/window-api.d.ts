@@ -33,6 +33,8 @@ declare global {
             showAboutPanel: (options: Electron.AboutPanelOptionsOptions) => void
             showWindow: (options: ShowWindowPayload) => void
             setProgressBar: (progress: number) => void
+            setAppearance: (preference: "system" | "light" | "dark") => void
+            onAppearanceChanged: (callback: (appearance: {preference: "system" | "light" | "dark"}) => void) => () => void
             openPath: (filePath: string) => void
             openURL: (url: string) => Promise<void>
         }

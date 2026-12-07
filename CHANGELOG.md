@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Preferences has an Appearance section: Singularity follows the operating system's light or dark appearance, or stays in the one chosen. The change applies at once to every open window, including the title bar and the native dialogs of the desktop app.
+- A light theme, which covers the editor, the graph, the SQL Schema Viewer, code previews and the Help book.
+
+### Changed
+
+- Preferences shows one section at a time, picked in its sidebar, with each section's settings grouped in a single list. The theme is chosen from three previews, the sidebar confirms each save, the Projects section carries one warning instead of two, and the AI section marks the default model with a check.
+- Secondary text, links, accent colors and filled buttons meet WCAG AA contrast in both themes, and the light theme draws content on white with gray chrome around it. Bootstrap's own colors follow the theme instead of its stock palette.
+- Tooltips appear on hover and on keyboard focus, and disappear on click, instead of staying until the pointer leaves. A tooltip's text follows its control when that text changes, and an icon-only button whose only label was its tooltip is now announced by that label.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added

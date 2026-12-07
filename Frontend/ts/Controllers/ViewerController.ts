@@ -250,15 +250,14 @@ export class ViewerController extends ViewController {
     }
 
     private applyTheme(viewer: DBViewerElement): void {
-        const styles = window.getComputedStyle(document.documentElement)
-        viewer.style.setProperty("--viewer-background-color", styles.getPropertyValue("--bg-primary").trim())
-        viewer.style.setProperty("--relation-color", styles.getPropertyValue("--text-primary").trim())
-        viewer.style.setProperty("--relation-color-highlight", styles.getPropertyValue("--accent-blue").trim())
-        viewer.style.setProperty("--entity-background", styles.getPropertyValue("--bg-secondary").trim())
-        viewer.style.setProperty("--entity-border", styles.getPropertyValue("--border-color").trim())
-        viewer.style.setProperty("--entity-header-background", styles.getPropertyValue("--bg-tertiary").trim())
-        viewer.style.setProperty("--entity-text", styles.getPropertyValue("--text-primary").trim())
-        viewer.style.setProperty("--entity-text-secondary", styles.getPropertyValue("--text-secondary").trim())
+        viewer.style.setProperty("--viewer-background-color", "var(--bg-primary)")
+        viewer.style.setProperty("--relation-color", "var(--text-primary)")
+        viewer.style.setProperty("--relation-color-highlight", "var(--accent-blue)")
+        viewer.style.setProperty("--entity-background", "var(--bg-secondary)")
+        viewer.style.setProperty("--entity-border", "var(--border-color)")
+        viewer.style.setProperty("--entity-header-background", "var(--bg-tertiary)")
+        viewer.style.setProperty("--entity-text", "var(--text-primary)")
+        viewer.style.setProperty("--entity-text-secondary", "var(--text-secondary)")
     }
 
     private injectShadowTheme(viewer: DBViewerElement): void {
@@ -268,23 +267,22 @@ export class ViewerController extends ViewController {
         const style = document.createElement("style")
         style.id = "singularity-viewer-theme"
         style.textContent = `
-            * { --color: #bcbec4 !important; --table-boarder-color: #3d3f41 !important; }
-            #veiwer-container { background-color: #1e1f22 !important; }
-            #veiwer { background-color: #1e1f22 !important; }
-            #minimap { background-color: #2b2d30 !important; border-color: #3d3f41 !important; }
-            .table { background-color: #2b2d30 !important; border-color: #3d3f41 !important; color: #bcbec4 !important; }
-            .table tr th { background-color: #3d3f41 !important; color: #e8eaed !important; }
-            .table tr { border-bottom-color: #4a4d51 !important; }
-            .table td { color: #bcbec4 !important; background-color: transparent !important; }
-            .tableGroup { stroke: #4a4d51 !important; }
-            path { stroke: #868991 !important; stroke-width: 1 !important; }
-            .pathHover { stroke: #4a88c7 !important; stroke-width: 2 !important; }
+            * { --color: var(--entity-text) !important; --table-boarder-color: var(--entity-border) !important; }
+            #veiwer-container, #veiwer { background-color: var(--viewer-background-color) !important; }
+            #minimap { background-color: var(--entity-background) !important; border-color: var(--entity-border) !important; }
+            .table { background-color: var(--entity-background) !important; border-color: var(--entity-border) !important; color: var(--entity-text) !important; }
+            .table tr th { background-color: var(--entity-header-background) !important; color: var(--text-bright) !important; }
+            .table tr { border-bottom-color: var(--border-light) !important; }
+            .table td { color: var(--entity-text) !important; background-color: transparent !important; }
+            .tableGroup { stroke: var(--border-light) !important; }
+            path { stroke: var(--entity-text-secondary) !important; stroke-width: 1 !important; }
+            .pathHover { stroke: var(--accent-blue) !important; stroke-width: 2 !important; }
             .highlight { stroke-width: 12 !important; stroke: transparent !important; }
             .table td.status { background-color: transparent !important; }
-            .table td.status .pk, .table td.status .fk { filter: invert(1) brightness(0.9) !important; opacity: 0.8 !important; }
+            .table td.status .pk, .table td.status .fk { filter: var(--viewer-key-icon-filter) !important; opacity: 0.8 !important; }
             .table tr:hover td.status .pk, .table tr:hover td.status .fk { opacity: 1 !important; }
-            .fromRelation { background-color: rgba(90, 156, 90, 0.2) !important; }
-            .toRelation { background-color: rgba(199, 84, 80, 0.2) !important; }
+            .fromRelation { background-color: var(--viewer-from-relation) !important; }
+            .toRelation { background-color: var(--viewer-to-relation) !important; }
             #minimap-container #btn-container { display: none !important; }
         `
         viewer.shadowRoot.appendChild(style)

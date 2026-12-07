@@ -5,13 +5,13 @@
         {if $item instanceof App\Model\Project}
             {varType App\Model\Project $item}
             <div data-href="/Editor?project={$item->objectID|json}" class="breadcrumb-link">
-                <img n:if="$img" class="breadcrumb-icon" src="/Resources/Images/{$img}@1x.png" srcset="/Resources/Images/{$img}@2x.png 2x, /Resources/Images/{$img}@3x.png 3x" alt="">
+                <span class="material-symbols-outlined breadcrumb-icon" aria-hidden="true">folder</span>
                 <span>{$item->name}</span>
             </div>
         {elseif $item instanceof App\Model\Model}
         {varType App\Model\Model $item}
             <div class="breadcrumb-link">
-                <img n:if="$img" class="breadcrumb-icon" src="/Resources/Images/{$img}@1x.png" srcset="/Resources/Images/{$img}@2x.png 2x, /Resources/Images/{$img}@3x.png 3x" alt=""> {if $item->entities->isEmpty}
+                <span class="material-symbols-outlined breadcrumb-icon" aria-hidden="true">database</span> {if $item->entities->isEmpty}
                     <span>{$item->name}</span> {else}
                     <div class="dropup">
                         <button type="button" class="breadcrumb-dropdown-btn" data-bs-toggle="dropdown" aria-expanded="false">

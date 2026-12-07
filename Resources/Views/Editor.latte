@@ -11,7 +11,7 @@
                 <img src="/Resources/Images/icon24@1x.png" srcset="/Resources/Images/icon24@2x.png 2x, /Resources/Images/icon24@3x.png 3x" alt="{$title}" class="d-inline-block">
             </div>
             <div class="dropdown">
-                <button class="btn btn-icon px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="-webkit-app-region: no-drag;" data-bs-placement="bottom" data-bs-title="Main Menu">
+                <button class="btn btn-icon px-2" type="button" data-bs-toggle="dropdown" data-bs-tooltip="true" aria-expanded="false" style="-webkit-app-region: no-drag;" data-bs-placement="bottom" data-bs-title="Main Menu">
                     <span class="material-symbols-outlined">menu</span>
                 </button>
                 <ul id="editor-actions-menu" class="dropdown-menu">
@@ -70,13 +70,13 @@
     </nav>
     <div id="editor-runtime" data-project-object-id="{$project->objectID|json}" hidden></div>
     <div id="split-container" class="split-container" data-split-sizes="{$splitSizes->array}" data-assistant-enabled="{$isAssistantEnabled ? 'true' : 'false'}" style="height: calc(100vh - 68px); display: flex; flex-direction: row;">
-        <div id="source" class="split-panel scroll-view border-end border-black p-2" style="width: {$initialSplitSizes[0]}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important;">
+        <div id="source" class="split-panel scroll-view border-end p-2" style="width: {$initialSplitSizes[0]}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important;">
             {include sourceList from "SourceList.latte"}
         </div>
         <div id="content" class="split-panel scroll-view p-2" style="width: {$initialSplitSizes[1]}%; flex-shrink: 0;">
             {if $isTableViewSelected} {include content from "Content.latte"} {else} {include graphView from "GraphView.latte"} {/if}
         </div>
-        <div id="sidebar" class="split-panel border-start border-black" style="width: {$initialSplitSizes[2]}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important; display: flex; flex-direction: column;">
+        <div id="sidebar" class="split-panel border-start" style="width: {$initialSplitSizes[2]}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important; display: flex; flex-direction: column;">
             <div id="sidebar-tabs" class="sidebar-tabs">
                 <button class="sidebar-tab {$isAssistantEnabled ? '' : 'active'}" data-sidebar-tab="inspector" title="Inspector">
                     <span class="material-symbols-outlined">page_info</span>

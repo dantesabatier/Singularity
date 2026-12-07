@@ -55,6 +55,7 @@ final class LatteRenderer extends Renderer
             $engine->addFunction("img", $this->image(...));
             $engine->addFunction("vite_asset", fn(): ViteAsset => $this->viteAsset);
             $engine->addFunction("localized_string", fn(string $value): string => localized_string($value));
+            $engine->addFunction("appearance_theme", fn(): string => AppearanceTheme::preferred()->value);
             $engine->setCacheDirectory(FileManager::default()->url(SearchPathDirectory::cachesDirectory, SearchPathDomainMask::local, null, true)->path);
             $engine->setLoader(new FileLoader($this->bundle->resourceURL?->appendingPathComponent("Views")?->path));
             return $this->engine = $engine;

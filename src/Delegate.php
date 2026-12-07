@@ -42,6 +42,7 @@ final class Delegate extends ObjectClass implements ApplicationDelegate
             AutomaticallyDeleteProjectFoldersPreferencesKey => false,
             AutomaticallyDeleteMappingModelFilesPreferencesKey => false,
             CompanyNamePreferencesKey => full_user_name(),
+            AppearanceThemePreferencesKey => AppearanceTheme::system->value,
             EditorSelectedViewPreferencesKey => EditorTableViewValue,
             EditorSplitSizesPreferencesKey => new ArrayClass([20, 60, 20]),
             EditorAssistantEnabledPreferencesKey => false,

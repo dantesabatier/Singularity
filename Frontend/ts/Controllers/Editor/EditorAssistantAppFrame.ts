@@ -113,7 +113,8 @@ export class EditorAssistantAppFrame {
         const toggle = document.createElement("button")
         toggle.type = "button"
         toggle.className = "ai-app__toggle"
-        toggle.title = "Show data"
+        toggle.dataset.bsTooltip = "true"
+        toggle.dataset.bsTitle = "Show data"
         toggle.innerHTML = `<span class="material-symbols-outlined">code</span>`
         // The view is hidden rather than discarded, so it keeps whatever the user changed in it.
         toggle.addEventListener("click", () => {
@@ -121,7 +122,7 @@ export class EditorAssistantAppFrame {
             data.hidden = !showsData
             this.frame.hidden = showsData
             toggle.classList.toggle("ai-app__toggle--active", showsData)
-            toggle.title = showsData ? "Show view" : "Show data"
+            toggle.dataset.bsTitle = showsData ? "Show view" : "Show data"
         })
         header.appendChild(toggle)
         return header

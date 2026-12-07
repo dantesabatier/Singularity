@@ -17,6 +17,8 @@ export interface MessageBoxResult {
 }
 
 export interface HostApi {
+    readonly setAppearance?: (preference: "system" | "light" | "dark") => Promise<unknown> | unknown
+    readonly onAppearanceChanged?: (callback: (appearance: {preference: "system" | "light" | "dark"}) => void) => () => void
     readonly showWindow?: (options: ShowWindowOptions) => Promise<unknown> | unknown
     readonly showOpenDialog?: (
         title: string,

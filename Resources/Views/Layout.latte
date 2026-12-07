@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-theme-preference="{appearance_theme()}" data-bs-theme="dark">
 <head>
     {var App\ViteAsset $viteAsset = vite_asset()}
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#272b2f">
+    <meta name="theme-color" content="">
     <meta name="color-scheme" content="light dark">
     <title>{block title}{/block}</title>
+    <script src="/Resources/Scripts/Appearance.js"></script>
     <link n:foreach="$viteAsset->css as $href" rel="stylesheet" type="text/css" href="{$href}" media="screen">
     {block head}{/block}
 </head>

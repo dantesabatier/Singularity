@@ -1,5 +1,5 @@
 import started from "electron-squirrel-startup"
-import {app, BrowserWindow, dialog, ipcMain, shell} from "electron"
+import {app, BrowserWindow, dialog, ipcMain, nativeTheme, shell} from "electron"
 import path from "node:path"
 import type {ErrorBoxPayload, ShowWindowPayload} from "./window-api"
 
@@ -7,7 +7,51 @@ if (started) {
     app.quit()
 }
 
-const ENTRY_URL = "http://localhost:8001/"
+const ENTRY_URL = "http://localhost:8000/"
+
+type ThemePreference = "system" | "light" | "dark"
+
+const windowColors = {
+    light: {background: "#f5f6f8", symbol: "#222936"},
+    dark: {background: "#1e1f22", symbol: "#ffffff"}
+} as const
+
+const currentWindowColors = () => nativeTheme.shouldUseDarkColors ? windowColors.dark : windowColors.light
+
+const isThemePreference = (value: unknown): value is ThemePreference => value === "system" || value === "light" || value === "dark"
+
+const titleBarOverlayWindows = new WeakSet<BrowserWindow>()
+
+const applyWindowAppearance = (window: BrowserWindow): void => {
+    const colors = currentWindowColors()
+    window.setBackgroundColor(colors.background)
+    if (titleBarOverlayWindows.has(window)) {
+        window.setTitleBarOverlay({
+            color: "rgba(0,0,0,0)",
+            symbolColor: colors.symbol
+        })
+    }
+}
+
+nativeTheme.on("updated", () => BrowserWindow.getAllWindows().forEach(applyWindowAppearance))
+
+const showWindowWithAppearance = (window: BrowserWindow): void => {
+    window.on("ready-to-show", () => {
+        void window.webContents.executeJavaScript("document.documentElement.dataset.themePreference")
+            .then((preference: unknown) => {
+                if (isThemePreference(preference)) {
+                    nativeTheme.themeSource = preference
+                }
+                applyWindowAppearance(window)
+            })
+            .catch(() => undefined)
+            .finally(() => {
+                if (!window.isDestroyed()) {
+                    window.show()
+                }
+            })
+    })
+}
 
 interface BackendErrorBody {
     error?: {
@@ -18,7 +62,7 @@ interface BackendErrorBody {
     }
 }
 
-const options: Electron.BrowserWindowConstructorOptions = {
+const windowOptions = (): Electron.BrowserWindowConstructorOptions => ({
     webPreferences: {
         webSecurity: true,
         allowRunningInsecureContent: true,
@@ -27,15 +71,14 @@ const options: Electron.BrowserWindowConstructorOptions = {
         enableBlinkFeatures: "CSSColorSchemeUARendering, OverlayScrollbars, FluentOverlayScrollbars, ElasticOverscrollWin",
         preload: path.join(__dirname, "preload.js")
     },
-    darkTheme: true,
-    backgroundColor: "#212529",
+    backgroundColor: currentWindowColors().background,
     titleBarStyle: "hidden",
     titleBarOverlay: {
-        color: "rgba(33,37,41,0.0)",
-        symbolColor: "#ffffff"
+        color: "rgba(0,0,0,0)",
+        symbolColor: currentWindowColors().symbol
     },
     show: false
-}
+})
 
 let isNetworkInterceptorSet = false
 const setupWindowErrorHandling = (window: BrowserWindow) => {
@@ -88,18 +131,17 @@ const setupWindowErrorHandling = (window: BrowserWindow) => {
 
 const createWindow = async () => {
     const mainWindow = new BrowserWindow({
-        ...options,
+        ...windowOptions(),
         width: 600,
         height: 480
     })
     mainWindow.webContents.setWindowOpenHandler(() => ({
         action: "allow",
-        overrideBrowserWindowOptions: {
-            ...options
-        }
+        overrideBrowserWindowOptions: windowOptions()
     }))
     setupWindowErrorHandling(mainWindow)
-    mainWindow.on("ready-to-show", () => mainWindow.show())
+    titleBarOverlayWindows.add(mainWindow)
+    showWindowWithAppearance(mainWindow)
     await mainWindow.loadURL(ENTRY_URL)
 }
 
@@ -153,15 +195,31 @@ ipcMain.on("showWindow", (event, arg: ShowWindowPayload) => {
         ? BrowserWindow.fromWebContents(event.sender) ?? undefined
         : undefined
     const window = new BrowserWindow({
-        ...options,
+        ...windowOptions(),
         ...arg.overrideBrowserWindowOptions,
         parent
     })
 
+    if (arg.overrideBrowserWindowOptions?.titleBarOverlay !== false) {
+        titleBarOverlayWindows.add(window)
+    }
+
     setupWindowErrorHandling(window)
 
-    window.on("ready-to-show", () => window.show())
+    showWindowWithAppearance(window)
     void window.loadURL(arg.url)
+})
+
+ipcMain.on("setAppearance", (event, preference: unknown) => {
+    if (!isThemePreference(preference)) {
+        return
+    }
+    nativeTheme.themeSource = preference
+    for (const window of BrowserWindow.getAllWindows()) {
+        if (window.webContents !== event.sender) {
+            window.webContents.send("appearanceChanged", {preference})
+        }
+    }
 })
 
 ipcMain.on("setProgressBar", (event, arg: Parameters<BrowserWindow["setProgressBar"]>[0]) => {

@@ -28,6 +28,8 @@ type Endpoint =
     | "import"
 
 export class ActionDispatcher {
+    public static readonly didSucceedEvent = "action:didsucceed"
+
     public constructor(private readonly httpClient: HttpClient, private readonly desktopBridge: DesktopBridge, private readonly viewNavigator: ViewNavigator) {
     }
 
@@ -59,6 +61,7 @@ export class ActionDispatcher {
         await this.applyRedirect(response, normalizedMethod, endpoint, location)
         await this.viewNavigator.push(location.href, "reload")
         await this.desktopBridge.setProgressBar(-1)
+        document.dispatchEvent(new CustomEvent(ActionDispatcher.didSucceedEvent, {detail: {action}}))
         return true
     }
 

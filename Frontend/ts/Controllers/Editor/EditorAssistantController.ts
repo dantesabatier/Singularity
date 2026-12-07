@@ -241,7 +241,7 @@ export class EditorAssistantController {
         }
         const pickerBtn = document.getElementById("assistant-provider-picker-btn")
         if (pickerBtn) {
-            pickerBtn.title = label
+            pickerBtn.dataset.bsTitle = label
         }
 
         // The model menu must only offer this provider's models.
@@ -551,7 +551,8 @@ export class EditorAssistantController {
         const copyBtn = document.createElement("button")
         copyBtn.className = "ai-msg-action-btn"
         copyBtn.dataset.msgAction = "copy"
-        copyBtn.title = "Copy"
+        copyBtn.dataset.bsTooltip = "true"
+        copyBtn.dataset.bsTitle = "Copy"
         copyBtn.innerHTML = `<span class="material-symbols-outlined">content_paste</span>`
         bar.appendChild(copyBtn)
 
@@ -559,7 +560,8 @@ export class EditorAssistantController {
             const editBtn = document.createElement("button")
             editBtn.className = "ai-msg-action-btn"
             editBtn.dataset.msgAction = "edit"
-            editBtn.title = "Edit"
+            editBtn.dataset.bsTooltip = "true"
+            editBtn.dataset.bsTitle = "Edit"
             editBtn.innerHTML = `<span class="material-symbols-outlined">edit</span>`
             bar.appendChild(editBtn)
         }
@@ -873,7 +875,7 @@ export class EditorAssistantController {
         const btn = document.getElementById("assistant-provider-picker-btn")
         if (btn instanceof HTMLButtonElement && !btn.disabled) {
             btn.disabled = true
-            btn.title = "Provider locked for this conversation"
+            btn.dataset.bsTitle = "Provider locked for this conversation"
         }
     }
 
@@ -915,7 +917,8 @@ export class EditorAssistantController {
         notice.id = "assistant-run-status"
         notice.className = "alert alert-warning"
         notice.setAttribute("role", "status")
-        notice.title = interruption.stopReason
+        notice.dataset.bsTooltip = "true"
+        notice.dataset.bsTitle = interruption.stopReason
         notice.textContent = interruption.message
         // Only where the run stopped midway and the stored history can continue it. Offered even when the failure is not recoverable: the model can be changed before retrying.
         if (interruption.stopReason === "providerFailure" || interruption.stopReason === "deadline") {

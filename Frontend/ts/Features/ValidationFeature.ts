@@ -7,6 +7,7 @@ export class ValidationFeature extends Feature {
             return
         }
         event.preventDefault()
+        this.updatePatternMessages(form)
         if (!form.checkValidity()) {
             event.stopPropagation()
             form.classList.add("was-validated")
@@ -22,9 +23,21 @@ export class ValidationFeature extends Feature {
         if (!(target instanceof HTMLInputElement) && !(target instanceof HTMLSelectElement) && !(target instanceof HTMLTextAreaElement)) {
             return
         }
+        this.updatePatternMessage(target)
         const isValid = target.checkValidity()
         target.classList.toggle("is-invalid", !isValid)
         target.classList.toggle("is-valid", isValid)
+    }
+
+    private updatePatternMessages(form: HTMLFormElement): void {
+        form.querySelectorAll<HTMLInputElement>("input[data-pattern-message]").forEach((input) => this.updatePatternMessage(input))
+    }
+
+    private updatePatternMessage(input: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement): void {
+        if (!(input instanceof HTMLInputElement) || !input.dataset.patternMessage) {
+            return
+        }
+        input.setCustomValidity(input.validity.patternMismatch ? input.dataset.patternMessage : "")
     }
 
     public override start(): void {

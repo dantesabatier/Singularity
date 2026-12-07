@@ -1,5 +1,4 @@
 import {ViewController} from "@/Application/ViewController"
-import {Tooltip} from "bootstrap"
 
 export class AboutController extends ViewController {
     private clickCount = 0
@@ -52,17 +51,11 @@ export class AboutController extends ViewController {
     protected override setup(): void {
         document.addEventListener("click", this.onDocumentClick)
         document.addEventListener("keydown", this.onDocumentKeyDown)
-        this.initializeTooltips()
         this.initializeEasterEgg()
     }
 
     protected override viewDidUpdate(): void {
-        this.initializeTooltips()
         this.initializeEasterEgg()
-    }
-
-    private initializeTooltips(): void {
-        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((element) => new Tooltip(element))
     }
 
     private initializeEasterEgg(): void {
