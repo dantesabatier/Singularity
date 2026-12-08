@@ -93,8 +93,7 @@ export abstract class PopoverEditorFeature extends Feature {
         try {
             const response = await this.context.httpClient.get(pageURL.href)
             if (!response.ok) {
-                const message = await this.context.httpClient.tryGetErrorMessage(response)
-                await this.context.desktopBridge.showErrorBox(message)
+                await this.context.desktopBridge.showErrorBox(await this.context.httpClient.errorDescription(response))
                 return
             }
             const html = await response.text()

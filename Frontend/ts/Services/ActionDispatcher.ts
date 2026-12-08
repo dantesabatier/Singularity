@@ -50,8 +50,7 @@ export class ActionDispatcher {
         }
 
         if (!response.ok) {
-            const message = await this.httpClient.tryGetErrorMessage(response)
-            await this.desktopBridge.showErrorBox(message)
+            await this.desktopBridge.showErrorBox(await this.httpClient.errorDescription(response))
             await this.viewNavigator.replace(location.href, "reload")
             await this.desktopBridge.setProgressBar(-1)
             return false

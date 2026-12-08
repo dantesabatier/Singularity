@@ -58,7 +58,7 @@ export class HttpClient {
         }
     }
 
-    public async tryGetErrorMessage(response: Response): Promise<string | undefined> {
+    private async tryGetErrorMessage(response: Response): Promise<string | undefined> {
         const clone = response.clone()
         try {
             const json = await clone.json() as ErrorResponse

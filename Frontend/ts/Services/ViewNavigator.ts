@@ -91,8 +91,7 @@ export class ViewNavigator {
             return undefined
         }
         if (!response.ok) {
-            const message = await this.httpClient.tryGetErrorMessage(response)
-            await this.desktopBridge.showErrorBox(message)
+            await this.desktopBridge.showErrorBox(await this.httpClient.errorDescription(response))
             return undefined
         }
         return await response.text()

@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- When loading a page, an action or a popover fails, the alert shows the reason the server gave instead of a generic title.
+
 ## [1.3.2] - 2026-12-08
 
 ### Changed
