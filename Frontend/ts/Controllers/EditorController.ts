@@ -290,13 +290,6 @@ export class EditorController extends ViewController {
         throw await this.context.httpClient.errorDescription(response)
     }
 
-    // The IPC bridge clones the payload, so an Error does not survive the trip with its message.
-    private async presentError(error: unknown): Promise<void> {
-        await this.context.desktopBridge.showErrorBox(
-            error instanceof Error ? {localizedDescription: error.message} : error,
-        )
-    }
-
     // Core Data compares the incoming snapshot with the current one to detect the change, so the relationship travels with its elementary attributes: a body with only the objectID is saved without ever assigning the conversation.
     private projectSelectionSnapshot(projectID: string, conversationID: string): Record<string, unknown> {
         const panel = document.getElementById("ai-assistant-panel")
@@ -325,7 +318,7 @@ export class EditorController extends ViewController {
                 beforeReplace: (url) => this.updateSourceListActiveState(url),
             })
         } catch (error) {
-            await this.presentError(error)
+            await this.context.desktopBridge.showErrorBox(error)
         }
     }
 
@@ -544,7 +537,7 @@ export class EditorController extends ViewController {
             }
             await this.requireOK(await this.context.httpClient.patch("/Project", this.projectSelectionSnapshot(projectID, conversationID)))
         } catch (error) {
-            await this.presentError(error)
+            await this.context.desktopBridge.showErrorBox(error)
             return
         }
         const nextUrl = new URL(window.location.href)
@@ -574,7 +567,7 @@ export class EditorController extends ViewController {
             }
             await this.requireOK(await this.context.httpClient.delete("/Conversation", {objectID: conversationID}))
         } catch (error) {
-            await this.presentError(error)
+            await this.context.desktopBridge.showErrorBox(error)
             return
         }
         const nextUrl = new URL(window.location.href)

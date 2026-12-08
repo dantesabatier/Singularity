@@ -102,8 +102,9 @@ export class DesktopBridge {
         return this.api?.showMessageBox?.(messageText, informativeText, buttons);
     }
 
+    // The IPC bridge clones the payload, so an Error does not survive the trip with its message.
     public async showErrorBox(error?: unknown): Promise<void> {
-        await this.api?.showErrorBox?.(error)
+        await this.api?.showErrorBox?.(error instanceof Error ? {localizedDescription: error.message} : error)
     }
 
     public async openPath(path: string): Promise<void> {

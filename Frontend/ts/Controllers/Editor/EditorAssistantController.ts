@@ -12,7 +12,6 @@ import sql from "highlight.js/lib/languages/sql"
 import DOMPurify from "dompurify"
 import {AssistantAppResource, AssistantAppToolCall, EditorAssistantAppFrame} from "@/Controllers/Editor/EditorAssistantAppFrame"
 import {AudioRecorder} from "@/Services/AudioRecorder"
-import {ServiceError} from "@/Services/HttpClient"
 
 let languagesRegistered = false
 
@@ -671,7 +670,7 @@ export class EditorAssistantController {
         try {
             await this.recorder.start()
         } catch (error) {
-            await this.context.desktopBridge.showErrorBox(this.microphoneError(error))
+            await this.context.desktopBridge.showErrorBox(error)
             return
         }
         this.dictationStartedAt = Date.now()
@@ -694,11 +693,8 @@ export class EditorAssistantController {
             if (recording) {
                 await this.transcribe(recording)
             }
-        } catch {
-            await this.context.desktopBridge.showErrorBox({
-                localizedDescription: "The recording could not be transcribed.",
-                localizedRecoverySuggestion: "Check the dictation settings in Preferences, then try again.",
-            })
+        } catch (error) {
+            await this.context.desktopBridge.showErrorBox(error)
         } finally {
             this.setDictationState("idle")
         }
@@ -736,19 +732,6 @@ export class EditorAssistantController {
         input.focus()
     }
 
-    private microphoneError(error: unknown): ServiceError {
-        const name = error instanceof DOMException ? error.name : ""
-        if (name === "NotAllowedError" || name === "SecurityError") {
-            return {localizedDescription: "Microphone access was denied.", localizedRecoverySuggestion: "Allow Singularity to use the microphone in your system's privacy settings, then try again."}
-        }
-        if (name === "NotFoundError") {
-            return {localizedDescription: "No microphone was found.", localizedRecoverySuggestion: "Connect a microphone, then try again."}
-        }
-        if (name === "NotReadableError") {
-            return {localizedDescription: "The microphone could not be opened.", localizedFailureReason: "Another application may be using it."}
-        }
-        return {localizedDescription: "Dictation could not start."}
-    }
 
     private elapsedDictationSeconds(): number {
         return Math.floor((Date.now() - this.dictationStartedAt) / 1000)

@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- A failed dictation shows the exact reason in the alert, as the browser or the server reported it, instead of a message that guessed at the cause.
+
 ## [1.3.1] - 2026-12-07
 
 ### Changed
