@@ -17,7 +17,7 @@ use Sabatier\Foundation\URL;
 
 final class SubclassFileWriterTest extends GeneratorTestCase
 {
-    private const string namespace = "Bookstore\\Model";
+    private const string modelNamespace = "Bookstore\\Model";
 
     /**
      * Returns the source the writer generates for an entity, without touching the disk.
@@ -25,7 +25,7 @@ final class SubclassFileWriterTest extends GeneratorTestCase
      */
     private function write(Entity $entity, ?URL $url = null): string
     {
-        return new SubclassFileWriter($url ?? $this->temporaryURL($entity->name, "php"), $this->seal($entity), $entity->name, self::namespace, fn(Entity $destination, /** @noinspection PhpUnusedParameterInspection */ string $namespace): string => $destination->name)->contents;
+        return new SubclassFileWriter($url ?? $this->temporaryURL($entity->name, "php"), $this->seal($entity), $entity->name, self::modelNamespace, fn(Entity $destination, /** @noinspection PhpUnusedParameterInspection */ string $namespace): string => $destination->name)->contents;
     }
 
     /**
@@ -335,7 +335,7 @@ final class SubclassFileWriterTest extends GeneratorTestCase
         $book = $this->makeEmptyEntity("Book");
         $this->addAttribute($book, "title");
         $url = $this->temporaryURL("Book", "php");
-        new SubclassFileWriter($url, $this->seal($book), "Book", self::namespace, fn(Entity $destination, /** @noinspection PhpUnusedParameterInspection */ string $namespace): string => $destination->name)->save();
+        new SubclassFileWriter($url, $this->seal($book), "Book", self::modelNamespace, fn(Entity $destination, /** @noinspection PhpUnusedParameterInspection */ string $namespace): string => $destination->name)->save();
         self::assertTrue(FileManager::default()->fileExists($url->path));
         self::assertStringContainsString("final class Book extends ManagedObject", (string)FileManager::default()->contents($url->path));
     }
