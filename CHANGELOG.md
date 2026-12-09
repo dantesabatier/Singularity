@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The SQL Schema Viewer opens fitted to the schema. Fit to Screen replaces Reset Zoom. A Find table field moves to a table and highlights it with the tables its foreign keys connect it to; clicking a table does the same, and clicking the background clears it.
 - Text sizes follow one scale across every window: 11, 12, 13, 15 and 20 pixels for the interface, 24 and 32 for titles. No text is smaller than 11 pixels.
 - About says Singularity is built with the Sabatier stack it generates.
+- Singularity has its own icon: two entities joined by a relationship that draws an S. It replaces the placeholder in every window, the browser tab, and the Windows and macOS app icons.
 
 ### Fixed
 
