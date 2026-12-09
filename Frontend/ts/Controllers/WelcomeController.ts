@@ -104,10 +104,12 @@ export class WelcomeController extends ViewController {
             return
         }
         document.body.classList.add("in-new-project")
+        welcomeView.inert = true
         welcomeView.classList.add("sliding-left")
         setTimeout(() => {
             welcomeView.classList.remove("active")
             newProjectView.classList.add("active")
+            newProjectView.inert = false
             welcomeView.classList.remove("sliding-left")
         }, 300)
     }
@@ -119,10 +121,12 @@ export class WelcomeController extends ViewController {
             return
         }
         document.body.classList.remove("in-new-project")
+        newProjectView.inert = true
         newProjectView.classList.add("sliding-right")
         setTimeout(() => {
             newProjectView.classList.remove("active")
             welcomeView.classList.add("active")
+            welcomeView.inert = false
             newProjectView.classList.remove("sliding-right")
             const form = document.getElementById("new-project-form")
             if (!(form instanceof HTMLFormElement)) {

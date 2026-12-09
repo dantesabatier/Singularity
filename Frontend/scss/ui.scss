@@ -1332,8 +1332,7 @@ button {
 }
 
 .ai-status-pill.is-idle {
-  border-color: var(--border-color);
-  color: var(--text-disabled);
+  display: none;
 }
 
 .ai-status-pill.is-thinking,
@@ -1383,9 +1382,45 @@ button {
 }
 
 .ai-assistant-empty p {
-  font-size: 11px;
+  font-size: 12px;
   margin: 0;
   line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.ai-assistant-empty .ai-assistant-empty-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ai-suggestions {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.ai-suggestion {
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 12px;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.ai-suggestion:hover {
+  border-color: var(--accent-blue);
+  background-color: var(--bg-hover);
+}
+
+.ai-suggestion:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
 }
 
 /* Messages */
@@ -3498,6 +3533,62 @@ a.breadcrumb-link:hover {
 
 .graph-empty-state p {
   font-size: 14px;
+}
+
+.content-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100%;
+  padding: 32px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.content-empty-state-icon.material-symbols-outlined {
+  font-size: 48px;
+  color: var(--text-disabled);
+}
+
+.content-empty-state h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.content-empty-state p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.content-empty-state-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(88px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.content-empty-state-summary > div {
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--bg-secondary);
+}
+
+.content-empty-state-summary dt {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.content-empty-state-summary dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-bright);
 }
 
 /* ============================================

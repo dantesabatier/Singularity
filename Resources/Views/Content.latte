@@ -10,5 +10,25 @@
         {include compositeTypeElements from "CompositeTypeElements.latte"}
     {elseif $selectedFetchRequestTemplate}
         {include fetchRequestTemplatePredicate from "FetchRequestTemplatePredicate.latte"}
+    {else}
+        {var $model = $project->model}
+        <div class="content-empty-state">
+            <span class="material-symbols-outlined content-empty-state-icon" aria-hidden="true">schema</span>
+            <h3>{$project->name}</h3>
+            <p>Select an element in the navigator to edit it, or start a new one.</p>
+            <dl class="content-empty-state-summary">
+                <div><dt>Entities</dt><dd>{$model?->entities?->count ?? 0}</dd></div>
+                <div><dt>Composite Types</dt><dd>{$model?->compositeTypes?->count ?? 0}</dd></div>
+                <div><dt>Fetch Requests</dt><dd>{$model?->fetchRequestTemplates?->count ?? 0}</dd></div>
+                <div><dt>Configurations</dt><dd>{$model?->configurations?->count ?? 0}</dd></div>
+            </dl>
+            <button class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2"
+                    type="button"
+                    data-editor-action="addEntity"
+                    data-parent="{$model|json}"
+                    data-position="{$model?->entities?->count}">
+                <span class="material-symbols-outlined" aria-hidden="true">add_circle</span> <span>Add Entity</span>
+            </button>
+        </div>
     {/if}
 {/define}

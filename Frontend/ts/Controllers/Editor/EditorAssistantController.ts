@@ -131,7 +131,23 @@ export class EditorAssistantController {
         }
         if ((e.target as Element).closest("[data-action='retry-run']")) {
             void this.retryRun()
+            return
         }
+        const suggestion = (e.target as Element).closest<HTMLElement>("[data-assistant-suggestion]")
+        if (suggestion) {
+            this.applySuggestion(suggestion.dataset.assistantSuggestion ?? "")
+        }
+    }
+
+    private applySuggestion(text: string): void {
+        const input = this.currentInput
+        if (!input || !text) {
+            return
+        }
+        input.value = text
+        input.dispatchEvent(new Event("input", {bubbles: true}))
+        input.focus()
+        input.setSelectionRange(text.length, text.length)
     }
 
     private readonly onModelMenuClick = (e: Event): void => {
@@ -929,7 +945,7 @@ export class EditorAssistantController {
     // The interfaces are part of the answer, so they sit beside it rather than inside the collapsible group, which is for reviewing the calls.
     private async mountApps(): Promise<void> {
         const apps = await this.loadApps()
-        for (const message of this.messagesContainer()?.querySelectorAll(".ai-msg") ?? []) {
+        for (const message of document.getElementById("assistant-messages")?.querySelectorAll(".ai-msg") ?? []) {
             const slots = [...message.querySelectorAll<HTMLElement>(":scope > .ai-app-slot")].map(slot => ({slot, call: JSON.parse(slot.dataset.toolCall ?? "{}") as AssistantAppToolCall}))
             // A round that called the same tool several times was refining it: only its last answer is shown, not one interface per attempt.
             const last = new Map(slots.filter(({call}) => apps[call.name]).map(({slot, call}) => [call.name, slot]))

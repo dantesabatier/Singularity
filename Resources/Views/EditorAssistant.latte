@@ -79,9 +79,15 @@
             <span id="ai-status" class="ai-status-pill is-idle">Idle</span>
         </div>
         <div id="assistant-messages" class="scroll-view ai-assistant-messages flex-grow-1"{if $selectedConversation} data-conversation-id="{$selectedConversation->objectID|json}" data-conversation-title="{$selectedConversation->title|json}" data-interruption="{$selectedConversation->interruption?->dictionaryRepresentation|json}"{/if}>
-            <div n:if="!$selectedConversation" class="ai-assistant-empty">
-                <span class="material-symbols-outlined">auto_awesome</span>
-                <p>Select a conversation or start typing below</p>
+            <div n:if="!$selectedConversation || $selectedConversation->messages->isEmpty" class="ai-assistant-empty">
+                <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                <p class="ai-assistant-empty-title">Design with the Assistant</p>
+                <p>It reads the selected element and changes the model for you.</p>
+                <div class="ai-suggestions">
+                    <button type="button" class="ai-suggestion" data-assistant-suggestion="Explain how the selected entity relates to the rest of the model.">Explain how the selected entity relates to the rest of the model</button>
+                    <button type="button" class="ai-suggestion" data-assistant-suggestion="Add creation and modification dates to every entity that lacks them.">Add creation and modification dates to every entity</button>
+                    <button type="button" class="ai-suggestion" data-assistant-suggestion="Review the model and point out relationships without an inverse.">Find relationships without an inverse</button>
+                </div>
             </div>
             {foreach $selectedConversation?->rounds ?? [] as $round}
                 {var $message = $round->message}
@@ -157,7 +163,7 @@
                 <button type="button" id="assistant-attach-btn" class="ai-attach-btn" title="Attach image">
                     <span class="material-symbols-outlined">attach_file</span>
                 </button>
-                <textarea aria-label="Message" id="assistant-input" class="ai-assistant-textarea" rows="2" placeholder="Ask the AI…"></textarea>
+                <textarea aria-label="Message" id="assistant-input" class="ai-assistant-textarea" rows="2" placeholder="Describe a change to the model…"></textarea>
                 <button type="button" id="assistant-mic-btn" class="ai-attach-btn ai-mic-btn" title="Dictate" aria-label="Dictate" aria-pressed="false" data-state="idle" data-configured="{$isDictationConfigured ? 'true' : 'false'}">
                     <span class="material-symbols-outlined">mic</span>
                 </button>

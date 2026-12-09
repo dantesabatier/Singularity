@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- With nothing selected, the Editor shows the project's name, how many entities, composite types, fetch requests and configurations its model has, and an Add Entity button, instead of an empty pane.
+- An empty Assistant conversation offers suggestions that fill the message box, and the message box asks you to describe a change to the model. The status label appears only while the Assistant is working or after a run.
+- The version badge in About uses the app's accent color.
+
+### Fixed
+
+- The Assistant's empty state was removed as soon as the panel loaded, so an empty conversation showed a blank pane.
+- Keyboard focus can no longer reach the hidden panel of the Welcome window, which shifted the view halfway between Recent Projects and Create New Project.
+
 ## [1.4.0] - 2026-12-09
 
 ### Changed
