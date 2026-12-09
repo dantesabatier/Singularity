@@ -45,7 +45,7 @@ try {
                 __DIR__ . "/src/FileWriters/Generators/AuthorizableCodeGenerator.php",
                 __DIR__ . "/src/FileWriters/Generators/PropertyDocBlockGenerator.php"
             ]
-        ])->withPreparedSets(deadCode: true, codeQuality: true, earlyReturn: true);
+        ])->withPreparedSets(deadCode: true, codeQuality: true);
 } catch (InvalidConfigurationException $e) {
     error_log($e->getMessage());
 }
