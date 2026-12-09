@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-09
+
 ### Changed
 
 - Create New Project offers three security profiles, Public API, Web app and Hardened, and a Customize panel to change any single option: sign-in, the browser features the service's pages may use (camera, microphone, location, screen capture, payment, fullscreen), CORS origins, framing, a strict content security policy, HTTPS only, rate limiting, safe retries, and the size and types of uploads.
