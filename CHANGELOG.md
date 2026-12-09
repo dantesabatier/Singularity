@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Create New Project offers three security profiles, Public API, Web app and Hardened, and a Customize panel to change any single option: sign-in, the browser features the service's pages may use (camera, microphone, location, screen capture, payment, fullscreen), CORS origins, framing, a strict content security policy, HTTPS only, rate limiting, safe retries, and the size and types of uploads.
+- A new project's `.env` writes out every security setting, the framework's defaults included, so it shows what the service does. Its Permissions-Policy lists each browser feature, so screen capture and payment are now blocked unless you allow them, and fullscreen is allowed unless you block it.
+- A CORS origin of `*` turns credentials off, because browsers refuse a credentialed response to a wildcard.
+
 ## [1.3.3] - 2026-12-08
 
 ### Fixed

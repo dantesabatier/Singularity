@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\ViewControllers;
 
+use App\Bundles\BrowserFeature;
 use App\Bundles\BundleGenerationOptions;
+use App\Bundles\BundleGenerationProfile;
 use App\Bundles\BundleScaffolder;
 use App\Bundles\CreateBundleTransaction;
 use App\Bundles\ModelBundle;
@@ -61,12 +63,24 @@ final class WelcomeController extends ViewController
     }
     #[Outlet]
     public ?string $directory = null;
+    /** @var ArrayClass<BundleGenerationProfile> */
     #[Outlet]
-    public bool $generateWithSecurity = true;
+    public ArrayClass $profiles {
+        get => new ArrayClass(BundleGenerationProfile::cases());
+    }
     #[Outlet]
-    public bool $generateWithCORS = true;
+    public BundleGenerationProfile $selectedProfile {
+        get => BundleGenerationProfile::preferred();
+    }
     #[Outlet]
-    public bool $generateWithJWT = true;
+    public BundleGenerationOptions $options {
+        get => $this->selectedProfile->options();
+    }
+    /** @var ArrayClass<BrowserFeature> */
+    #[Outlet]
+    public ArrayClass $browserFeatures {
+        get => new ArrayClass(BrowserFeature::cases());
+    }
 
     /**
      * @throws Exception
@@ -121,7 +135,7 @@ final class WelcomeController extends ViewController
         $parameters = $this->request->parameters;
         /** @var string $path */
         $path = $parameters["directory"] ?? throw new BadRequestException("`directory` is required");
-        $options = new BundleGenerationOptions($parameters["generateWithSecurity"] ?? false, $parameters["generateWithCORS"] ?? false, $parameters["generateWithJWT"] ?? false);
+        $options = BundleGenerationOptions::fromParameters($parameters);
         $url = URL::fileURL($path);
         $project = $this->createProjectFromURL($url);
         $scaffolder = new BundleScaffolder($url, $project, $options);

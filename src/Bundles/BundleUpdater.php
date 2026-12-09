@@ -83,7 +83,7 @@ final readonly class BundleUpdater
         $bundleURL = $this->project->url ?? throw new Exception("Project has no bundle URL");
         $envURL = $bundleURL->appendingPathComponent(".env");
         if (!FileManager::default()->fileExists($envURL->path)) {
-            new DotEnvFileWriter($envURL, false, false)->save();
+            new DotEnvFileWriter($envURL, new BundleGenerationOptions())->save();
         }
     }
 

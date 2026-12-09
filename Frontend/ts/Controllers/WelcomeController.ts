@@ -58,6 +58,20 @@ export class WelcomeController extends ViewController {
         this.showWelcomeView()
         await this.context.formSubmissionService.submit(form)
     }
+    private readonly onFormChange = (event: Event): void => {
+        const control = event.target
+        if (!(control instanceof HTMLInputElement || control instanceof HTMLSelectElement)) {
+            return
+        }
+        const form = control.form
+        if (!form || form.id !== "new-project-form") {
+            return
+        }
+        if (control instanceof HTMLInputElement && control.name === "profile") {
+            this.applyProfile(form, control)
+        }
+        this.refreshSecurityControls(form)
+    }
     private readonly onModalShown = (event: Event): void => {
         const modal = event.target
         if (!(modal instanceof HTMLElement) || modal.id !== "editProject") {
@@ -71,6 +85,12 @@ export class WelcomeController extends ViewController {
         document.addEventListener("click", this.onDocumentClick)
         document.addEventListener("submit", this.onFormSubmit)
         document.addEventListener("shown.bs.modal", this.onModalShown)
+        document.addEventListener("change", this.onFormChange)
+        document.addEventListener("input", this.onFormChange)
+        const form = document.getElementById("new-project-form")
+        if (form instanceof HTMLFormElement) {
+            this.refreshSecurityControls(form)
+        }
     }
 
     protected override supportsCurrentView(): boolean {
@@ -109,6 +129,7 @@ export class WelcomeController extends ViewController {
                 return
             }
             form.reset()
+            this.refreshSecurityControls(form)
             const directoryInput = document.getElementById("directory")
             if (directoryInput instanceof HTMLInputElement) {
                 directoryInput.value = ""
@@ -118,6 +139,49 @@ export class WelcomeController extends ViewController {
                 createButton.disabled = true
             }
         }, 300)
+    }
+
+    private profileParameters(profile: HTMLInputElement): Record<string, unknown> {
+        const parameters: unknown = JSON.parse(profile.dataset.profileParameters ?? "{}")
+        return typeof parameters === "object" && parameters !== null ? parameters as Record<string, unknown> : {}
+    }
+
+    private applyProfile(form: HTMLFormElement, profile: HTMLInputElement): void {
+        for (const [name, value] of Object.entries(this.profileParameters(profile))) {
+            form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`).forEach((control) => {
+                if (control instanceof HTMLInputElement && control.type === "checkbox") {
+                    control.checked = value === true
+                } else if (control instanceof HTMLInputElement && control.type === "radio") {
+                    control.checked = control.value === String(value)
+                } else {
+                    control.value = String(value)
+                }
+            })
+        }
+    }
+
+    private refreshSecurityControls(form: HTMLFormElement): void {
+        const requiresSignIn = form.querySelector<HTMLInputElement>('input[name="withSecurity"]')?.checked === true
+        form.querySelectorAll<HTMLInputElement>('input[name="withJWT"]').forEach((radio) => {
+            radio.disabled = !requiresSignIn
+        })
+        const allowedOrigins = form.querySelector<HTMLInputElement>('input[name="allowedOrigins"]')
+        if (allowedOrigins) {
+            allowedOrigins.disabled = form.querySelector<HTMLInputElement>('input[name="withCORS"]')?.checked !== true
+        }
+        this.refreshCustomizeStatus(form)
+    }
+
+    private refreshCustomizeStatus(form: HTMLFormElement): void {
+        const status = form.querySelector<HTMLElement>("[data-customize-status]")
+        const profile = form.querySelector<HTMLInputElement>('input[name="profile"]:checked')
+        if (!status || !profile) {
+            return
+        }
+        const parameters = this.profileParameters(profile)
+        const submitted = this.context.formSerializer.serialize(form).body
+        const changes = Object.keys(parameters).filter((name) => name in submitted && String(submitted[name] ?? "") !== String(parameters[name] ?? "")).length
+        status.textContent = changes === 0 ? "" : `${changes} ${changes === 1 ? "change" : "changes"} from ${profile.labels?.[0]?.querySelector(".profile-option-title")?.textContent ?? "the profile"}`
     }
 
     private async chooseProjectFolder(): Promise<void> {

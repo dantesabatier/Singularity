@@ -64,7 +64,7 @@ final readonly class BundleScaffolder
     {
         $this->createIfMissing(new PlistFileWriter($this->bundleURL->appendingPathComponent("Info")->appendingPathExtension("plist")));
         $this->createIfMissing(new ComposerJsonFileWriter($this->bundleURL->appendingPathComponent("composer")->appendingPathExtension("json")));
-        $this->createIfMissing(new DotEnvFileWriter($this->bundleURL->appendingPathComponent(".env"), $this->options->withCORS, $this->options->withJWT));
+        $this->createIfMissing(new DotEnvFileWriter($this->bundleURL->appendingPathComponent(".env"), $this->options));
         $this->createIfMissing(new HtaccessFileWriter($this->bundleURL->appendingPathComponent(".htaccess")));
         $this->createIfMissing(new IndexFileWriter($this->bundleURL->appendingPathComponent("index")->appendingPathExtension("php")));
         $this->createIfMissing(new CliFileWriter($this->bundleURL->appendingPathComponent("cli")->appendingPathExtension("php")));

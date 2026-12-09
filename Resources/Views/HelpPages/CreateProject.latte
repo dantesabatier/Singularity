@@ -20,9 +20,11 @@
             The folder's name becomes the project name.
         </li>
         <li>
-            <strong>Pick your generation options.</strong>
-            Decide whether the scaffolded service should include advanced security policies, CORS support,
-            and JWT authentication.
+            <strong>Pick a security profile.</strong>
+            <em>Public API</em> needs no sign-in and admits any origin, <em>Web app</em> signs in with JWT and
+            admits your frontend, and <em>Hardened</em> adds HTTPS only, a strict content security policy and no framing.
+            Open <em>Customize</em> to change any single option, such as letting the service&rsquo;s pages use the
+            microphone or the camera.
         </li>
         <li>
             <strong>Click <em>Create</em>.</strong>
@@ -36,6 +38,17 @@
             <strong>Opening an existing project.</strong>
             To reopen a project you created earlier, choose its folder with <em>Open&hellip;</em> instead.
             Singularity reads the model back from the folder.
+        </div>
+    </div>
+
+    <div class="help-callout">
+        <span class="material-symbols-outlined">tune</span>
+        <div>
+            <strong>Every choice lands in <code>.env</code>.</strong>
+            The project&rsquo;s <code>.env</code> lists each security setting explicitly, defaults included, so you can
+            read what the service does and change it later without creating the project again.
+            Browser features and the content security policy only affect pages the service serves itself; an API that
+            only returns JSON is unaffected.
         </div>
     </div>
 
