@@ -25,6 +25,8 @@ use const Sabatier\Foundation\kCFBundlePrincipalClassKey;
 
 /**
  * Covers the files a generated project is scaffolded with, other than the model and the `.env`.
+ *
+ * - The delegate of a project that requires sign-in used to import `PublicAccessPolicy` without using it, leaving an unused import in every secured project; the import now follows the policy it serves.
  */
 final class ScaffoldedFileWritersTest extends TemporaryDirectoryTestCase
 {
@@ -164,6 +166,16 @@ final class ScaffoldedFileWritersTest extends TemporaryDirectoryTestCase
     public function testASecuredProjectIsLeftWithTheFrameworkDefaultRatherThanTheOpenPolicy(): void
     {
         self::assertStringNotContainsString("\$application->accessPolicy = new PublicAccessPolicy();", new DelegateFileWriter($this->url("Delegate", "php"), true)->contents);
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testTheOpenPolicyIsImportedOnlyByTheDelegateThatInstallsIt(): void
+    {
+        $import = "use Sabatier\\Service\\PublicAccessPolicy;";
+        self::assertStringContainsString($import, new DelegateFileWriter($this->url("Delegate", "php"), false)->contents);
+        self::assertStringNotContainsString($import, new DelegateFileWriter($this->url("Delegate", "php"), true)->contents);
     }
 
     /**

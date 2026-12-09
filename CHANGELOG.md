@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A new project's `.env` writes out every security setting, the framework's defaults included, so it shows what the service does. Its Permissions-Policy lists each browser feature, so screen capture and payment are now blocked unless you allow them, and fullscreen is allowed unless you block it.
 - A CORS origin of `*` turns credentials off, because browsers refuse a credentialed response to a wildcard.
 
+### Fixed
+
+- The generated `Delegate.php` of a project that requires sign-in no longer imports `PublicAccessPolicy`, which only an open project uses.
+
 ## [1.3.3] - 2026-12-08
 
 ### Fixed

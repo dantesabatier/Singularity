@@ -26,10 +26,12 @@ final class DelegateFileWriter extends FileWriter
                 "use " . ObjectClass::class . ";",
                 "use " . Application::class . ";",
                 "use " . ApplicationDelegate::class . ";",
-                "use " . PublicAccessPolicy::class . ";",
                 "use " . Throwable::class . ";",
                 "use " . Override::class . ";",
             ]);
+            if (!$this->isGeneratedWithSecurity) {
+                $uses->append("use " . PublicAccessPolicy::class . ";");
+            }
             $content = "<?php\n";
             $content .= "\n";
             $content .= "declare(strict_types=1);\n";
