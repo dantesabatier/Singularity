@@ -6,11 +6,32 @@ type DBViewerController = {
     centerView(): void
 }
 
+type TableInfo = {
+    name: string
+    pos: { x: number, y: number } | string
+    width: number
+    height: number
+}
+
+type PositionedTableInfo = TableInfo & { pos: { x: number, y: number } }
+
 type DBViewerElement = HTMLElement & {
     schema: unknown
     viewer?: DBViewerController
     shadowRoot: ShadowRoot | null
+    getTableInfo(name: string): TableInfo
 }
+
+type SchemaColumn = {
+    fk?: { table: string }
+}
+
+type SchemaTable = {
+    name: string
+    columns?: SchemaColumn[]
+}
+
+const FIT_PADDING = 80
 
 type ViewerRuntime = {
     projectID: string
@@ -29,11 +50,11 @@ export class ViewerController extends ViewController {
         if (!(target instanceof Element)) {
             return
         }
-        const element = target.closest<HTMLElement>("[data-viewer-action]")
+        const element = target.closest<HTMLElement>("[data-viewer-action], [data-canvas-action]")
         if (!element || !this.supportsCurrentView()) {
             return
         }
-        const action = element.dataset.viewerAction
+        const action = element.dataset.viewerAction ?? element.dataset.canvasAction
         switch (action) {
             case "zoomIn":
                 this.zoomIn()
@@ -41,10 +62,10 @@ export class ViewerController extends ViewController {
             case "zoomOut":
                 this.zoomOut()
                 return
-            case "resetZoom":
-                this.resetZoom()
+            case "fit":
+                this.fit()
                 return
-            case "centerView":
+            case "center":
                 this.centerView()
                 return
             case "showExportModal":
@@ -66,6 +87,27 @@ export class ViewerController extends ViewController {
 
     protected override supportsCurrentView(): boolean {
         return document.querySelector("db-viewer") !== null
+    }
+
+    private readonly onSearchKeyDown = (event: KeyboardEvent): void => {
+        const input = event.target
+        if (!(input instanceof HTMLInputElement)) {
+            return
+        }
+        if (event.key === "Enter") {
+            event.preventDefault()
+            this.revealTable(input.value)
+        } else if (event.key === "Escape") {
+            input.value = ""
+            this.highlight(null)
+        }
+    }
+
+    private readonly onSearchChange = (event: Event): void => {
+        const input = event.target
+        if (input instanceof HTMLInputElement && this.tableNames.includes(input.value)) {
+            this.revealTable(input.value)
+        }
     }
 
     protected override setup(): void {
@@ -90,10 +132,10 @@ export class ViewerController extends ViewController {
         this.ensureShadowTheme(element)
         element.schema = runtime.schema
         this.updateEmptyState(this.isSchemaEmpty(runtime.schema))
+        this.bindSearch()
         if (element.viewer) {
             this.currentViewer = element.viewer
-            this.currentViewer.setZoom(0.25)
-            this.updateZoomLevel(0.25)
+            this.fitWhenPositioned()
         }
         if (this.initializedViewers.has(element)) {
             return
@@ -106,10 +148,16 @@ export class ViewerController extends ViewController {
                 this.ensureShadowTheme(target)
             }, 100)
             if (this.currentViewer) {
-                this.currentViewer.setZoom(0.25)
-                this.updateZoomLevel(0.25)
+                this.fitWhenPositioned()
             }
         })
+        element.addEventListener("tableClick", (event) => {
+            const detail = (event as CustomEvent<{ tableName: string }>).detail
+            this.highlight(detail.tableName)
+        })
+        element.addEventListener("viewportClick", () => this.highlight(null))
+        element.addEventListener("zoomIn", () => this.updateZoomLevel(this.currentViewer?.getZoom() ?? 0))
+        element.addEventListener("zoomOut", () => this.updateZoomLevel(this.currentViewer?.getZoom() ?? 0))
         element.addEventListener("tableMoveEnd", (event) => {
             const detail = (event as CustomEvent<Record<string, unknown>>).detail
             void this.context.actionDispatcher.dispatch("Moved", {
@@ -186,16 +234,126 @@ export class ViewerController extends ViewController {
         this.updateZoomLevel(this.currentViewer.getZoom())
     }
 
-    private resetZoom(): void {
-        if (!this.currentViewer) {
+    private get viewerElement(): DBViewerElement | null {
+        const viewer = document.querySelector("db-viewer")
+        return viewer instanceof HTMLElement ? viewer as DBViewerElement : null
+    }
+
+    private get tables(): SchemaTable[] {
+        const schema = this.runtime.schema as { tables?: SchemaTable[] } | null
+        return schema?.tables ?? []
+    }
+
+    private get tableNames(): string[] {
+        return this.tables.map((table) => table.name)
+    }
+
+    private tableInfo(name: string): PositionedTableInfo | null {
+        try {
+            const info = this.viewerElement?.getTableInfo(name)
+            return info && typeof info.pos === "object" ? info as PositionedTableInfo : null
+        } catch {
+            return null
+        }
+    }
+
+    private fitWhenPositioned(attempt = 0): void {
+        if (this.fit() || attempt >= 20) {
             return
         }
-        this.currentViewer.setZoom(0.25)
-        this.updateZoomLevel(0.25)
+        window.setTimeout(() => this.fitWhenPositioned(attempt + 1), 50)
+    }
+
+    private fit(): boolean {
+        const element = this.viewerElement
+        if (!this.currentViewer || !element) {
+            return false
+        }
+        const boxes = this.tableNames.map((name) => this.tableInfo(name)).filter((info): info is PositionedTableInfo => info !== null)
+        if (boxes.length === 0) {
+            return false
+        }
+        const x1 = Math.min(...boxes.map((box) => box.pos.x))
+        const y1 = Math.min(...boxes.map((box) => box.pos.y))
+        const x2 = Math.max(...boxes.map((box) => box.pos.x + box.width))
+        const y2 = Math.max(...boxes.map((box) => box.pos.y + box.height))
+        this.currentViewer.setZoom(Math.min(element.clientWidth / (x2 - x1 + FIT_PADDING * 2), element.clientHeight / (y2 - y1 + FIT_PADDING * 2)))
+        this.scrollTo((x1 + x2) / 2, (y1 + y2) / 2)
+        this.updateZoomLevel(this.currentViewer.getZoom())
+        return true
+    }
+
+    private scrollTo(x: number, y: number): void {
+        const element = this.viewerElement
+        const zoom = this.currentViewer?.getZoom()
+        if (!element || zoom === undefined) {
+            return
+        }
+        element.scrollLeft = Math.max(0, x * zoom - element.clientWidth / 2)
+        element.scrollTop = Math.max(0, y * zoom - element.clientHeight / 2)
     }
 
     private centerView(): void {
         this.currentViewer?.centerView()
+    }
+
+    private bindSearch(): void {
+        const input = document.querySelector<HTMLInputElement>("[data-canvas-search]")
+        const options = document.getElementById("canvas-search-options")
+        if (!input || !options || input.dataset.bound === "true") {
+            return
+        }
+        input.dataset.bound = "true"
+        options.replaceChildren(...[...this.tableNames].sort().map((name) => {
+            const option = document.createElement("option")
+            option.value = name
+            return option
+        }))
+        input.addEventListener("keydown", this.onSearchKeyDown)
+        input.addEventListener("change", this.onSearchChange)
+    }
+
+    private revealTable(query: string): void {
+        const needle = query.trim().toLowerCase()
+        if (!needle) {
+            this.highlight(null)
+            return
+        }
+        const name = this.tableNames.find((candidate) => candidate.toLowerCase() === needle) ?? this.tableNames.find((candidate) => candidate.toLowerCase().includes(needle))
+        const info = name ? this.tableInfo(name) : null
+        if (!name || !info) {
+            return
+        }
+        this.scrollTo(info.pos.x + info.width / 2, info.pos.y + info.height / 2)
+        this.highlight(name)
+    }
+
+    private relatedTables(name: string): Set<string> {
+        const related = new Set<string>([name])
+        this.tables.forEach((table) => {
+            table.columns?.forEach((column) => {
+                if (table.name === name && column.fk) {
+                    related.add(column.fk.table)
+                }
+                if (column.fk?.table === name) {
+                    related.add(table.name)
+                }
+            })
+        })
+        return related
+    }
+
+    private highlight(name: string | null): void {
+        const root = this.viewerElement?.shadowRoot
+        if (!root) {
+            return
+        }
+        const related = name ? this.relatedTables(name) : new Set<string>()
+        root.querySelectorAll<SVGGElement>("g[id$=table]").forEach((group) => {
+            const tableName = group.querySelector("th")?.textContent?.trim() ?? ""
+            group.classList.toggle("is-focused", tableName === name)
+            group.classList.toggle("is-dimmed", name !== null && !related.has(tableName))
+        })
     }
 
     private showExportModal(): void {
@@ -284,6 +442,10 @@ export class ViewerController extends ViewController {
             .fromRelation { background-color: var(--viewer-from-relation) !important; }
             .toRelation { background-color: var(--viewer-to-relation) !important; }
             #minimap-container #btn-container { display: none !important; }
+            #minimap { box-shadow: var(--shadow-md) !important; border-radius: 6px !important; }
+            g.is-dimmed foreignObject { opacity: 0.25; transition: opacity 0.15s ease; }
+            g.is-focused .table { border: 2px solid var(--accent-blue) !important; }
+            g.is-focused .table tr th { background-color: var(--accent-blue-fill) !important; color: #ffffff !important; }
         `
         viewer.shadowRoot.appendChild(style)
     }

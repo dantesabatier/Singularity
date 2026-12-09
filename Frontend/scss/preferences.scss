@@ -15,7 +15,7 @@
     border-radius: 6px;
     margin: 2px 0;
     transition: all 0.15s ease;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     cursor: pointer;
 }
 
@@ -138,7 +138,7 @@
 
 /* Sidebar */
 #main .sidebar-header {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     letter-spacing: 0.5px;
 }
 
@@ -183,7 +183,7 @@
     gap: 6px;
     margin-top: auto;
     padding: 8px 10px;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--text-secondary);
     transition: color 0.2s ease;
 }
@@ -202,7 +202,7 @@
 
 #main[data-view="preferences"] .preferences-pane-title {
     margin: 0 0 12px;
-    font-size: 15px;
+    font-size: var(--font-size-lg);
     font-weight: 600;
     color: var(--text-bright);
 }
@@ -221,7 +221,7 @@
 
 #main[data-view="preferences"] .preferences-section-title {
     margin: 24px 2px 4px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     font-weight: 600;
     color: var(--text-bright);
 }
@@ -251,7 +251,7 @@
 
 #main[data-view="preferences"] .settings-row-label {
     display: block;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     font-weight: 500;
     color: var(--text-bright);
     cursor: pointer;
@@ -259,7 +259,7 @@
 
 #main[data-view="preferences"] .settings-row-description {
     margin: 2px 0 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--text-secondary);
 }
 
@@ -287,7 +287,7 @@
     align-items: flex-start;
     gap: 6px;
     margin: 8px 2px 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--text-secondary);
 }
 
@@ -310,7 +310,7 @@
     gap: 6px;
     padding: 24px 16px;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
 }
 
 #main[data-view="preferences"] .settings-empty p {
@@ -381,7 +381,7 @@
 }
 
 #main[data-view="preferences"] .theme-choice-name {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--text-primary);
 }
 
@@ -407,12 +407,12 @@
 }
 
 #main[data-view="preferences"] .ai-model-chip-name {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
 }
 
 #main[data-view="preferences"] .ai-model-chip-check {
     width: auto;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--accent-green);
 }
 

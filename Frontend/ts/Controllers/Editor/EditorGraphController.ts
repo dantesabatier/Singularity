@@ -10,15 +10,24 @@ type GraphNodeData = {
     id: string
     label: string
     href?: string
-    entityID?: string
+    entityID?: string | number
     type?: string
     attributes?: GraphAttribute[]
     height?: number
+    isSelected?: boolean
+}
+
+type BoundingBox = {
+    x1: number
+    y1: number
+    x2: number
+    y2: number
 }
 
 type GraphNode = {
     data: GraphNodeData
     position?: { x: number, y: number }
+    classes?: string
 }
 
 type GraphEdge = Record<string, unknown>
@@ -40,12 +49,15 @@ type CytoscapeInstance = {
     zoom(value?: number): number
     pan(): { x: number, y: number }
     fit(padding?: number): void
-    center(): void
+    center(elements?: unknown): void
+    extent(): BoundingBox
+    elements(): { boundingBox(): BoundingBox }
     resize(): void
     layout(options: Record<string, unknown>): { run(): void }
-    nodes(): Array<{
+    nodes(selector?: string): Array<{
         data(name: string): string | undefined
         position(axis: "x" | "y"): number
+        boundingBox(): BoundingBox
     }>
     on(event: string, selectorOrHandler: string | ((event: { target: CytoscapeNode }) => void), handler?: (event: {
         target: CytoscapeNode
@@ -54,6 +66,9 @@ type CytoscapeInstance = {
     style(stylesheet: Array<Record<string, unknown>>): unknown
     nodeHtmlLabel?(options: Array<Record<string, unknown>>): void
 }
+
+
+const nodesCount = (model: GraphModel): number => model.nodes?.length ?? 0
 
 export class EditorGraphController {
     private cy: CytoscapeInstance | null = null
@@ -72,11 +87,11 @@ export class EditorGraphController {
             void this.handleSegmentedNavigation(segmentButton)
             return
         }
-        const actionButton = target.closest<HTMLButtonElement>("[data-graph-action]")
+        const actionButton = target.closest<HTMLButtonElement>("[data-canvas-action]")
         if (!actionButton || !this.cy) {
             return
         }
-        const action = actionButton.dataset.graphAction
+        const action = actionButton.dataset.canvasAction
         if (!action) {
             return
         }
@@ -150,8 +165,10 @@ export class EditorGraphController {
         const raw = currentGraphData.dataset.json ?? "{}"
         try {
             const model = JSON.parse(raw) as GraphModel
+            const selectedEntityID = new URL(window.location.href).searchParams.get("entity")
             model.nodes?.forEach((node) => {
                 node.data.height = this.calculateNodeHeight(node.data.attributes)
+                node.data.isSelected = selectedEntityID !== null && String(node.data.entityID) === selectedEntityID
             })
             return model
         } catch {
@@ -201,6 +218,9 @@ export class EditorGraphController {
         const edges = this.graphModel.edges ?? []
         const elements: Array<GraphNode | GraphEdge> = [...nodes, ...edges]
         const hasSavedPositions = elements.some((element) => "position" in element && element.position !== undefined)
+        nodes.forEach((node) => {
+            node.classes = [node.classes, node.data.isSelected ? "is-selected" : ""].filter(Boolean).join(" ")
+        })
         const layout = hasSavedPositions
             ? {name: "preset"}
             : {
@@ -225,8 +245,30 @@ export class EditorGraphController {
         window.cy = this.cy
         this.registerNodeHtmlLabel()
         this.bindGraphEvents()
+        this.revealContent()
         this.updateZoomLabel(this.cy.zoom())
         this.graphInitialized = true
+    }
+
+    private revealContent(): void {
+        if (!this.cy || nodesCount(this.graphModel) === 0) {
+            return
+        }
+        const selected = this.cy.nodes(".is-selected")
+        if (this.graphModel.zoom === undefined || !this.intersects(this.cy.elements().boundingBox(), this.cy.extent())) {
+            this.cy.fit(50)
+        }
+        if (selected.length > 0 && !this.contains(this.cy.extent(), selected[0].boundingBox())) {
+            this.cy.center(selected)
+        }
+    }
+
+    private intersects(a: BoundingBox, b: BoundingBox): boolean {
+        return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1
+    }
+
+    private contains(outer: BoundingBox, inner: BoundingBox): boolean {
+        return inner.x1 >= outer.x1 && inner.x2 <= outer.x2 && inner.y1 >= outer.y1 && inner.y2 <= outer.y2
     }
 
     private syncGraphLifecycle(): void {
@@ -328,27 +370,21 @@ export class EditorGraphController {
 
     private renderNodeHtml(data: GraphNodeData): string {
         const attributes = data.attributes ?? []
-        const totalHeight = data.height ?? 60
-        const borderColor = data.type === "abstract" ? "var(--accent-yellow)" : "var(--accent-blue)"
-        const headerBackground = data.type === "abstract" ? "var(--bg-elevated)" : "var(--bg-tertiary)"
-        let html = `<div style="width:200px; height:${totalHeight}px; background:var(--bg-secondary); border:1px solid ${borderColor}; border-radius:4px; overflow:hidden; display:flex; flex-direction:column; box-sizing:border-box; color:var(--text-primary);">`
-        html += `<div style="height:28px; background:${headerBackground}; color:var(--text-bright); font-weight:600; padding:0 8px; display:flex; align-items:center; border-bottom:1px solid ${borderColor}; font-size:12px;">${data.label ?? data.id}</div>`
-        html += "<div style=\"flex:1; display:flex; flex-direction:column; overflow:hidden;\">"
+        const classes = ["graph-node", data.type === "abstract" ? "graph-node-abstract" : "", data.isSelected ? "graph-node-selected" : ""].filter(Boolean).join(" ")
+        let html = `<div class="${classes}" style="height:${data.height ?? 60}px;">`
+        html += `<div class="graph-node-header"><span class="graph-node-title">${data.label ?? data.id}</span></div>`
+        html += "<div class=\"graph-node-body\">"
         if (attributes.length === 0) {
-            html += "<div style=\"flex:1; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); font-style:italic; font-size:11px;\">No attributes</div>"
+            html += "<div class=\"graph-node-empty\">No attributes</div>"
             html += "</div></div>"
             return html
         }
         const maxAttributes = 10
-        const visibleAttributes = attributes.slice(0, maxAttributes)
-        visibleAttributes.forEach((attribute) => {
-            html += "<div style=\"height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 8px; border-bottom:1px solid var(--border-color); font-size:11px;\">"
-            html += `<span style="color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${attribute.name}</span>`
-            html += `<span style="color:var(--text-secondary); font-size:10px; margin-left:8px;">${attribute.type}</span>`
-            html += "</div>"
+        attributes.slice(0, maxAttributes).forEach((attribute) => {
+            html += `<div class="graph-node-row"><span class="graph-node-name">${attribute.name}</span><span class="graph-node-type">${attribute.type}</span></div>`
         })
         if (attributes.length > maxAttributes) {
-            html += `<div style="height:24px; display:flex; justify-content:center; align-items:center; color:var(--text-secondary); font-style:italic; font-size:10px;">+ ${attributes.length - maxAttributes} more</div>`
+            html += `<div class="graph-node-more">+ ${attributes.length - maxAttributes} more</div>`
         }
         html += "</div></div>"
         return html
@@ -358,7 +394,9 @@ export class EditorGraphController {
         if (!this.cy) {
             return
         }
-        this.cy.on("zoom pan", () => this.updateZoom(this.graphModel))
+        this.cy.on("zoom pan", () => {
+            this.updateZoom(this.graphModel)
+        })
         this.cy.on("mouseover", "node", () => {
             this.cy?.container().style.setProperty("cursor", "pointer")
         })

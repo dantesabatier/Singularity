@@ -1,0 +1,38 @@
+{define canvasToolbar, string $zoomLevelID, bool $showsLayout = false, bool $showsSearch = false}
+    <div class="canvas-toolbar" role="toolbar" aria-label="Canvas">
+        <div class="canvas-toolbar-section">
+            <button type="button" class="btn btn-icon" data-canvas-action="zoomIn" data-bs-toggle="tooltip" data-bs-title="Zoom In" aria-label="Zoom In">
+                <span class="material-symbols-outlined" aria-hidden="true">zoom_in</span>
+            </button>
+            <button type="button" class="btn btn-icon" data-canvas-action="zoomOut" data-bs-toggle="tooltip" data-bs-title="Zoom Out" aria-label="Zoom Out">
+                <span class="material-symbols-outlined" aria-hidden="true">zoom_out</span>
+            </button>
+            <button type="button" class="btn btn-icon" data-canvas-action="fit" data-bs-toggle="tooltip" data-bs-title="Fit to Screen" aria-label="Fit to Screen">
+                <span class="material-symbols-outlined" aria-hidden="true">fit_screen</span>
+            </button>
+            <button type="button" class="btn btn-icon" data-canvas-action="center" data-bs-toggle="tooltip" data-bs-title="Center View" aria-label="Center View">
+                <span class="material-symbols-outlined" aria-hidden="true">my_location</span>
+            </button>
+        </div>
+        {if $showsLayout}
+            <div class="canvas-toolbar-divider"></div>
+            <div class="canvas-toolbar-section">
+                <button type="button" class="btn btn-icon" data-canvas-action="layout" data-bs-toggle="tooltip" data-bs-title="Auto Layout" aria-label="Auto Layout">
+                    <span class="material-symbols-outlined" aria-hidden="true">account_tree</span>
+                </button>
+            </div>
+        {/if}
+        <div class="canvas-toolbar-divider"></div>
+        <div class="canvas-toolbar-section">
+            <span class="canvas-toolbar-label">Zoom <span id="{$zoomLevelID}" class="canvas-toolbar-zoom" aria-live="polite">100%</span></span>
+        </div>
+        {if $showsSearch}
+            <div class="canvas-toolbar-divider"></div>
+            <div class="canvas-toolbar-section canvas-toolbar-search">
+                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                <input type="search" class="canvas-toolbar-search-input" data-canvas-search placeholder="Find table" aria-label="Find table" list="canvas-search-options" autocomplete="off" spellcheck="false">
+                <datalist id="canvas-search-options"></datalist>
+            </div>
+        {/if}
+    </div>
+{/define}

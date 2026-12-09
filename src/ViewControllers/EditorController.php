@@ -317,7 +317,7 @@ final class EditorController extends ProjectController
             AuthorizationScope::own => "Own"
         }, "value" => $scope->value]);
     }
-    /** @var ArrayClass<object{name: string, value: int}> */
+    /** @var ArrayClass<object{name: string, summary: string, value: int}> */
     #[Outlet]
     private(set) ArrayClass $entityTypes {
         get => $this->entityTypes ??= new ArrayClass(EntityType::cases())->map(fn(EntityType $type): object => (object)["name" => match ($type) {
@@ -325,6 +325,11 @@ final class EditorController extends ProjectController
             EntityType::authorizable => "Authorizable",
             EntityType::authorizableRole => "Authorizable Role",
             EntityType::authorization => "Authorization"
+        }, "summary" => match ($type) {
+            EntityType::none => "A plain managed object.",
+            EntityType::authorizable => "The account that signs in, with its username, password and roles.",
+            EntityType::authorizableRole => "A role an account holds, grouping its authorizations.",
+            EntityType::authorization => "One permission a role grants, with its type and scope."
         }, "value" => $type->value]);
     }
     /** @var Set<string> */

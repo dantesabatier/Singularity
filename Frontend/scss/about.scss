@@ -73,11 +73,11 @@
 /* Typography */
 h2 {
     color: var(--text-bright);
-    font-size: 24px;
+    font-size: var(--font-size-2xl);
 }
 
 p {
-    font-size: 13px;
+    font-size: var(--font-size-md);
     line-height: 1.6;
 }
 
@@ -93,7 +93,7 @@ p {
 
 .about-version-badge,
 .about-build-badge {
-    font-size: 13px;
+    font-size: var(--font-size-md);
     border: 1px solid transparent;
 }
 
@@ -145,7 +145,7 @@ p {
 }
 
 .footer small {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
 }
 
 /* ============================================

@@ -33,7 +33,7 @@
             <div class="row mb-2">
                 <label for="managedObjectClassName" class="col-sm-4 inspector-label">Class Name</label>
                 <div class="col-sm-8">
-                    <input type="text" name="managedObjectClassName" id="managedObjectClassName" placeholder="Entity Name" class="form-control form-control-sm text-truncate font-monospace" value="{$selectedEntity->managedObjectClassName}" autocomplete="off" spellcheck="false" style="font-size: 11px;">
+                    <input type="text" name="managedObjectClassName" id="managedObjectClassName" placeholder="Entity Name" class="form-control form-control-sm text-truncate font-monospace" value="{$selectedEntity->managedObjectClassName}" autocomplete="off" spellcheck="false" style="font-size: var(--font-size-xs);">
                 </div>
             </div>
             <div class="row mb-2">
@@ -86,8 +86,9 @@
                 <label class="col-sm-4 inspector-label">Type</label>
                 <div class="col-sm-8">
                     <div class="form-check" n:foreach="$entityTypes as $entityType">
-                        <input class="form-check-input" type="radio" name="type" id="type{$entityType->value}" value="{$entityType->value}" {$entityType->value === $selectedEntity->type->value ? checked}>
-                        <label class="form-check-label small text-secondary" for="type{$entityType->value}">{$entityType->name}</label>
+                        <input class="form-check-input" type="radio" name="type" id="type{$entityType->value}" value="{$entityType->value}" aria-describedby="type{$entityType->value}-summary" {$entityType->value === $selectedEntity->type->value ? checked}>
+                        <label class="form-check-label small" for="type{$entityType->value}">{$entityType->name}</label>
+                        <div class="form-check-summary" id="type{$entityType->value}-summary">{$entityType->summary}</div>
                     </div>
                     <div n:if="!$missingReservedProperties->isEmpty" class="inspector-inline-warning" role="status">
                         <span class="material-symbols-outlined ms-filled">warning</span>

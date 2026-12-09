@@ -15,6 +15,7 @@ import {PopoverFeature} from "@/Features/PopoverFeature"
 import {PredicateHighlighterFeature} from "@/Features/PredicateHighlighterFeature"
 import {RolePopoverFeature} from "@/Features/RolePopoverFeature"
 import {SortableTableFeature} from "@/Features/SortableTableFeature"
+import {SourceTreeKeyboardFeature} from "@/Features/SourceTreeKeyboardFeature"
 import {TooltipFeature} from "@/Features/TooltipFeature"
 import {TreeToggleFeature} from "@/Features/TreeToggleFeature"
 import {ValidationFeature} from "@/Features/ValidationFeature"
@@ -32,6 +33,7 @@ export const bootstrapEditor = (): void => {
             new HistoryFeature(context),
             new NavigationFeature(context),
             new TreeToggleFeature(context),
+            new SourceTreeKeyboardFeature(context),
             new AutosaveFeature(context),
             new FormSubmissionFeature(context),
             new ValidationFeature(context),

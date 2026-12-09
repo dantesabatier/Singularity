@@ -43,26 +43,29 @@
                                 {foreach $projects as $project}
                                     {var $path = $project->url?->path}
                                     <div class="list-group-item">
-                                        <div class="d-flex align-items-center gap-3">
-                                            <span class="project-avatar color-picker cursor-pointer" style="background-color: {$project?->color|noescape};" data-jscolor="{ value: '{$project?->color|noescape}', preset: 'dark'}" data-project="{$project->objectID|json}">
-                                                {$project->name|first|upper}
-                                            </span>
-                                            <div class="project-info cursor-pointer" data-welcome-action="openEditor" data-project-id="{$project->objectID|json}">
-                                                <div class="project-name text-truncate">
-                                                    {$project->name}
-                                                </div>
-                                                <div class="project-path text-truncate" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="{$path}">
-                                                    {$path}
-                                                </div>
-                                            </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <button type="button" class="project-open" data-welcome-action="openEditor" data-project-id="{$project->objectID|json}">
+                                                <span class="project-avatar" id="project-avatar-{$project->objectID|json}" style="background-color: {$project?->color|noescape};" data-project="{$project->objectID|json}" aria-hidden="true">
+                                                    {$project->name|first|upper}
+                                                </span>
+                                                <span class="project-info">
+                                                    <span class="project-name text-truncate">{$project->name}</span>
+                                                    <span class="project-path text-truncate" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="{$path}">{$path}</span>
+                                                </span>
+                                            </button>
                                             <div class="dropdown project-actions-btn">
-                                                <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <span class="material-symbols-outlined">more_vert</span>
+                                                <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for {$project->name}">
+                                                    <span class="material-symbols-outlined" aria-hidden="true">more_vert</span>
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end">
                                                     <li>
                                                         <button class="dropdown-item" data-welcome-action="openEditor" data-project-id="{$project->objectID|json}">
                                                             <span class="material-symbols-outlined">folder_open</span> <span>Open Project</span>
+                                                        </button>
+                                                    </li>
+                                                    <li>
+                                                        <button class="dropdown-item" type="button" data-color-picker-for="project-avatar-{$project->objectID|json}">
+                                                            <span class="material-symbols-outlined">palette</span> <span>Change Color...</span>
                                                         </button>
                                                     </li>
                                                     <li>
@@ -280,8 +283,8 @@
         <div class="welcome-footer">
             <div class="container-fluid">
                 <div id="settings-menu" class="dropup">
-                    <button type="button" class="btn btn-icon" data-bs-toggle="dropdown" aria-expanded="false" title="Settings">
-                        <span class="material-symbols-outlined">settings</span>
+                    <button type="button" class="btn btn-icon" data-bs-toggle="dropdown" aria-expanded="false" title="Settings" aria-label="Settings">
+                        <span class="material-symbols-outlined" aria-hidden="true">settings</span>
                     </button>
                     <ul class="dropdown-menu">
                         <li>
@@ -298,7 +301,7 @@
                             <hr class="dropdown-divider">
                         </li>
                         <li>
-                            <button class="dropdown-item" data-welcome-action="showPreferences">
+                            <button class="dropdown-item" type="button" data-welcome-action="showPreferences">
                                 <span class="material-symbols-outlined">tune</span> <span>Preferences</span>
                             </button>
                         </li>

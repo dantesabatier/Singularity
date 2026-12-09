@@ -15,7 +15,7 @@
     border-radius: 6px;
     margin: 2px 0;
     transition: background-color 0.15s ease, color 0.15s ease;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     cursor: pointer;
     overflow: hidden;
     white-space: nowrap;
@@ -44,7 +44,7 @@
 }
 
 #main[data-view="help"] .sidebar-header {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     letter-spacing: 0.5px;
 }
 
@@ -122,20 +122,20 @@
 }
 
 #main[data-view="help"] .help-article-title {
-    font-size: 1.75rem;
+    font-size: var(--font-size-2xl);
     font-weight: 600;
     color: var(--text-bright);
     margin-bottom: 0.5rem;
 }
 
 #main[data-view="help"] .help-article-lead {
-    font-size: 1.05rem;
+    font-size: var(--font-size-lg);
     color: var(--text-secondary);
     margin-bottom: 0;
 }
 
 #main[data-view="help"] .help-heading {
-    font-size: 1.2rem;
+    font-size: var(--font-size-xl);
     font-weight: 600;
     color: var(--text-bright);
     margin-top: 2rem;

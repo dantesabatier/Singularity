@@ -17,7 +17,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 500;
     color: var(--text-primary);
     margin: 0;
@@ -76,14 +76,14 @@
 }
 
 .welcome-intro h2 {
-    font-size: 32px;
+    font-size: var(--font-size-3xl);
     font-weight: 700;
     color: var(--text-bright);
     margin-bottom: 12px;
 }
 
 .welcome-intro p {
-    font-size: 14px;
+    font-size: var(--font-size-lg);
     color: var(--text-secondary);
     margin-bottom: 32px;
 }
@@ -103,7 +103,7 @@
     border: 1px solid var(--border-color);
     border-radius: 8px;
     color: var(--text-primary);
-    font-size: 14px;
+    font-size: var(--font-size-md);
     font-weight: 500;
     text-align: left;
     cursor: pointer;
@@ -133,7 +133,7 @@
 }
 
 .panel-title {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     color: var(--text-secondary);
     text-transform: uppercase;
@@ -154,13 +154,13 @@
 }
 
 .empty-state p {
-    font-size: 14px;
+    font-size: var(--font-size-md);
     margin-bottom: 4px;
     color: var(--text-secondary);
 }
 
 .empty-state small {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
 }
 
 /* New Project View */
@@ -172,14 +172,14 @@
 }
 
 .new-project-header h2 {
-    font-size: 28px;
+    font-size: var(--font-size-3xl);
     font-weight: 700;
     color: var(--text-bright);
     margin-bottom: 8px;
 }
 
 .new-project-header p {
-    font-size: 14px;
+    font-size: var(--font-size-lg);
     color: var(--text-secondary);
     margin-bottom: 32px;
 }
@@ -189,7 +189,7 @@
 }
 
 .section-title {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     color: var(--text-secondary);
     text-transform: uppercase;
@@ -205,7 +205,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--text-primary);
     margin-bottom: 8px;
 }
@@ -217,7 +217,7 @@
 .form-text {
     display: block;
     margin-top: 6px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--text-disabled);
 }
 
@@ -269,7 +269,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     font-weight: 500;
     color: var(--text-primary);
     margin-bottom: 4px;
@@ -280,7 +280,7 @@
 }
 
 .config-option p {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--text-secondary);
     margin: 0;
     line-height: 1.5;
@@ -316,13 +316,13 @@
 }
 
 .profile-option-title {
-    font-size: 13px;
+    font-size: var(--font-size-md);
     font-weight: 600;
     color: var(--text-primary);
 }
 
 .profile-option-summary {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     line-height: 1.4;
     color: var(--text-secondary);
 }
@@ -352,7 +352,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--accent-blue);
     cursor: pointer;
     list-style: none;
@@ -374,7 +374,7 @@
 
 .customize-status {
     margin-left: 6px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--text-secondary);
 }
 
@@ -392,7 +392,7 @@
 
 .customize-group-title {
     margin: 12px 0 4px;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     color: var(--text-secondary);
     text-transform: uppercase;
@@ -401,7 +401,7 @@
 
 .customize-group-note {
     margin: 0 0 12px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     line-height: 1.5;
     color: var(--text-secondary);
 }
@@ -433,14 +433,14 @@
 
 .option-row-label {
     display: block;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--text-primary);
     margin: 0;
 }
 
 .option-row-description {
     margin: 2px 0 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     line-height: 1.5;
     color: var(--text-secondary);
 }
@@ -486,7 +486,7 @@
     align-items: center;
     gap: 6px;
     padding: 4px 12px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--text-secondary);
     border: 1px solid var(--border-color);
     border-radius: 999px;
@@ -585,7 +585,7 @@ body.in-new-project #project-actions {
 }
 
 #editProject .modal-title {
-    font-size: 13px;
+    font-size: var(--font-size-md);
     font-weight: 600;
     color: var(--text-primary);
     margin-bottom: 0;
@@ -593,7 +593,7 @@ body.in-new-project #project-actions {
 
 #editProject .form-label {
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     font-weight: 500;
     margin-bottom: 6px;
 }
@@ -603,7 +603,7 @@ body.in-new-project #project-actions {
     border: 1px solid var(--border-color);
     color: var(--text-primary);
     border-radius: 4px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     padding: 6px 10px;
 }
 

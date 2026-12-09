@@ -56,16 +56,16 @@ export class ColorPickerFeature extends Feature {
     }
 
     public override refresh(): void {
-        document.querySelectorAll<HTMLElement>(".color-picker").forEach((element): void => {
-            if (element.dataset.colorPickerBound === "true") {
+        document.querySelectorAll<HTMLElement>("[data-color-picker-for]").forEach((trigger): void => {
+            if (trigger.dataset.colorPickerBound === "true") {
                 return
             }
-            element.dataset.colorPickerBound = "true"
-            element.addEventListener("click", (event: MouseEvent): void => {
+            trigger.dataset.colorPickerBound = "true"
+            trigger.addEventListener("click", (event: MouseEvent): void => {
                 event.preventDefault()
-                event.stopPropagation()
-                const projectID = element.dataset.project
-                if (!projectID) {
+                const element = document.getElementById(trigger.dataset.colorPickerFor ?? "")
+                const projectID = element?.dataset.project
+                if (!element || !projectID) {
                     return
                 }
                 this.activeElement = element

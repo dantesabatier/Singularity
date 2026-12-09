@@ -11,6 +11,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - With nothing selected, the Editor shows the project's name, how many entities, composite types, fetch requests and configurations its model has, and an Add Entity button, instead of an empty pane.
 - An empty Assistant conversation offers suggestions that fill the message box, and the message box asks you to describe a change to the model. The status label appears only while the Assistant is working or after a run.
 - The version badge in About uses the app's accent color.
+- The navigator works from the keyboard: the arrow keys move between items, Right and Left expand and collapse an entity or move to its parent, Home and End jump to the ends, and the selection follows the focus. Screen readers announce it as a tree.
+- In the navigator, an entity's subentities come first and its fetch indexes after them, drawn apart so the two no longer read as one list. The section header reads Fetch Requests.
+- Recent projects on the Welcome window are buttons you can reach with Tab and open with Enter. Change Color moved into each project's ⋮ menu.
+- Each Entity Type in the inspector explains what it is for: a plain managed object, the account that signs in, a role that groups authorizations, or an authorization.
+- The model graph highlights the selected entity and brings it into view. When it opens with no saved zoom, or with the model out of view, it fits itself to the window.
+- The model graph and the SQL Schema Viewer share one toolbar: Zoom In, Zoom Out, Fit to Screen and Center View, plus Auto Layout in the graph.
+- The SQL Schema Viewer opens fitted to the schema. Fit to Screen replaces Reset Zoom. A Find table field moves to a table and highlights it with the tables its foreign keys connect it to; clicking a table does the same, and clicking the background clears it.
+- Text sizes follow one scale across every window: 11, 12, 13, 15 and 20 pixels for the interface, 24 and 32 for titles. No text is smaller than 11 pixels.
+- About says Singularity is built with the Sabatier stack it generates.
 
 ### Fixed
 

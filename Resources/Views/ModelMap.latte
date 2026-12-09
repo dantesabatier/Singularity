@@ -25,7 +25,7 @@
         <div class="row mb-2">
             <label for="sourceModelURL" class="col-sm-4 inspector-label">Source File</label>
             <div class="col-sm-8">
-                <input type="text" id="sourceModelURL" class="form-control form-control-sm text-truncate font-monospace" style="font-size: 10px;" value="{$selectedModelMap->sourceModelURL?->lastPathComponent}" title="{$selectedModelMap->sourceModelURL?->path}" placeholder="Not set" readonly>
+                <input type="text" id="sourceModelURL" class="form-control form-control-sm text-truncate font-monospace" style="font-size: var(--font-size-xs);" value="{$selectedModelMap->sourceModelURL?->lastPathComponent}" title="{$selectedModelMap->sourceModelURL?->path}" placeholder="Not set" readonly>
             </div>
         </div>
         <div n:if="$selectedModelMap->sourceModel === null" class="inspector-inline-error">

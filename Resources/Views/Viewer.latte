@@ -16,12 +16,12 @@
                     <ul class="dropdown-menu">
                         <li><h6 class="dropdown-header">View Options</h6></li>
                         <li>
-                            <button class="dropdown-item d-flex align-items-center gap-2" type="button" data-viewer-action="resetZoom">
-                                <span class="material-symbols-outlined">fullscreen</span> <span>Reset Zoom</span>
+                            <button class="dropdown-item d-flex align-items-center gap-2" type="button" data-canvas-action="fit">
+                                <span class="material-symbols-outlined">fit_screen</span> <span>Fit to Screen</span>
                             </button>
                         </li>
                         <li>
-                            <button class="dropdown-item d-flex align-items-center gap-2" type="button" data-viewer-action="centerView">
+                            <button class="dropdown-item d-flex align-items-center gap-2" type="button" data-canvas-action="center">
                                 <span class="material-symbols-outlined">my_location</span> <span>Center View</span>
                             </button>
                         </li>
@@ -65,30 +65,7 @@
         <div class="viewer-container" style="height: calc(100vh - 68px); position: relative;">
             <div id="viewer-runtime" data-project-id="{$project->objectID|json}" data-export-last-directory="{$exportLastDirectory}" style="display: none;"></div>
             <script id="viewer-schema-json" type="application/json">{$project->model?->schema|json|noescape}</script>
-            <div class="viewer-toolbar">
-                <div class="viewer-toolbar-section">
-                    <button class="btn-icon" data-viewer-action="zoomIn" title="Zoom In">
-                        <span class="material-symbols-outlined">zoom_in</span>
-                    </button>
-                    <button class="btn-icon" data-viewer-action="zoomOut" title="Zoom Out">
-                        <span class="material-symbols-outlined">zoom_out</span>
-                    </button>
-                    <button class="btn-icon" data-viewer-action="resetZoom" title="Reset Zoom">
-                        <span class="material-symbols-outlined">fullscreen</span>
-                    </button>
-                </div>
-                <div class="viewer-toolbar-divider"></div>
-                <div class="viewer-toolbar-section">
-                    <button class="btn-icon" data-viewer-action="centerView" title="Center View">
-                        <span class="material-symbols-outlined">my_location</span>
-                    </button>
-                </div>
-                <div class="viewer-toolbar-divider"></div>
-                <div class="viewer-toolbar-section">
-                    <span class="viewer-toolbar-label">Zoom:</span>
-                    <span id="viewer-zoom-level" class="viewer-toolbar-label">25%</span>
-                </div>
-            </div>
+            {include canvasToolbar from "CanvasToolbar.latte", zoomLevelID: "viewer-zoom-level", showsSearch: true}
             <db-viewer></db-viewer>
             <div id="viewer-empty-state" class="viewer-empty-state" style="display: none;">
                 <span class="material-symbols-outlined">database</span>
@@ -129,7 +106,7 @@
                                 <span class="material-symbols-outlined">folder_open</span> <span>Browse...</span>
                             </button>
                         </div>
-                        <small class="form-text" style="color: var(--text-disabled); font-size: 11px; margin-top: 4px; display: block;">Select the directory where the MariaDB SQL file will be saved</small>
+                        <small class="form-text" style="color: var(--text-disabled); font-size: var(--font-size-xs); margin-top: 4px; display: block;">Select the directory where the MariaDB SQL file will be saved</small>
                     </div>
                     <div class="modal-form-field">
                         <form action="/Synchronize" method="POST" class="needs-validation">
@@ -137,13 +114,13 @@
                             <div class="config-option" style="margin-bottom: 8px;">
                                 <input class="form-check-input" type="checkbox" name="exportIncludeData" id="exportIncludeData" value="{$exportIncludeData|json}" {$exportIncludeData ? 'checked' : ''}>
                                 <label for="exportIncludeData" style="cursor: pointer;">
-                                    <span class="d-block" style="font-size: 12px; color: var(--text-primary);">Include sample data</span>
+                                    <span class="d-block" style="font-size: var(--font-size-sm); color: var(--text-primary);">Include sample data</span>
                                 </label>
                             </div>
                             <div class="config-option">
                                 <input class="form-check-input" type="checkbox" name="exportIncludeComments" id="exportIncludeComments" value="{$exportIncludeComments|json}" {$exportIncludeComments ? 'checked' : ''}>
                                 <label for="exportIncludeComments" style="cursor: pointer;">
-                                    <span class="d-block" style="font-size: 12px; color: var(--text-primary);">Include comments</span>
+                                    <span class="d-block" style="font-size: var(--font-size-sm); color: var(--text-primary);">Include comments</span>
                                 </label>
                             </div>
                         </form>

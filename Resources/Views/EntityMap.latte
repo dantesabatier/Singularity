@@ -52,7 +52,7 @@
             <div class="row mb-2">
                 <label for="entityMigrationPolicyClassName" class="col-sm-4 inspector-label">Class</label>
                 <div class="col-sm-8">
-                    <input type="text" name="entityMigrationPolicyClassName" id="entityMigrationPolicyClassName" class="form-control form-control-sm text-truncate font-monospace" style="font-size: 11px;" placeholder="App\Migrations\Policy" value="{$selectedEntityMap->entityMigrationPolicyClassName}" autocomplete="off" spellcheck="false" {$selectedEntityMap->type !== Sabatier\CoreData\EntityMappingType::customEntityMappingType ? disabled}>
+                    <input type="text" name="entityMigrationPolicyClassName" id="entityMigrationPolicyClassName" class="form-control form-control-sm text-truncate font-monospace" style="font-size: var(--font-size-xs);" placeholder="App\Migrations\Policy" value="{$selectedEntityMap->entityMigrationPolicyClassName}" autocomplete="off" spellcheck="false" {$selectedEntityMap->type !== Sabatier\CoreData\EntityMappingType::customEntityMappingType ? disabled}>
                     <div n:if="$selectedEntityMap->isMissingMigrationPolicy" class="inspector-inline-error">
                         <span class="material-symbols-outlined ms-filled">error</span>
                         <div>A custom mapping needs a subclass of <code class="inline-code">EntityMigrationPolicy</code>. Without it the engine refuses to migrate with this map.</div>
@@ -77,13 +77,13 @@
         <div class="row mb-2">
             <label for="sourceEntityVersionHash" class="col-sm-4 inspector-label">Source Hash</label>
             <div class="col-sm-8">
-                <input type="text" id="sourceEntityVersionHash" class="form-control form-control-sm text-truncate font-monospace" style="font-size: 10px;" value="{$selectedEntityMap->sourceEntityVersionHash}" placeholder="Not set" readonly>
+                <input type="text" id="sourceEntityVersionHash" class="form-control form-control-sm text-truncate font-monospace" style="font-size: var(--font-size-xs);" value="{$selectedEntityMap->sourceEntityVersionHash}" placeholder="Not set" readonly>
             </div>
         </div>
         <div class="row mb-2">
             <label for="destinationEntityVersionHash" class="col-sm-4 inspector-label">Dest. Hash</label>
             <div class="col-sm-8">
-                <input type="text" id="destinationEntityVersionHash" class="form-control form-control-sm text-truncate font-monospace" style="font-size: 10px;" value="{$selectedEntityMap->destinationEntityVersionHash}" placeholder="Not set" readonly>
+                <input type="text" id="destinationEntityVersionHash" class="form-control form-control-sm text-truncate font-monospace" style="font-size: var(--font-size-xs);" value="{$selectedEntityMap->destinationEntityVersionHash}" placeholder="Not set" readonly>
             </div>
         </div>
         <div class="form-help-text">
