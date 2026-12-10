@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-10
+
 ### Added
 
 - The AI providers in Preferences can be reordered by dragging them by their handle. The Assistant's model menu lists them in the same order.
