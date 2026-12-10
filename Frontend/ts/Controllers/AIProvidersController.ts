@@ -1,5 +1,6 @@
 import {ApplicationContext} from "@/Application/ApplicationContext"
 import {ViewController} from "@/Application/ViewController"
+import Sortable, {SortableEvent} from "sortablejs"
 
 type LLMModel = { name: string; identifier: string }
 // Generation options are stored as a flat dictionary on the provider (e.g. {num_ctx: 16384, temperature: 0.15}); the editor edits them as {key, value} rows so they can be listed, added and removed.
@@ -11,6 +12,7 @@ export class AIProvidersController extends ViewController {
     private editingModels: LLMModel[] = []
     private editingOptions: Array<{ key: string; value: string }> = []
     private abortController: AbortController | null = null
+    private sortable: Sortable | null = null
 
     public constructor(context: ApplicationContext) {
         super(context)
@@ -23,12 +25,38 @@ export class AIProvidersController extends ViewController {
     protected override setup(): void {
         this.loadProviders()
         this.bindActions()
+        this.bindSortable()
     }
 
     protected override viewDidUpdate(): void {
         this.loadProviders()
         this.abortController?.abort()
         this.bindActions()
+        this.bindSortable()
+    }
+
+    private bindSortable(): void {
+        this.sortable?.destroy()
+        this.sortable = null
+        const list = document.getElementById("providers-list")
+        if (!list) {
+            return
+        }
+        this.sortable = Sortable.create(list, {
+            animation: 150,
+            handle: ".ai-provider-drag-handle",
+            onEnd: (event: SortableEvent) => void this.moveProvider(event),
+        })
+    }
+
+    private async moveProvider(event: SortableEvent): Promise<void> {
+        const {oldIndex, newIndex} = event
+        if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) {
+            return
+        }
+        this.sortable?.option("disabled", true)
+        this.providers.splice(newIndex, 0, ...this.providers.splice(oldIndex, 1))
+        await this.persist()
     }
 
     private loadProviders(): void {

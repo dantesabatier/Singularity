@@ -93,10 +93,11 @@
                                 <span class="material-symbols-outlined me-1" aria-hidden="true">add</span> Add Provider
                             </button>
                         </div>
-                        <p class="settings-caption settings-caption-lead">Choose the model the Assistant uses by default.</p>
+                        <p class="settings-caption settings-caption-lead">Choose the model the Assistant uses by default. Drag a provider to change the order the Assistant lists it in.</p>
                         <div n:if="!$aiProviders->isEmpty" id="providers-list" class="settings-group">
                             {foreach $aiProviders as $provider}
                                 <div class="provider-card settings-row" data-provider="{$provider->redactedDictionaryRepresentation|json}">
+                                    <span class="ai-provider-drag-handle material-symbols-outlined" title="Drag to reorder" aria-hidden="true">drag_indicator</span>
                                     <span class="ai-provider-avatar" aria-hidden="true">{$provider->name|first|upper}</span>
                                     <div class="ai-provider-body">
                                         <div class="ai-provider-name">{$provider->name}</div>
