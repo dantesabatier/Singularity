@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- With nothing selected, the Editor and its inspector read No Selection, as Xcode does. The Editor no longer shows the project's name, its model's counts and an Add Entity button, which stays in the menu; the inspector, in the Editor and in Mapping, no longer asks you to select something.
+
 ## [1.5.0] - 2026-12-09
 
 ### Changed
