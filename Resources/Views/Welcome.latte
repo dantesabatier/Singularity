@@ -45,7 +45,7 @@
                                     <div class="list-group-item">
                                         <div class="d-flex align-items-center gap-2">
                                             <button type="button" class="project-open" data-welcome-action="openEditor" data-project-id="{$project->objectID|json}">
-                                                <span class="project-avatar" id="project-avatar-{$project->objectID|json}" style="background-color: {$project?->color|noescape};" data-project="{$project->objectID|json}" aria-hidden="true">
+                                                <span class="project-avatar{if is_light_color($project?->color)} is-light{/if}" id="project-avatar-{$project->objectID|json}" style="background-color: {$project?->color|noescape};" data-project="{$project->objectID|json}" aria-hidden="true">
                                                     {$project->name|first|upper}
                                                 </span>
                                                 <span class="project-info">

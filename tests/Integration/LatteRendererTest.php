@@ -11,6 +11,7 @@ use App\Model\Configuration;
 use App\Model\Entity;
 use App\Model\FetchIndex;
 use App\Model\FetchRequestTemplate;
+use App\Model\Project;
 use App\Model\Role;
 use App\Model\UniquenessConstraint;
 use App\Tests\Support\GeneratorTestCase;
@@ -208,6 +209,46 @@ final class LatteRendererTest extends GeneratorTestCase
     {
         self::assertSame($this->expectedBadge("M", "model"), $this->badge($this->model));
         self::assertSame($this->expectedBadge("C", "model"), $this->badge(new Configuration($this->context)));
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testAProjectOnADarkColorIsDrawnInItsColorWithAWhiteLetter(): void
+    {
+        self::assertSame("<span class=\"model-badge is-project\" style=\"--badge-color: #2868a6\" aria-hidden=\"true\">B</span>", $this->badge($this->makeColoredProject("bookstore", "#2868a6")));
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testAProjectOnALightColorIsDrawnWithADarkLetter(): void
+    {
+        self::assertSame("<span class=\"model-badge is-project is-light\" style=\"--badge-color: #19E68D\" aria-hidden=\"true\">Ñ</span>", $this->badge($this->makeColoredProject("ñandú", "#19E68D")));
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testAProjectNameIsEscapedAndAColorThatIsNotHexadecimalIsLeftOut(): void
+    {
+        self::assertSame("<span class=\"model-badge is-project\" aria-hidden=\"true\">&lt;</span>", $this->badge($this->makeColoredProject("<b>", "red; background: url(x)")));
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testATemplateCanAskWhetherAColorIsLight(): void
+    {
+        self::assertSame("light dark dark", $this->render("{is_light_color(\"#19E68D\") ? light : dark} {is_light_color(\"#2868a6\") ? light : dark} {is_light_color(null) ? light : dark}"));
+    }
+
+    private function makeColoredProject(string $name, string $color): Project
+    {
+        $project = new Project($this->context);
+        $project->name = $name;
+        $project->color = $color;
+        return $project;
     }
 
     /**

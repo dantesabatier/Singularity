@@ -41,6 +41,7 @@ export class ColorPickerFeature extends Feature {
                 return
             }
             this.activeElement.style.backgroundColor = color.hexString
+            this.activeElement.classList.toggle("is-light", this.isLightColor(color.hexString))
         })
         this.picker.on("input:end", async (color: { hexString: string }): Promise<void> => {
             if (!this.activeProjectID) {
@@ -110,6 +111,14 @@ export class ColorPickerFeature extends Feature {
         }
         const [r, g, b] = match.map(Number)
         return `#${this.toHex(r)}${this.toHex(g)}${this.toHex(b)}`
+    }
+
+    private isLightColor(hexString: string): boolean {
+        const linear = (offset: number): number => {
+            const value = parseInt(hexString.slice(offset, offset + 2), 16) / 255
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+        }
+        return 0.2126 * linear(1) + 0.7152 * linear(3) + 0.0722 * linear(5) > 0.179
     }
 
     private toHex(value: number): string {

@@ -4,7 +4,7 @@
         {if $item instanceof App\Model\Project}
             {varType App\Model\Project $item}
             <div data-href="/Editor?project={$item->objectID|json}" class="breadcrumb-link">
-                <span class="model-badge is-project" style="--badge-color: {$item->color|noescape}" aria-hidden="true">{$item->name|first|upper}</span>
+                {badge($item)}
                 <span>{$item->name}</span>
             </div>
         {elseif $item instanceof App\Model\Model}

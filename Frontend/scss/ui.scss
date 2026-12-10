@@ -931,7 +931,17 @@ button {
 
 .model-badge.is-project {
   border-radius: 50%;
-  color: inherit;
+}
+
+.project-switcher > .model-badge {
+  width: 20px;
+  height: 20px;
+  font-size: var(--font-size-xs);
+}
+
+.model-badge.is-project.is-light,
+.project-avatar.is-light {
+  color: rgba(0, 0, 0, 0.75);
 }
 
 .source-row .model-badge {
@@ -2869,6 +2879,7 @@ button {
 }
 
 .project-avatar {
+  color: #fff;
   width: 32px;
   height: 32px;
   border-radius: 50%;

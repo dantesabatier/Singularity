@@ -19,10 +19,8 @@
                 </ul>
             </div>
             <div class="dropdown ms-2">
-                <button type="button" class="btn btn-sm d-flex align-items-center gap-2 px-2" data-bs-toggle="dropdown" aria-expanded="false" style="-webkit-app-region: no-drag; background-color: var(--bg-hover); border: 1px solid var(--border-color);">
-                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-center fw-semibold" style="width: 20px; height: 20px; background-color: {$project->color|noescape}; font-size: 11px;">
-                            {$project->name|first}
-                        </span> <span class="text-truncate" style="max-width: 200px;">{$project->name}</span>
+                <button type="button" class="btn btn-sm d-flex align-items-center gap-2 px-2 project-switcher" data-bs-toggle="dropdown" aria-expanded="false" style="-webkit-app-region: no-drag; background-color: var(--bg-hover); border: 1px solid var(--border-color);">
+                        {badge($project)} <span class="text-truncate" style="max-width: 200px;">{$project->name}</span>
                     <span class="material-symbols-outlined" style="font-size: 10px;">expand_more</span>
                 </button>
                 <ul class="dropdown-menu">
@@ -30,9 +28,7 @@
                     {foreach $projects as $i => $e}
                     <li>
                         <button class="dropdown-item d-flex align-items-center gap-2" type="button" data-editor-action="openEditorProject" data-project-id="{$e->objectID|json}">
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded text-center fw-semibold flex-shrink-0" style="width: 20px; height: 20px; background-color: {$e->color|noescape}; font-size: 11px;">
-                                        {$e->name|first}
-                                    </span> <span class="text-truncate">{$e->name}</span>
+                                    {badge($e)} <span class="text-truncate">{$e->name}</span>
                         </button>
                     </li>
                     <li n:if="$i < ($projects->count - 1)">

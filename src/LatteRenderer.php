@@ -16,6 +16,7 @@ use App\Model\FetchIndex;
 use App\Model\FetchIndexElement;
 use App\Model\FetchRequestTemplate;
 use App\Model\Model;
+use App\Model\Project;
 use App\Model\Relationship;
 use App\Model\Role;
 use App\Model\UniquenessConstraint;
@@ -54,6 +55,7 @@ final class LatteRenderer extends Renderer
             $engine->addFilter("nonempty", fn(string $value): ?string => $value === "" ? null : $value);
             $engine->addFilter("json", json_encode(...));
             $engine->addFunction("badge", $this->badge(...));
+            $engine->addFunction("is_light_color", $this->isLightColor(...));
             $engine->addFunction("vite_asset", fn(): ViteAsset => $this->viteAsset);
             $engine->addFunction("localized_string", fn(string $value): string => localized_string($value));
             $engine->addFunction("appearance_theme", fn(): string => AppearanceTheme::preferred()->value);
@@ -97,6 +99,13 @@ final class LatteRenderer extends Renderer
 
     private function badge(ManagedObject $object): Html
     {
+        if ($object instanceof Project) {
+            $color = $object->color ?? "";
+            $style = $this->isColor($color) ? " style=\"--badge-color: $color\"" : "";
+            $light = $this->isLightColor($color) ? " is-light" : "";
+            $letter = htmlspecialchars(mb_strtoupper(mb_substr($object->name, 0, 1)));
+            return new Html("<span class=\"model-badge is-project$light\"$style aria-hidden=\"true\">$letter</span>");
+        }
         if ($object instanceof FetchIndexElement) {
             return $object->property ? $this->badge($object->property) : new Html("<span class=\"model-badge is-property\" aria-hidden=\"true\">A</span>");
         }
@@ -127,5 +136,22 @@ final class LatteRenderer extends Renderer
     public function render(string $name, object|array $context): string
     {
         return $this->engine->renderToString("$name.latte", $context);
+    }
+
+    private function isColor(string $color): bool
+    {
+        return preg_match("/^#[0-9a-f]{6}$/i", $color) === 1;
+    }
+
+    private function isLightColor(?string $color): bool
+    {
+        if ($color === null || !$this->isColor($color)) {
+            return false;
+        }
+        $linear = function (int $offset) use ($color): float {
+            $value = (float) hexdec(substr($color, $offset, 2)) / 255.0;
+            return $value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * $linear(1) + 0.7152 * $linear(3) + 0.0722 * $linear(5) > 0.179;
     }
 }

@@ -16,10 +16,8 @@
                     {include menuActions from "MappingMenuActions.latte"}
                 </ul>
             </div>
-            <div class="ms-2 d-flex align-items-center gap-2 px-2" style="-webkit-app-region: no-drag; background-color: var(--bg-hover); border: 1px solid var(--border-color); border-radius: 6px; height: 28px;">
-                <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-center fw-semibold" style="width: 20px; height: 20px; background-color: {$project->color|noescape}; font-size: 11px;">
-                    {$project->name|first}
-                </span> <span class="text-truncate" style="max-width: 200px;">{$project->name}</span>
+            <div class="ms-2 d-flex align-items-center gap-2 px-2 project-switcher" style="-webkit-app-region: no-drag; background-color: var(--bg-hover); border: 1px solid var(--border-color); border-radius: 6px; height: 28px;">
+                {badge($project)} <span class="text-truncate" style="max-width: 200px;">{$project->name}</span>
             </div>
             <div class="ms-auto d-flex align-items-center gap-1" style="-webkit-app-region: no-drag;">
                 <button id="btn-toggle-source" class="btn btn-icon btn-pane-toggle btn-sm active" type="button" data-bs-tooltip="true" data-bs-placement="bottom" data-bs-title="Toggle Navigator">

@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The project's badge chooses its letter by the project's color, not the appearance: white, like the model's icons, and dark on a light color, so it stays legible whatever color the project is given, and changes as soon as the color does. The project list of the Editor's switcher draws it round, like everywhere else.
+
 ## [1.6.0] - 2026-12-10
 
 ### Changed
