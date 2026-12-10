@@ -6,9 +6,9 @@
 <div id="main" data-view="editor" class="user-select-none">
     <div n:if="$isGraphViewSelected" id="current-graph-data" data-json="{$project->model?->graph|json}" style="display:none;"></div>
     <nav class="navbar sticky-top border-bottom user-select-none p-0" style="height: 40px; -webkit-app-region: drag; background-color: var(--bg-tertiary); border-color: var(--border-color) !important;">
-        <div class="container-fluid justify-content-start align-items-center px-2">
+        <div class="container-fluid justify-content-start align-items-center px-2 app-titlebar">
             <div class="navbar-brand mb-0 me-2">
-                <img src="/Resources/Images/icon24@1x.png" srcset="/Resources/Images/icon24@2x.png 2x, /Resources/Images/icon24@3x.png 3x" alt="{$title}" class="d-inline-block">
+                <img src="/Resources/Images/icon16@1x.png" srcset="/Resources/Images/icon16@2x.png 2x, /Resources/Images/icon16@3x.png 3x" alt="{$title}" class="app-titlebar-icon" width="16" height="16">
             </div>
             <div class="dropdown">
                 <button class="btn btn-icon px-2" type="button" data-bs-toggle="dropdown" data-bs-tooltip="true" aria-expanded="false" style="-webkit-app-region: no-drag;" data-bs-placement="bottom" data-bs-title="Main Menu">
@@ -20,7 +20,7 @@
             </div>
             <div class="dropdown ms-2">
                 <button type="button" class="btn btn-sm d-flex align-items-center gap-2 px-2" data-bs-toggle="dropdown" aria-expanded="false" style="-webkit-app-region: no-drag; background-color: var(--bg-hover); border: 1px solid var(--border-color);">
-                        <span class="d-inline-flex align-items-center justify-content-center rounded text-center fw-semibold" style="width: 20px; height: 20px; background-color: {$project->color|noescape}; font-size: 11px;">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-center fw-semibold" style="width: 20px; height: 20px; background-color: {$project->color|noescape}; font-size: 11px;">
                             {$project->name|first}
                         </span> <span class="text-truncate" style="max-width: 200px;">{$project->name}</span>
                     <span class="material-symbols-outlined" style="font-size: 10px;">expand_more</span>

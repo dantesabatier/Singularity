@@ -18,13 +18,16 @@
                 <tr n:foreach="$selectedEntity->relationships as $relationship" id="property-{$relationship->objectID|json}" data-href="/Editor?project={$project->objectID|json}&entity={$selectedEntity->objectID|json}&property={$relationship->objectID|json}"  n:class="$relationship->isEqual($selectedProperty) ? active">
                     <td class="col-name">
                         <div class="cell-content">
-                            {var string $img = img($relationship)}
-                            <img class="cell-icon" src="/Resources/Images/{$img}@1x.png" srcset="/Resources/Images/{$img}@2x.png 2x, /Resources/Images/{$img}@3x.png 3x" alt="">
                             <span class="cell-text">{$relationship->name}</span>
                         </div>
                     </td>
                     <td class="col-destination">
-                        <form action="/Relationship" method="POST" class="cell-form">
+                        <form action="/Relationship" method="POST" class="cell-form cell-form-cardinality">
+                            {if $relationship->isToMany}
+                                <svg class="cardinality-arrow" width="20" height="10" viewBox="0 0 20 10" role="img" aria-label="To-many"><path d="M1 5h17M14 1.5 18 5l-4 3.5M9.5 1.5 13.5 5l-4 3.5"/></svg>
+                            {else}
+                                <svg class="cardinality-arrow" width="20" height="10" viewBox="0 0 20 10" role="img" aria-label="To-one"><path d="M1 5h17M14 1.5 18 5l-4 3.5"/></svg>
+                            {/if}
                             <input type="hidden" name="X-Http-Method-Override" value="PATCH">
                             <input type="hidden" name="objectID" value="{$relationship->objectID|json}">
                             <select name="lazyDestinationEntityName" aria-label="Destination" class="form-select transparent" data-autosave="true">

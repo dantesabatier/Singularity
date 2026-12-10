@@ -8,7 +8,7 @@
             {else}
                 <span class="tree-spacer"></span>
             {/if}
-            <img class="source-icon" src="/Resources/Images/E@1x.png" srcset="/Resources/Images/E@2x.png 2x, /Resources/Images/E@3x.png 3x" alt="">
+            {badge($entity)}
             <span class="source-label flex-grow-1">{$entity->name}</span>
         </div>
         <div class="collapse {$entity->isExpanded || $entity->isLeaf ? show}" id="group-{$entity->objectID|json}">
@@ -18,7 +18,7 @@
             <div n:if="$entity->indexesCount">
                 <div n:foreach="$entity->indexes as $index" class="source-row source-row-index{$index->isEqual($selectedIndex) ? ' active'}" id="index-{$index->objectID|json}" data-href="/Editor?project={$project->objectID|json}&entity={$entity->objectID|json}&index={$index->objectID|json}" title="Fetch index {$index->name} of {$entity->name}" style="--level: {$level + 1}">
                     <span class="tree-spacer"></span>
-                    <img class="source-icon" src="/Resources/Images/I@1x.png" srcset="/Resources/Images/I@2x.png 2x, /Resources/Images/I@3x.png 3x" alt="">
+                    {badge($index)}
                     <span class="source-label flex-grow-1">{$index->name}</span>
                 </div>
             </div>

@@ -6,13 +6,11 @@ namespace App\Tests\Integration;
 
 use App\LatteRenderer;
 use App\Model\AccessControl;
-use App\Model\Attribute;
+use App\Model\CompositeType;
+use App\Model\Configuration;
 use App\Model\Entity;
 use App\Model\FetchIndex;
 use App\Model\FetchRequestTemplate;
-use App\Model\Model;
-use App\Model\Project;
-use App\Model\Relationship;
 use App\Model\Role;
 use App\Model\UniquenessConstraint;
 use App\Tests\Support\GeneratorTestCase;
@@ -62,9 +60,14 @@ final class LatteRendererTest extends GeneratorTestCase
     /**
      * @throws Exception
      */
-    private function glyph(ManagedObject $object): string
+    private function badge(ManagedObject $object): string
     {
-        return $this->render("{img(\$object)}", ["object" => $object]);
+        return $this->render("{badge(\$object)}", ["object" => $object]);
+    }
+
+    private function expectedBadge(string $letter, string $family): string
+    {
+        return "<span class=\"model-badge is-$family\" aria-hidden=\"true\">$letter</span>";
     }
 
     /**
@@ -144,82 +147,68 @@ final class LatteRendererTest extends GeneratorTestCase
     /**
      * @throws Exception
      */
-    public function testAnEntityIsDrawnWithItsOwnGlyph(): void
+    public function testAnEntityAndACompositeTypeAreDrawnAsTypes(): void
     {
-        self::assertSame("E", $this->glyph($this->makeEmptyEntity("Book")));
+        self::assertSame($this->expectedBadge("E", "type"), $this->badge($this->makeEmptyEntity("Book")));
+        self::assertSame($this->expectedBadge("C", "type"), $this->badge(new CompositeType($this->context)));
     }
 
     /**
      * @throws Exception
      */
-    public function testEachModelObjectThatCarriesItsClassNameIsDrawnWithIt(): void
-    {
-        $project = $this->makeProject("Library");
-        self::assertSame("Project", $this->glyph($project));
-        self::assertSame("Model", $this->glyph($project->model ?? self::fail("Project has no model")));
-        self::assertSame("Role", $this->glyph($this->makeRole()));
-        self::assertSame("AccessControl", $this->glyph($this->makeAccessControl()));
-    }
-
-    /**
-     * @throws Exception
-     */
-    public function testANumericAttributeIsDrawnAsASingleNumberGlyphWhateverItsWidth(): void
+    public function testAnAttributeIsDrawnAsAnAttributeWhateverItsType(): void
     {
         $book = $this->makeEmptyEntity("Book");
-        foreach ([AttributeType::integer16, AttributeType::integer32, AttributeType::integer64, AttributeType::decimal, AttributeType::double, AttributeType::float] as $type) {
-            self::assertSame("N", $this->glyph($this->addAttribute($book, "value" . $type->value, $type)));
+        foreach ([AttributeType::string, AttributeType::boolean, AttributeType::binaryData, AttributeType::uri, AttributeType::uuid, AttributeType::integer16, AttributeType::double] as $type) {
+            self::assertSame($this->expectedBadge("A", "property"), $this->badge($this->addAttribute($book, "value" . $type->value, $type)));
         }
     }
 
     /**
      * @throws Exception
      */
-    public function testAUuidAttributeIsDrawnWithItsFullTypeNameRatherThanAnInitial(): void
-    {
-        self::assertSame("uuid", $this->glyph($this->addAttribute($this->makeEmptyEntity("Book"), "identifier", AttributeType::uuid)));
-    }
-
-    /**
-     * @throws Exception
-     */
-    public function testAnOrdinaryAttributeIsDrawnWithTheInitialOfItsType(): void
+    public function testARelationshipIsDrawnAsARelationshipWhateverItHolds(): void
     {
         $book = $this->makeEmptyEntity("Book");
-        self::assertSame("S", $this->glyph($this->addAttribute($book, "title")));
-        self::assertSame("B", $this->glyph($this->addAttribute($book, "isLent", AttributeType::boolean)));
-        self::assertSame("D", $this->glyph($this->addAttribute($book, "publishedOn", AttributeType::date)));
+        self::assertSame($this->expectedBadge("R", "property"), $this->badge($this->addRelationship($book, "author", "Author")));
+        self::assertSame($this->expectedBadge("R", "property"), $this->badge($this->addRelationship($book, "chapters", "Chapter", true)));
     }
 
     /**
      * @throws Exception
      */
-    public function testARelationshipIsDrawnByHowManyObjectsItHolds(): void
+    public function testAFetchedPropertyAndAFetchRequestShareALetterButNotAFamily(): void
     {
-        $book = $this->makeEmptyEntity("Book");
-        self::assertSame("O", $this->glyph($this->addRelationship($book, "author", "Author")));
-        self::assertSame("M", $this->glyph($this->addRelationship($book, "chapters", "Chapter", true)));
+        self::assertSame($this->expectedBadge("F", "property"), $this->badge($this->addFetchedProperty($this->makeEmptyEntity("Book"), "recentReviews", "Review")));
+        self::assertSame($this->expectedBadge("F", "query"), $this->badge(new FetchRequestTemplate($this->context)));
     }
 
     /**
      * @throws Exception
      */
-    public function testTheFetchingObjectsAreDrawnWithTheSameGlyph(): void
+    public function testAnIndexAndAConstraintAreDrawnAsQueries(): void
     {
-        self::assertSame("F", $this->glyph($this->addFetchedProperty($this->makeEmptyEntity("Book"), "recentReviews", "Review")));
-        self::assertSame("F", $this->glyph(new FetchRequestTemplate($this->context)));
+        self::assertSame($this->expectedBadge("I", "query"), $this->badge(new FetchIndex($this->context)));
+        self::assertSame($this->expectedBadge("U", "query"), $this->badge(new UniquenessConstraint($this->context)));
     }
 
     /**
      * @throws Exception
      */
-    public function testAnIndexAndAConstraintAreDrawnWithTheirOwnInitials(): void
+    public function testAnAccessControlAndARoleAreDrawnAsAccess(): void
     {
-        self::assertSame("I", $this->glyph(new FetchIndex($this->context)));
-        self::assertSame("U", $this->glyph(new UniquenessConstraint($this->context)));
+        self::assertSame($this->expectedBadge("K", "access"), $this->badge($this->makeAccessControl()));
+        self::assertSame($this->expectedBadge("G", "access"), $this->badge($this->makeRole()));
     }
 
-
+    /**
+     * @throws Exception
+     */
+    public function testTheModelAndAConfigurationAreDrawnAsPartOfTheModel(): void
+    {
+        self::assertSame($this->expectedBadge("M", "model"), $this->badge($this->model));
+        self::assertSame($this->expectedBadge("C", "model"), $this->badge(new Configuration($this->context)));
+    }
 
     /**
      * @throws Exception

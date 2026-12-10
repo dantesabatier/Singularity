@@ -37,3 +37,7 @@ contextBridge.exposeInMainWorld("api", {
     openPath: (filePath: string) => ipcRenderer.send("openPath", filePath),
     openURL: (url: string) => ipcRenderer.invoke("openURL", url)
 })
+
+window.addEventListener("DOMContentLoaded", () => {
+    document.documentElement.dataset.platform = process.platform
+})

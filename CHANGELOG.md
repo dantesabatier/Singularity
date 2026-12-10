@@ -6,8 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-10
+
 ### Changed
 
+- Every window shows the app's icon at 16 pixels in its top-left corner, as Windows does, where the Editor, Mapping and the SQL Schema Viewer used to show it at 24; About no longer repeats it above its own. On macOS the corner belongs to the window buttons: the icon is hidden there and the title bar leaves them room.
+- Singularity's icon is white on the blue of the model's entities: the relationship that draws the S leaves the edge of one entity and reaches the edge of the other, in two equal arcs. Up to 48 pixels it is drawn without the entities' header bands, so it stays legible in the taskbar and the browser tab. On macOS it sits on the system's icon grid, with its margin and shadow.
+- The model's icons name what each object is, never its data type: E Entity and C Composite Type; A Attribute, R Relationship and F Fetched Property; F Fetch Request, I Fetch Index and U Uniqueness Constraint; K Access Control and G Role; C Configuration. Each family has one color, in light and dark appearance. They are flat, drawn by the app instead of images, and turn white on a selected row. A fetch index under its entity is outlined.
+- The Attributes, Fetched Properties and composite type tables no longer repeat the type as an icon beside the Type column. In Relationships, an arrow before the destination shows a to-one relationship with one head and a to-many relationship with two.
+- The project's color badge is round, so it no longer reads as a model icon. The breadcrumbs of the Editor, Mapping and the SQL Schema Viewer start with it, and the model follows as M, in place of a folder and a database.
 - With nothing selected, the Editor and its inspector read No Selection, as Xcode does. The Editor no longer shows the project's name, its model's counts and an Add Entity button, which stays in the menu; the inspector, in the Editor and in Mapping, no longer asks you to select something.
 
 ## [1.5.0] - 2026-12-09

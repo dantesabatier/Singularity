@@ -20,7 +20,7 @@
                     <td class="col-source-entity">
                         <div class="cell-content">
                             {if $entityMap->sourceEntityName}
-                                <img class="cell-icon" src="/Resources/Images/E@1x.png" srcset="/Resources/Images/E@2x.png 2x, /Resources/Images/E@3x.png 3x" alt="">
+                                <span class="model-badge is-type" aria-hidden="true">E</span>
                                 <span class="cell-text">{$entityMap->sourceEntityName}</span>
                             {else}
                                 <span class="cell-text cell-absent">&#8212;</span>
@@ -33,7 +33,7 @@
                     <td class="col-destination-entity">
                         <div class="cell-content">
                             {if $entityMap->destinationEntityName}
-                                <img class="cell-icon" src="/Resources/Images/E@1x.png" srcset="/Resources/Images/E@2x.png 2x, /Resources/Images/E@3x.png 3x" alt="">
+                                <span class="model-badge is-type" aria-hidden="true">E</span>
                                 <span class="cell-text">{$entityMap->destinationEntityName}</span>
                             {else}
                                 <span class="cell-text cell-absent">&#8212;</span>

@@ -17,8 +17,6 @@
                 <tr n:foreach="$selectedCompositeType->elements as $element" id="property-{$element->objectID|json}" data-href="/Editor?project={$project->objectID|json}&composite={$selectedCompositeType->objectID|json}&property={$element->objectID|json}" n:class="$element->isEqual($selectedProperty) ? active">
                     <td class="col-name">
                         <div class="cell-content">
-                            {var string $img = img($element)}
-                            <img class="cell-icon" src="/Resources/Images/{$img}@1x.png" srcset="/Resources/Images/{$img}@2x.png 2x, /Resources/Images/{$img}@3x.png 3x" alt="">
                             <span class="cell-text">{$element->name}</span>
                         </div>
                     </td>
