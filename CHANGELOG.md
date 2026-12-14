@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- The Editor's Navigator and Inspector expand on their own: showing one no longer shows the other when it was collapsed too, and each returns to the width it had before it was collapsed, taking the space from the content in the middle.
+
 ## [1.7.0] - 2026-12-10
 
 ### Added

@@ -14,6 +14,7 @@ export class EditorSplitViewController {
     private isAssistantEnabled = false
     private currentContainer: HTMLElement | null = null
     private sidebarTabAbortController: AbortController | null = null
+    private expandedSizes: Record<SplitPanel, number> = {source: 20, sidebar: 20}
 
     public constructor(private readonly context: ApplicationContext) {
     }
@@ -84,6 +85,7 @@ export class EditorSplitViewController {
             return
         }
         const savedSizes = this.parseSplitSizes(container.dataset.splitSizes)
+        this.rememberExpandedSizes(savedSizes)
         this.applyPanelWidths(savedSizes)
         // noinspection JSUnusedGlobalSymbols
         this.splitInstance = window.Split([source, content, sidebar], {
@@ -92,7 +94,8 @@ export class EditorSplitViewController {
             gutterSize: 3,
             cursor: "col-resize",
             onDrag: () => this.updateToggleButtons(),
-            onDragEnd: () => {
+            onDragEnd: (sizes: [number, number, number]) => {
+                this.rememberExpandedSizes(sizes)
                 this.updateToggleButtons()
                 this.saveSplitState()
             },
@@ -162,19 +165,17 @@ export class EditorSplitViewController {
             return
         }
         const sizes = this.splitInstance.getSizes()
-        if (panel === "source") {
-            if (sizes[0] < 2) {
-                this.splitInstance.setSizes([20, 60, 20])
-            } else {
-                this.splitInstance.collapse(0)
-            }
-        }
-        if (panel === "sidebar") {
-            if (sizes[2] < 2) {
-                this.splitInstance.setSizes([20, 60, 20])
-            } else {
-                this.splitInstance.collapse(2)
-            }
+        const index = panel === "source" ? 0 : 2
+        if (sizes[index] < 2) {
+            const available = sizes[1] + sizes[index]
+            const restored = Math.min(this.expandedSizes[panel], Math.max(available - 20, available / 2))
+            const restoredSizes: [number, number, number] = [...sizes]
+            restoredSizes[index] = restored
+            restoredSizes[1] = available - restored
+            this.splitInstance.setSizes(restoredSizes)
+        } else {
+            this.rememberExpandedSizes(sizes)
+            this.splitInstance.collapse(index)
         }
         this.updateToggleButtons()
         this.saveSplitState()
@@ -182,6 +183,15 @@ export class EditorSplitViewController {
             const graph = window.cy as { resize?: () => void } | undefined
             graph?.resize?.()
         }, 150)
+    }
+
+    private rememberExpandedSizes(sizes: [number, number, number]): void {
+        if (sizes[0] >= 2) {
+            this.expandedSizes.source = sizes[0]
+        }
+        if (sizes[2] >= 2) {
+            this.expandedSizes.sidebar = sizes[2]
+        }
     }
 
     private applyPanelWidths(sizes: [number, number, number]): void {
