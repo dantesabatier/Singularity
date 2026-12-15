@@ -67,6 +67,8 @@ use Sabatier\Service\HTMLTransformer;
 use Sabatier\Service\InternalServerErrorException;
 use Sabatier\Service\JSONTransformer;
 use Sabatier\Service\LLM\LLMAgent;
+use Sabatier\Service\LLM\LLMClient;
+use Sabatier\Service\LLM\LLMConversationTitler;
 use Sabatier\Service\LLM\LLMExecutionPolicy;
 use Sabatier\Service\LLM\LLMMessage;
 use Sabatier\Service\LLM\LLMMessageRole;
@@ -764,7 +766,8 @@ final class EditorController extends ProjectController
             }
         }
         $provider = Provider::find($this->providerID) ?? throw new InternalServerErrorException("Provider `$this->providerID` not configured");
-        $agent = new LLMAgent($provider->client($model), $this->registry, executionPolicy: $this->executionPolicy);
+        $client = $provider->client($model);
+        $agent = new LLMAgent($client, $this->registry, executionPolicy: $this->executionPolicy);
         $run = $agent->run($history, $this->buildSystemPrompt());
         /** @var Dictionary<ToolCall> $toolCallMap */
         $toolCallMap = new Dictionary();
@@ -795,6 +798,9 @@ final class EditorController extends ProjectController
         }
         $conversation->inputTokens += $run->inputTokens;
         $conversation->outputTokens += $run->outputTokens;
+        if (trim($conversation->title) === "") {
+            $this->entitle($conversation, $client, $run);
+        }
         $conversation->totalTokens = $conversation->inputTokens + $conversation->outputTokens;
         $this->recordInterruption($conversation, $run);
         $project->addConversationsObject($conversation);
@@ -803,6 +809,17 @@ final class EditorController extends ProjectController
         $data = $conversation->dictionaryRepresentation;
         $data["run"] = new RunStatus($run);
         $this->data = $data;
+    }
+
+    /** Titles a conversation that has no title, from its first question and this run's answer. Only one that arrives untitled: a title the user typed is never replaced. It happens here rather than on creation so that a conversation whose first run was interrupted also gets one, on retry. */
+    private function entitle(Conversation $conversation, LLMClient $client, LLMRun $run): void
+    {
+        $question = $conversation->messages->first(fn(Message $message): bool => $message->role === LLMMessageRole::user)?->content ?? "";
+        $answer = $run->messages->last(fn(LLMMessage $message): bool => $message->role === LLMMessageRole::assistant && $message->content !== null)?->content;
+        $turn = new LLMConversationTitler($client)->title($question, $answer);
+        $conversation->title = (string)$turn->text;
+        $conversation->inputTokens += $turn->inputTokens;
+        $conversation->outputTokens += $turn->outputTokens;
     }
 
     /** The interruption is stored so the notice and its retry are still there when the conversation is opened again, and it is deleted as soon as a run completes. */

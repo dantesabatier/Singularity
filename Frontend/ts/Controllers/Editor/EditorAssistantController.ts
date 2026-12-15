@@ -360,13 +360,10 @@ export class EditorAssistantController {
         this.appendMessageBubble({role: "user", content, images: images.length > 0 ? images : undefined, thumbnailURLs: thumbnailURLs.length > 0 ? thumbnailURLs : undefined})
 
         const isNewConversation = !this.currentConversationID
-        const conversationTitle = (!this.currentConversationTitle || this.currentConversationTitle.startsWith("New conversation"))
-            ? content
-            : this.currentConversationTitle
 
         const body: Record<string, unknown> = {
             project: this.currentProjectID,
-            conversation: {objectID: this.currentConversationID, title: conversationTitle},
+            conversation: {objectID: this.currentConversationID, title: this.storedConversationTitle},
             content,
             provider: this.selectedProvider,
             model: this.selectedModel,
@@ -426,6 +423,12 @@ export class EditorAssistantController {
         }
     }
 
+    // The title the conversation travels with: a placeholder ("New conversation N") travels empty, because the server asks the model for a title for a conversation that arrives without one.
+    private get storedConversationTitle(): string {
+        const title = this.currentConversationTitle ?? ""
+        return title.startsWith("New conversation") ? "" : title
+    }
+
     // Runs the last request again over the stored history without adding another copy of the message: the server continues where the run stopped.
     private async retryRun(): Promise<void> {
         if (this.isSending || !this.currentConversationID) {
@@ -444,7 +447,7 @@ export class EditorAssistantController {
                 },
                 body: JSON.stringify({
                     project: this.currentProjectID,
-                    conversation: {objectID: this.currentConversationID, title: this.currentConversationTitle},
+                    conversation: {objectID: this.currentConversationID, title: this.storedConversationTitle},
                     provider: this.selectedProvider,
                     model: this.selectedModel,
                     ...this.selection(),
