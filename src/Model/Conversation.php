@@ -38,7 +38,7 @@ final class Conversation extends ManagedObject
         get => new Dictionary(["objectID" => $this->objectID, "title" => $this->title, "provider" => $this->provider, "messages" => $this->messages->map(fn(Message $message): Dictionary => $message->dictionaryRepresentation), "interruption" => $this->interruption?->dictionaryRepresentation]);
     }
     /**
-     * The agent loop persists one message per round, so a reply that queried three times arrives as three separate "Used 1 tool" messages. This folds the consecutive rounds that carry no text onto the next assistant message that does, which reads as a single "Used 3 tools". A message with content closes the group — its text and its calls belong together. When the last round is left without a reply (an error, or still in flight), the message carrying it is kept so the block is not lost.
+     * The agent loop persists one message per round, so a reply that queried three times arrives as three separate "Used 1 tool" messages. This folds the consecutive rounds that carry no text onto the next assistant message that does, which reads as a single "Used 3 tools". A message with content closes the group — its text and its calls belong together. When the last round is left without a reply (an error, or still in flight), the message carrying it is kept so the block is not lost. Token usage is added up the same way: an interrupted run and its retry share a round, and each recorded its own on its last message.
      *
      * @var ArrayClass<MessageRound>
      */
@@ -52,25 +52,31 @@ final class Conversation extends ManagedObject
             /** @var ArrayClass<ToolCall> $pending */
             $pending = new ArrayClass();
             $carrier = null;
+            $inputTokens = 0;
+            $outputTokens = 0;
             foreach ($this->messages as $message) {
                 if ($message->role === LLMMessageRole::assistant && $message->content === null) {
                     $pending->appendContentsOf($message->toolCalls->map(fn(ToolCall $toolCall): ToolCall => $toolCall));
                     $carrier ??= $message;
+                    $inputTokens += $message->inputTokens;
+                    $outputTokens += $message->outputTokens;
                     continue;
                 }
                 if (!$pending->isEmpty && $message->role === LLMMessageRole::assistant) {
-                    $rounds->append(new MessageRound($message, $pending->appendingContentsOf($message->toolCalls->map(fn(ToolCall $toolCall): ToolCall => $toolCall))));
+                    $rounds->append(new MessageRound($message, $pending->appendingContentsOf($message->toolCalls->map(fn(ToolCall $toolCall): ToolCall => $toolCall)), $inputTokens + $message->inputTokens, $outputTokens + $message->outputTokens));
                 } else {
                     if ($carrier !== null) {
-                        $rounds->append(new MessageRound($carrier, $pending));
+                        $rounds->append(new MessageRound($carrier, $pending, $inputTokens, $outputTokens));
                     }
-                    $rounds->append(new MessageRound($message, new ArrayClass($message->toolCalls->map(fn(ToolCall $toolCall): ToolCall => $toolCall))));
+                    $rounds->append(new MessageRound($message, new ArrayClass($message->toolCalls->map(fn(ToolCall $toolCall): ToolCall => $toolCall)), $message->inputTokens, $message->outputTokens));
                 }
                 $pending = new ArrayClass();
                 $carrier = null;
+                $inputTokens = 0;
+                $outputTokens = 0;
             }
             if ($carrier !== null) {
-                $rounds->append(new MessageRound($carrier, $pending));
+                $rounds->append(new MessageRound($carrier, $pending, $inputTokens, $outputTokens));
             }
             return $this->rounds = $rounds;
         }

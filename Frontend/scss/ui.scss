@@ -1842,6 +1842,13 @@ button {
   margin-top: 6px;
 }
 
+.ai-token-usage {
+  margin-top: 4px;
+  padding-left: 3px;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}
+
 .ai-tool-group__header {
   display: inline-flex;
   align-items: center;

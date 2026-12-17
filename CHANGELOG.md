@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Each Assistant answer shows the tokens its run used, in total and split into input and output. They are stored with the conversation, so they are still there when it is opened again. Answers from before this version show none.
+
 ## [1.7.1] - 2026-12-14
 
 ### Fixed

@@ -53,6 +53,9 @@ type AssistantMessage = {
     role: "user" | "assistant" | "tool"
     content: string | null
     toolCalls?: AssistantToolCall[] | null
+    // What the run that ended in this message used; zero on every other message.
+    inputTokens?: number
+    outputTokens?: number
     toolCallId?: string | null
     images?: Array<{ name: string; mimeType: string; data: string }>
     thumbnailURLs?: string[]
@@ -910,6 +913,15 @@ export class EditorAssistantController {
             wrapper.appendChild(this.buildToolGroup(message.toolCalls))
         }
 
+        const inputTokens = message.inputTokens ?? 0
+        const outputTokens = message.outputTokens ?? 0
+        if (inputTokens + outputTokens > 0) {
+            const usage = document.createElement("div")
+            usage.className = "ai-token-usage"
+            usage.textContent = `${(inputTokens + outputTokens).toLocaleString("en-US")} tokens · ${inputTokens.toLocaleString("en-US")} input · ${outputTokens.toLocaleString("en-US")} output`
+            wrapper.appendChild(usage)
+        }
+
         if (message.role === "user" || message.content) {
             wrapper.appendChild(this.buildActionBar(message.role as "user" | "assistant"))
         }
@@ -963,30 +975,36 @@ export class EditorAssistantController {
         }
     }
 
-    // The agent loop persists one message per round, so a reply that queried three times arrives as three "Used 1 tool" messages; consecutive text-less rounds are folded onto the next assistant message that carries text, showing a single "Used 3 tools". A message with content closes the group, keeping its text and calls together, and if the last round ends without a reply (error or still in flight) the carrier message is kept so the block is not lost.
+    // The agent loop persists one message per round, so a reply that queried three times arrives as three "Used 1 tool" messages; consecutive text-less rounds are folded onto the next assistant message that carries text, showing a single "Used 3 tools". A message with content closes the group, keeping its text and calls together, and if the last round ends without a reply (error or still in flight) the carrier message is kept so the block is not lost. Token usage is added up the same way.
     private groupToolCallRounds(messages: AssistantMessage[]): AssistantMessage[] {
         const grouped: AssistantMessage[] = []
         let pending: NonNullable<AssistantMessage["toolCalls"]> = []
         let carrier: AssistantMessage | null = null
+        let inputTokens = 0
+        let outputTokens = 0
         for (const msg of messages) {
             if (msg.role === "assistant" && !msg.content) {
                 pending.push(...(msg.toolCalls ?? []))
                 carrier ??= msg
+                inputTokens += msg.inputTokens ?? 0
+                outputTokens += msg.outputTokens ?? 0
                 continue
             }
             if (pending.length > 0 && msg.role === "assistant") {
-                grouped.push({...msg, toolCalls: [...pending, ...(msg.toolCalls ?? [])]})
+                grouped.push({...msg, toolCalls: [...pending, ...(msg.toolCalls ?? [])], inputTokens: inputTokens + (msg.inputTokens ?? 0), outputTokens: outputTokens + (msg.outputTokens ?? 0)})
             } else {
                 if (carrier) {
-                    grouped.push({...carrier, toolCalls: pending})
+                    grouped.push({...carrier, toolCalls: pending, inputTokens, outputTokens})
                 }
                 grouped.push(msg)
             }
             pending = []
             carrier = null
+            inputTokens = 0
+            outputTokens = 0
         }
         if (carrier) {
-            grouped.push({...carrier, toolCalls: pending})
+            grouped.push({...carrier, toolCalls: pending, inputTokens, outputTokens})
         }
         return grouped
     }

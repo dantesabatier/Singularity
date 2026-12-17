@@ -24,6 +24,8 @@ use Sabatier\Service\LLM\LLMToolCall;
  * @property string|null $content
  * @property Date|null $lastModifiedDate
  * @property int<0, max> $tokenCount
+ * @property int<0, max> $inputTokens
+ * @property int<0, max> $outputTokens
  * @property Conversation|null $conversation
  * @property Set<ToolCall> $toolCalls
  * @property Set<Attachment> $attachments
@@ -69,7 +71,7 @@ final class Message extends ManagedObject
     }
     /** @var Dictionary<mixed> */
     public Dictionary $dictionaryRepresentation {
-        get => new Dictionary(["objectID" => $this->objectID, "role" => $this->role, "content" => $this->content, "toolCalls" => $this->toolCalls->map(fn(ToolCall $toolCall): Dictionary => $toolCall->dictionaryRepresentation)]);
+        get => new Dictionary(["objectID" => $this->objectID, "role" => $this->role, "content" => $this->content, "inputTokens" => $this->inputTokens, "outputTokens" => $this->outputTokens, "toolCalls" => $this->toolCalls->map(fn(ToolCall $toolCall): Dictionary => $toolCall->dictionaryRepresentation)]);
     }
 
     #[Override]

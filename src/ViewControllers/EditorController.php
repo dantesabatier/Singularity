@@ -771,6 +771,7 @@ final class EditorController extends ProjectController
         $run = $agent->run($history, $this->buildSystemPrompt());
         /** @var Dictionary<ToolCall> $toolCallMap */
         $toolCallMap = new Dictionary();
+        $lastMessage = null;
         foreach ($run->messages as $llmMessage) {
             if ($llmMessage->role === LLMMessageRole::tool) {
                 continue;
@@ -781,6 +782,12 @@ final class EditorController extends ProjectController
                 $toolCallMap[$toolCall->identifier] = $toolCall;
             }
             $conversation->addMessagesObject($message);
+            $lastMessage = $message;
+        }
+        // The usage belongs to the whole run, subagents included, and cannot be split among its messages: the last one, which closes the run, keeps it.
+        if ($lastMessage !== null) {
+            $lastMessage->inputTokens = $run->inputTokens;
+            $lastMessage->outputTokens = $run->outputTokens;
         }
         foreach ($run->toolCallResults as $result) {
             /** @var ToolCall|null $toolCall */

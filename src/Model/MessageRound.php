@@ -20,8 +20,10 @@ final class MessageRound
     /**
      * @param Message $message The message that carries the round's text and identity.
      * @param ArrayClass<ToolCall> $toolCalls Every tool call of the round, including those folded in from preceding text-less messages.
+     * @param int<0, max> $inputTokens The input tokens of the runs that ended in this round, or `0` when none was recorded.
+     * @param int<0, max> $outputTokens The output tokens of the runs that ended in this round, or `0` when none was recorded.
      */
-    public function __construct(public readonly Message $message, public readonly ArrayClass $toolCalls)
+    public function __construct(public readonly Message $message, public readonly ArrayClass $toolCalls, public readonly int $inputTokens = 0, public readonly int $outputTokens = 0)
     {
     }
 }

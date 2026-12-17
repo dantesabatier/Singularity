@@ -203,7 +203,7 @@ The sequence:
 3. The full history is replayed into `LLMMessage` values — each stored message plus the `LLMResult` of every `ToolCall` it made — so the model sees prior tool results, not just prose.
 4. `Provider::find()` resolves the configured provider and builds its `LLMClient` (§ [`src/LLM/`](src/LLM/)).
 5. `LLMAgent` runs with Singularity's `ToolRegistry` and an execution policy.
-6. Assistant messages and tool calls are persisted back as managed objects, with token usage accumulated on the conversation.
+6. Assistant messages and tool calls are persisted back as managed objects, with token usage accumulated on the conversation and each run's own usage on its last message.
 
 Providers are configured in Preferences and stored in `UserDefaults` under `LLMProvidersPreferencesKey`. `Provider::$redactedDictionaryRepresentation` strips the API key from anything reaching browser code.
 
