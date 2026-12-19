@@ -26,7 +26,6 @@ try {
         ])->withPhpSets()->withSkip([
             SensitiveConstantNameRector::class,
             ClassPropertyAssignToConstructorPromotionRector::class,
-            LocallyCalledStaticMethodToNonStaticRector::class,
             RemoveUnusedPrivateMethodRector::class,
             RemoveUnusedPrivateMethodParameterRector::class,
             RemoveUselessReturnTagRector::class,
