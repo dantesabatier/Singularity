@@ -24,12 +24,12 @@ use App\Model\Attribute;
 use App\Model\CompositeType;
 use App\Model\Configuration;
 use App\Model\Conversation;
-use App\Model\Interruption;
 use App\Model\Entity;
 use App\Model\EntityType;
 use App\Model\FetchIndex;
 use App\Model\FetchIndexElement;
 use App\Model\FetchRequestTemplate;
+use App\Model\Interruption;
 use App\Model\Message;
 use App\Model\Project;
 use App\Model\Property;
@@ -74,6 +74,7 @@ use Sabatier\Service\LLM\LLMMessage;
 use Sabatier\Service\LLM\LLMMessageRole;
 use Sabatier\Service\LLM\LLMRun;
 use Sabatier\Service\LLM\LLMToolCall;
+use Sabatier\Service\LLM\LLMToolDiscovery;
 use Sabatier\Service\LLM\TranscriptionClient;
 use Sabatier\Service\MCP\MCPInstructionsProvider;
 use Sabatier\Service\MCP\Resources\ResourceRegistry;
@@ -213,44 +214,144 @@ final class EditorController extends ProjectController
             return $this->projects = $projects;
         }
     }
-    #[Outlet]
-    private(set) ?Entity $selectedEntity = null;
-    #[Outlet]
-    private(set) ?Property $selectedProperty = null;
-    #[Outlet]
-    private(set) ?FetchIndex $selectedIndex = null;
-    #[Outlet]
-    private(set) ?FetchIndexElement $selectedIndexElement = null;
-    #[Outlet]
-    private(set) ?UniquenessConstraint $selectedUniquenessConstraint = null;
-    #[Outlet]
-    private(set) ?FetchRequestTemplate $selectedFetchRequestTemplate = null;
-    #[Outlet]
-    private(set) ?Configuration $selectedConfiguration = null;
-    #[Outlet]
-    private(set) ?CompositeType $selectedCompositeType = null;
-    #[Outlet]
-    private(set) ?AccessControl $selectedAccessControl = null;
-    #[Outlet]
-    private(set) ?Role $selectedRole = null;
-    #[Outlet]
-    private(set) ?Conversation $selectedConversation {
+    /** @var ArrayClass<ManagedObject> */
+    private ArrayClass $selections {
+        /**
+         * @throws Exception
+         */
         get {
-            if (isset($this->selectedConversation)) {
-                return $this->selectedConversation;
+            if (isset($this->selections)) {
+                return $this->selections;
             }
-            if ($this->request->parameters["fresh"] === "1") {
-                return null;
+            $selections = new ArrayClass();
+            $keys = ["entity", "fetchRequest", "configuration", "composite", "constraint", "property", "index", "element", "accessControl", "role"];
+            foreach ($keys as $key) {
+                if (!($objectID = $this->referenceObject($key))) {
+                    continue;
+                }
+                /** @var class-string<ManagedObject> $managedObjectClass */
+                $managedObjectClass = match ($key) {
+                    "entity" => Entity::class,
+                    "fetchRequest" => FetchRequestTemplate::class,
+                    "configuration" => Configuration::class,
+                    "composite" => CompositeType::class,
+                    "constraint" => UniquenessConstraint::class,
+                    "property" => Property::class,
+                    "index" => FetchIndex::class,
+                    "element" => FetchIndexElement::class,
+                    "accessControl" => AccessControl::class,
+                    "role" => Role::class,
+                };
+                if (!($selection = $this->fetchByReference($managedObjectClass, $objectID))) {
+                    break;
+                }
+                $selections->append($selection);
             }
-            return $this->selectedConversation = $this->project->selectedConversation;
+            return $this->selections = $selections;
         }
     }
     #[Outlet]
-    private(set) ?ManagedObject $selection = null;
+    public ?Entity $selectedEntity {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(Entity::class);
+    }
+    #[Outlet]
+    public ?Property $selectedProperty {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(Property::class);
+    }
+    #[Outlet]
+    public ?FetchIndex $selectedIndex {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(FetchIndex::class);
+    }
+    #[Outlet]
+    public ?FetchIndexElement $selectedIndexElement {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(FetchIndexElement::class);
+    }
+    #[Outlet]
+    public ?UniquenessConstraint $selectedUniquenessConstraint {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(UniquenessConstraint::class);
+    }
+    #[Outlet]
+    public ?FetchRequestTemplate $selectedFetchRequestTemplate {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(FetchRequestTemplate::class);
+    }
+    #[Outlet]
+    public ?Configuration $selectedConfiguration {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(Configuration::class);
+    }
+    #[Outlet]
+    public ?CompositeType $selectedCompositeType {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(CompositeType::class);
+    }
+    #[Outlet]
+    public ?AccessControl $selectedAccessControl {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(AccessControl::class);
+    }
+    #[Outlet]
+    public ?Role $selectedRole {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(Role::class);
+    }
+    private bool $isSelectedConversationResolved = false;
+    #[Outlet]
+    private(set) ?Conversation $selectedConversation {
+        get {
+            if ($this->isSelectedConversationResolved) {
+                return $this->selectedConversation;
+            }
+            $this->isSelectedConversationResolved = true;
+            if ($this->request->parameters["fresh"] === "1") {
+                return $this->selectedConversation = null;
+            }
+            return $this->selectedConversation = $this->project->selectedConversation;
+        }
+        set {
+            $this->isSelectedConversationResolved = true;
+            $this->selectedConversation = $value;
+        }
+    }
+    #[Outlet]
+    public ?ManagedObject $selection {
+        /**
+         * @throws Exception
+         */
+        get => $this->selections->last;
+    }
     /** @var ArrayClass<ManagedObject> */
     #[Outlet]
     private(set) ArrayClass $breadcrumb {
-        get => $this->breadcrumb ??= new ArrayClass();
+        /**
+         * @throws Exception
+         */
+        get => $this->breadcrumb ??= new ArrayClass([$this->project, $this->project->model ?? throw new NotFoundException("Model not found")])->appendingContentsOf($this->selections);
     }
     /** @var ArrayClass<object{name: string, value: int}> */
     #[Outlet]
@@ -415,7 +516,10 @@ final class EditorController extends ProjectController
     }
     /** @var LLMExecutionPolicy Approves the editor's design writes by name, so newly registered tools remain denied until explicitly admitted; no production store is edited here. */
     private LLMExecutionPolicy $executionPolicy {
-        get => $this->executionPolicy ??= new LLMExecutionPolicy(writeApproval: fn(LLMToolCall $toolCall): bool => new ArrayClass(["create", "update", "delete", "save_project", "generate_subclasses"])->containsElement($toolCall->name));
+        get => $this->executionPolicy ??= new LLMExecutionPolicy(writeApproval: fn(LLMToolCall $toolCall): bool => match ($toolCall->name) {
+            "create", "update", "delete", "save_project", "generate_subclasses" => true,
+            default => false
+        });
     }
     private string $providerID {
         get => $this->providerID ??= (string)($this->request->parameters["provider"] ?? UserDefaults::standard()->string(LLMProviderPreferencesKey) ?? throw new BadRequestException("No provider configured."));
@@ -431,6 +535,7 @@ final class EditorController extends ProjectController
             return $this->transcriptionClient = $client;
         }
     }
+
     /**
      * @throws Exception
      */
@@ -439,55 +544,6 @@ final class EditorController extends ProjectController
     {
         if ($this->request->parameters["partial"] === "1") {
             $this->name = "EditorSelection";
-        }
-        $project = $this->project;
-        $model = $project->model ?? throw new NotFoundException("Model not found");
-        $this->breadcrumb->append($project);
-        $this->breadcrumb->append($model);
-        $keys = ["entity", "fetchRequest", "configuration", "composite", "constraint", "property", "index", "element", "accessControl", "role"];
-        foreach ($keys as $key) {
-            if (!($objectID = $this->referenceObject($key))) {
-                continue;
-            }
-            /** @var class-string<ManagedObject> $managedObjectClass */
-            $managedObjectClass = match ($key) {
-                "entity" => Entity::class,
-                "fetchRequest" => FetchRequestTemplate::class,
-                "configuration" => Configuration::class,
-                "composite" => CompositeType::class,
-                "constraint" => UniquenessConstraint::class,
-                "property" => Property::class,
-                "index" => FetchIndex::class,
-                "element" => FetchIndexElement::class,
-                "accessControl" => AccessControl::class,
-                "role" => Role::class,
-            };
-            if (!($selection = $this->fetchByReference($managedObjectClass, $objectID))) {
-                break;
-            }
-            if ($selection instanceof Entity) {
-                $this->selectedEntity = $selection;
-            } elseif ($selection instanceof FetchRequestTemplate) {
-                $this->selectedFetchRequestTemplate = $selection;
-            } elseif ($selection instanceof Configuration) {
-                $this->selectedConfiguration = $selection;
-            } elseif ($selection instanceof CompositeType) {
-                $this->selectedCompositeType = $selection;
-            } elseif ($selection instanceof UniquenessConstraint) {
-                $this->selectedUniquenessConstraint = $selection;
-            } elseif ($selection instanceof Property) {
-                $this->selectedProperty = $selection;
-            } elseif ($selection instanceof FetchIndex) {
-                $this->selectedIndex = $selection;
-            } elseif ($selection instanceof FetchIndexElement) {
-                $this->selectedIndexElement = $selection;
-            } elseif ($selection instanceof AccessControl) {
-                $this->selectedAccessControl = $selection;
-            } elseif ($selection instanceof Role) {
-                $this->selectedRole = $selection;
-            }
-            $this->selection = $selection;
-            $this->breadcrumb->append($selection);
         }
     }
 
@@ -593,6 +649,19 @@ final class EditorController extends ProjectController
     }
 
     /**
+     * @template SelectionType of ManagedObject
+     * @param class-string<SelectionType> $managedObjectClass
+     * @return SelectionType|null
+     * @throws Exception
+     */
+    private function selectedObject(string $managedObjectClass): ?ManagedObject
+    {
+        /** @var SelectionType|null $selection */
+        $selection = $this->selections->first(fn(ManagedObject $selection): bool => $selection instanceof $managedObjectClass);
+        return $selection;
+    }
+
+    /**
      * @throws Exception
      */
     private function buildSystemPrompt(): string
@@ -608,8 +677,7 @@ final class EditorController extends ProjectController
         if ($model = $project->model) {
             $lines->append("Model: $model->name (objectID: $model->objectID)");
         }
-        $entityRef = $this->referenceObject("entity");
-        if ($entityRef && ($entity = $this->fetchByReference(Entity::class, $entityRef))) {
+        if ($entity = $this->selectedEntity) {
             $lines->append("");
             $lines->append("Selected entity: \"$entity->name\" (objectID: $entity->objectID)");
             if (!$entity->attributes->isEmpty) {
@@ -624,8 +692,7 @@ final class EditorController extends ProjectController
                 $lines->append("  Parent entity: {$entity->superentity->name} (objectID: {$entity->superentity->objectID})");
             }
         }
-        $propertyRef = $this->referenceObject("property");
-        if ($propertyRef && ($property = $this->fetchByReference(Property::class, $propertyRef))) {
+        if ($property = $this->selectedProperty) {
             $lines->append("");
             $detail = match (true) {
                 $property instanceof Attribute => "Attribute, type: {$property->type->name}",
@@ -767,7 +834,7 @@ final class EditorController extends ProjectController
         }
         $provider = Provider::find($this->providerID) ?? throw new InternalServerErrorException("Provider `$this->providerID` not configured");
         $client = $provider->client($model);
-        $agent = new LLMAgent($client, $this->registry, executionPolicy: $this->executionPolicy);
+        $agent = new LLMAgent($client, $this->registry, executionPolicy: $this->executionPolicy, toolDiscovery: new LLMToolDiscovery(new ArrayClass(["describe_model", "fetch"])));
         $run = $agent->run($history, $this->buildSystemPrompt());
         /** @var Dictionary<ToolCall> $toolCallMap */
         $toolCallMap = new Dictionary();

@@ -51,14 +51,63 @@ final class MappingController extends ProjectController
     private(set) ArrayClass $modelMaps {
         get => $this->modelMaps ??= new ArrayClass($this->project->modelMaps->map(fn(ModelMap $modelMap): ModelMap => $modelMap)->sorted([new SortDescriptor("name")]));
     }
+    /** @var ArrayClass<ManagedObject> */
+    private ArrayClass $selections {
+        /**
+         * @throws Exception
+         */
+        get {
+            if (isset($this->selections)) {
+                return $this->selections;
+            }
+            $selections = new ArrayClass();
+            $keys = ["modelMap", "entityMap", "propertyMap"];
+            foreach ($keys as $key) {
+                if (!($objectID = $this->referenceObject($key))) {
+                    continue;
+                }
+                /** @var class-string<ManagedObject> $managedObjectClass */
+                $managedObjectClass = match ($key) {
+                    "modelMap" => ModelMap::class,
+                    "entityMap" => EntityMap::class,
+                    "propertyMap" => PropertyMap::class,
+                };
+                if (!($selection = $this->fetchByReference($managedObjectClass, $objectID))) {
+                    break;
+                }
+                $selections->append($selection);
+            }
+            return $this->selections = $selections;
+        }
+    }
     #[Outlet]
-    private(set) ?ModelMap $selectedModelMap = null;
+    public ?ModelMap $selectedModelMap {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(ModelMap::class);
+    }
     #[Outlet]
-    private(set) ?EntityMap $selectedEntityMap = null;
+    public ?EntityMap $selectedEntityMap {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(EntityMap::class);
+    }
     #[Outlet]
-    private(set) ?PropertyMap $selectedPropertyMap = null;
+    public ?PropertyMap $selectedPropertyMap {
+        /**
+         * @throws Exception
+         */
+        get => $this->selectedObject(PropertyMap::class);
+    }
     #[Outlet]
-    private(set) ?ManagedObject $selection = null;
+    public ?ManagedObject $selection {
+        /**
+         * @throws Exception
+         */
+        get => $this->selections->last;
+    }
     #[Outlet]
     public bool $automaticallyDeleteMappingModelFiles {
         get => UserDefaults::standard()->bool(AutomaticallyDeleteMappingModelFilesPreferencesKey);
@@ -69,7 +118,10 @@ final class MappingController extends ProjectController
     /** @var ArrayClass<ManagedObject> */
     #[Outlet]
     private(set) ArrayClass $breadcrumb {
-        get => $this->breadcrumb ??= new ArrayClass();
+        /**
+         * @throws Exception
+         */
+        get => $this->breadcrumb ??= new ArrayClass([$this->project, $this->project->model ?? throw new NotFoundException("Model not found")])->appendingContentsOf($this->selections);
     }
     /** @var ArrayClass<object{name: string, value: int}> The mapping types a menu offers. */
     #[Outlet]
@@ -121,34 +173,6 @@ final class MappingController extends ProjectController
         if ($this->request->parameters["partial"] === "1") {
             $this->name = "MappingSelection";
         }
-        $project = $this->project;
-        $model = $project->model ?? throw new NotFoundException("Model not found");
-        $this->breadcrumb->append($project);
-        $this->breadcrumb->append($model);
-        $keys = ["modelMap", "entityMap", "propertyMap"];
-        foreach ($keys as $key) {
-            if (!($objectID = $this->referenceObject($key))) {
-                continue;
-            }
-            /** @var class-string<ManagedObject> $managedObjectClass */
-            $managedObjectClass = match ($key) {
-                "modelMap" => ModelMap::class,
-                "entityMap" => EntityMap::class,
-                "propertyMap" => PropertyMap::class,
-            };
-            if (!($selection = $this->fetchByReference($managedObjectClass, $objectID))) {
-                break;
-            }
-            if ($selection instanceof ModelMap) {
-                $this->selectedModelMap = $selection;
-            } elseif ($selection instanceof EntityMap) {
-                $this->selectedEntityMap = $selection;
-            } elseif ($selection instanceof PropertyMap) {
-                $this->selectedPropertyMap = $selection;
-            }
-            $this->selection = $selection;
-            $this->breadcrumb->append($selection);
-        }
     }
 
     /**
@@ -191,6 +215,19 @@ final class MappingController extends ProjectController
         $transaction = new UpgradeModelTransaction($modelMap);
         $transaction->execute();
         $this->data = $modelMap;
+    }
+
+    /**
+     * @template SelectionType of ManagedObject
+     * @param class-string<SelectionType> $managedObjectClass
+     * @return SelectionType|null
+     * @throws Exception
+     */
+    private function selectedObject(string $managedObjectClass): ?ManagedObject
+    {
+        /** @var SelectionType|null $selection */
+        $selection = $this->selections->first(fn(ManagedObject $selection): bool => $selection instanceof $managedObjectClass);
+        return $selection;
     }
 
 }
