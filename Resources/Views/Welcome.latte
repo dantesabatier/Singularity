@@ -260,8 +260,8 @@
                                             <p class="option-row-description">With no limit, only the server's own <code>upload_max_filesize</code> applies.</p>
                                         </div>
                                         <select class="form-select form-select-sm option-row-input" name="maximumUploadSize" id="maximumUploadSize">
-                                            {foreach [0 => "No limit", 10485760 => "10 MB", 52428800 => "50 MB", 104857600 => "100 MB"] as $size => $title}
-                                                <option value="{$size}" {$options->maximumUploadSize === $size ? selected}>{$title}</option>
+                                            {foreach [0 => "No limit", 10485760 => "10 MB", 52428800 => "50 MB", 104857600 => "100 MB"] as $size => $sizeTitle}
+                                                <option value="{$size}" {$options->maximumUploadSize === $size ? selected}>{$sizeTitle}</option>
                                             {/foreach}
                                         </select>
                                     </div>
