@@ -143,7 +143,7 @@
                             </div>
                         {/if}
                         {var $tokenCount = $round->inputTokens + $round->outputTokens}
-                        <div n:if="$tokenCount > 0" class="ai-token-usage">{$tokenCount|number} tokens · {$round->inputTokens|number} input · {$round->outputTokens|number} output</div>
+                        <div n:if="$tokenCount > 0" class="ai-token-usage">{$tokenCount|number} tokens · {$round->inputTokens|number} input{if $round->cacheReadInputTokens > 0 || $round->cacheCreationInputTokens > 0} (cache: {if $round->cacheReadInputTokens > 0}{$round->cacheReadInputTokens|number} read{/if}{if $round->cacheReadInputTokens > 0 && $round->cacheCreationInputTokens > 0}, {/if}{if $round->cacheCreationInputTokens > 0}{$round->cacheCreationInputTokens|number} written{/if}){/if} · {$round->outputTokens|number} output</div>
                         {if $message->content}
                             <div class="ai-msg-actions">
                                 <button class="ai-msg-action-btn" data-msg-action="copy" title="Copy">

@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Each Assistant answer shows the tokens its run used, in total and split into input and output. They are stored with the conversation, so they are still there when it is opened again. Answers from before this version show none.
+- The token line of an Assistant answer says how much of its input the provider read from and wrote to its prompt cache, when it used it: `4,120 tokens · 3,900 input (cache: 2,800 read, 900 written) · 220 output`.
 
 ## [1.7.1] - 2026-12-14
 

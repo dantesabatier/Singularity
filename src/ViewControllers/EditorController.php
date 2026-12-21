@@ -855,6 +855,8 @@ final class EditorController extends ProjectController
         if ($lastMessage !== null) {
             $lastMessage->inputTokens = $run->inputTokens;
             $lastMessage->outputTokens = $run->outputTokens;
+            $lastMessage->cacheCreationInputTokens = $run->cacheCreationInputTokens;
+            $lastMessage->cacheReadInputTokens = $run->cacheReadInputTokens;
         }
         foreach ($run->toolCallResults as $result) {
             /** @var ToolCall|null $toolCall */

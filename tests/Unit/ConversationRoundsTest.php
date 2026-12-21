@@ -43,13 +43,26 @@ final class ConversationRoundsTest extends CoreDataTestCase
         $this->assertSame(["3000/30"], $this->usage($retried));
     }
 
-    private function makeMessage(LLMMessageRole $role, ?string $content, int $inputTokens = 0, int $outputTokens = 0, bool $hasToolCall = false): Message
+    #[Test]
+    public function aRoundAddsUpTheCacheUsageOfItsRuns(): void
+    {
+        $conversation = new Conversation($this->context);
+        $conversation->addMessagesObject($this->makeMessage(LLMMessageRole::assistant, null, 1000, 10, true, 800));
+        $conversation->addMessagesObject($this->makeMessage(LLMMessageRole::assistant, "Answer", 3000, 20, cacheCreationInputTokens: 100, cacheReadInputTokens: 2000));
+
+        $round = $conversation->rounds->first;
+        $this->assertSame([900, 2000], [$round?->cacheCreationInputTokens, $round?->cacheReadInputTokens]);
+    }
+
+    private function makeMessage(LLMMessageRole $role, ?string $content, int $inputTokens = 0, int $outputTokens = 0, bool $hasToolCall = false, int $cacheCreationInputTokens = 0, int $cacheReadInputTokens = 0): Message
     {
         $message = new Message($this->context);
         $message->role = $role;
         $message->content = $content;
         $message->inputTokens = $inputTokens;
         $message->outputTokens = $outputTokens;
+        $message->cacheCreationInputTokens = $cacheCreationInputTokens;
+        $message->cacheReadInputTokens = $cacheReadInputTokens;
         if ($hasToolCall) {
             $message->addToolCallsObject(new ToolCall($this->context));
         }

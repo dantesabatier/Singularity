@@ -22,8 +22,10 @@ final class MessageRound
      * @param ArrayClass<ToolCall> $toolCalls Every tool call of the round, including those folded in from preceding text-less messages.
      * @param int<0, max> $inputTokens The input tokens of the runs that ended in this round, or `0` when none was recorded.
      * @param int<0, max> $outputTokens The output tokens of the runs that ended in this round, or `0` when none was recorded.
+     * @param int<0, max> $cacheCreationInputTokens The part of `$inputTokens` the provider wrote to its prompt cache.
+     * @param int<0, max> $cacheReadInputTokens The part of `$inputTokens` the provider read from its prompt cache.
      */
-    public function __construct(public readonly Message $message, public readonly ArrayClass $toolCalls, public readonly int $inputTokens = 0, public readonly int $outputTokens = 0)
+    public function __construct(public readonly Message $message, public readonly ArrayClass $toolCalls, public readonly int $inputTokens = 0, public readonly int $outputTokens = 0, public readonly int $cacheCreationInputTokens = 0, public readonly int $cacheReadInputTokens = 0)
     {
     }
 }

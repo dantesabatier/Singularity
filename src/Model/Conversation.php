@@ -54,29 +54,35 @@ final class Conversation extends ManagedObject
             $carrier = null;
             $inputTokens = 0;
             $outputTokens = 0;
+            $cacheCreationInputTokens = 0;
+            $cacheReadInputTokens = 0;
             foreach ($this->messages as $message) {
                 if ($message->role === LLMMessageRole::assistant && $message->content === null) {
                     $pending->appendContentsOf($message->toolCalls->map(fn(ToolCall $toolCall): ToolCall => $toolCall));
                     $carrier ??= $message;
                     $inputTokens += $message->inputTokens;
                     $outputTokens += $message->outputTokens;
+                    $cacheCreationInputTokens += $message->cacheCreationInputTokens;
+                    $cacheReadInputTokens += $message->cacheReadInputTokens;
                     continue;
                 }
                 if (!$pending->isEmpty && $message->role === LLMMessageRole::assistant) {
-                    $rounds->append(new MessageRound($message, $pending->appendingContentsOf($message->toolCalls->map(fn(ToolCall $toolCall): ToolCall => $toolCall)), $inputTokens + $message->inputTokens, $outputTokens + $message->outputTokens));
+                    $rounds->append(new MessageRound($message, $pending->appendingContentsOf($message->toolCalls->map(fn(ToolCall $toolCall): ToolCall => $toolCall)), $inputTokens + $message->inputTokens, $outputTokens + $message->outputTokens, $cacheCreationInputTokens + $message->cacheCreationInputTokens, $cacheReadInputTokens + $message->cacheReadInputTokens));
                 } else {
                     if ($carrier !== null) {
-                        $rounds->append(new MessageRound($carrier, $pending, $inputTokens, $outputTokens));
+                        $rounds->append(new MessageRound($carrier, $pending, $inputTokens, $outputTokens, $cacheCreationInputTokens, $cacheReadInputTokens));
                     }
-                    $rounds->append(new MessageRound($message, new ArrayClass($message->toolCalls->map(fn(ToolCall $toolCall): ToolCall => $toolCall)), $message->inputTokens, $message->outputTokens));
+                    $rounds->append(new MessageRound($message, new ArrayClass($message->toolCalls->map(fn(ToolCall $toolCall): ToolCall => $toolCall)), $message->inputTokens, $message->outputTokens, $message->cacheCreationInputTokens, $message->cacheReadInputTokens));
                 }
                 $pending = new ArrayClass();
                 $carrier = null;
                 $inputTokens = 0;
                 $outputTokens = 0;
+                $cacheCreationInputTokens = 0;
+                $cacheReadInputTokens = 0;
             }
             if ($carrier !== null) {
-                $rounds->append(new MessageRound($carrier, $pending, $inputTokens, $outputTokens));
+                $rounds->append(new MessageRound($carrier, $pending, $inputTokens, $outputTokens, $cacheCreationInputTokens, $cacheReadInputTokens));
             }
             return $this->rounds = $rounds;
         }
