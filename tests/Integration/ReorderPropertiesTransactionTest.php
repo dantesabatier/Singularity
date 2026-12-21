@@ -20,13 +20,15 @@ use Sabatier\CoreData\ManagedObjectModel;
 use Sabatier\CoreData\PersistentStoreCoordinator;
 use Sabatier\CoreData\PersistentStoreType;
 use Sabatier\Foundation\URL;
+use Sabatier\Foundation\UUID;
 
 /**
  * Runs on the SQL store the application uses: the XML store hydrates a fetched entity without leaving its properties relationship a fault, so it never reached the path that lost the default values.
  */
 final class ReorderPropertiesTransactionTest extends CoreDataTestCase
 {
-    private const string schemaName = "singularity_reorder_properties_test";
+    /** @var string A database of this test's own, so two runs at the same time never drop each other's. */
+    private string $schemaName;
     private PDO $pdo;
 
     /**
@@ -41,16 +43,16 @@ final class ReorderPropertiesTransactionTest extends CoreDataTestCase
         } catch (PDOException $exception) {
             self::markTestSkipped("MariaDB is not reachable on 127.0.0.1: {$exception->getMessage()}");
         }
-        $this->pdo->exec("DROP DATABASE IF EXISTS `" . self::schemaName . "`");
+        $this->schemaName = "singularity_test_" . new UUID()->uuidString;
         $this->context = $this->makeContext(new PersistentStoreCoordinator(new ManagedObjectModel(URL::fileURL(dirname(__DIR__, 2) . "/Resources/Singularity.mom"))));
-        $this->context->persistentStoreCoordinator?->addPersistentStoreWithType(PersistentStoreType::sql, null, new URL("sql://" . self::schemaName));
+        $this->context->persistentStoreCoordinator?->addPersistentStoreWithType(PersistentStoreType::sql, null, new URL("sql://$this->schemaName"));
     }
 
     #[Override]
     protected function tearDown(): void
     {
         if (isset($this->pdo)) {
-            $this->pdo->exec("DROP DATABASE IF EXISTS `" . self::schemaName . "`");
+            $this->pdo->exec("DROP DATABASE IF EXISTS `$this->schemaName`");
         }
         parent::tearDown();
     }
