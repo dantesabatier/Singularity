@@ -2,12 +2,14 @@
 
 ## Supported versions
 
-Until 1.0 is tagged, only `master` receives security fixes. Once released, the
-latest minor of the current major is supported.
+The latest minor of the current major receives security fixes, as a patch
+release. Earlier minors do not: update to the latest one.
 
-| Version  | Supported |
-|----------|-----------|
-| `master` | yes       |
+| Version                | Supported |
+|------------------------|-----------|
+| Latest `1.x` minor     | yes       |
+| Earlier `1.x` minors   | no        |
+| Before 1.0             | no        |
 
 ## Reporting a vulnerability
 
