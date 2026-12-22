@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The AI section of Preferences is now two: LLM Providers and Dictation.
 - Switching sections in Preferences fades the new one in, unless the system asks for reduced motion.
 
+### Fixed
+
+- When the Assistant misspells an attribute or an entity, it is told which one and can correct it, instead of its answer ending there. Requires `sabatier/service` 1.18.0.
+
 ## [1.9.0] - 2026-12-21
 
 ### Added

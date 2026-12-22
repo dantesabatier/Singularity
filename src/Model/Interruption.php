@@ -15,7 +15,7 @@ use Sabatier\Service\LLM\LLMRunStopReason;
  */
 final class Interruption extends ManagedObject
 {
-    /** A provider failure appends the provider's own words, because the stop reason alone cannot tell a bad key from an unknown model or a rate limit. */
+    /** Appends the failure's own words when there are any, because the stop reason alone cannot tell a bad key from an unknown model or a rate limit, nor what a rejected answer still had to correct. */
     public string $message {
         get {
             $message = match ($this->stopReason) {
@@ -33,6 +33,7 @@ final class Interruption extends ManagedObject
                 LLMRunStopReason::totalTokenLimit => "The total token budget was exhausted.",
                 LLMRunStopReason::writeApprovalRequired => "A tool requires write approval; that call was not executed.",
                 LLMRunStopReason::contextLimit => "The context exceeds the configured limit.",
+                LLMRunStopReason::verificationFailed => "The answer did not pass its review.",
             };
             $failureReason = trim((string)$this->failureReason);
             return $failureReason === "" ? $message : "$message $failureReason";
