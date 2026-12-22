@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-21
+
 ### Added
 
 - The Assistant's send button becomes a stop button while it waits for an answer. Stopping puts the message and its images back in the input field, and a notice says that the request may still finish on the server.
