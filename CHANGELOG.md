@@ -6,9 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- The Assistant's send button becomes a stop button while it waits for an answer. Stopping puts the message and its images back in the input field, and a notice says that the request may still finish on the server.
+
 ### Changed
 
 - The dictation language is chosen from a menu in Preferences, with automatic detection first, instead of typed as a two-letter code. A code saved before that the menu does not list stays available.
+
+### Fixed
+
+- Copying or editing a message of an Assistant conversation no longer brings blank space before and after its text.
 
 ## [1.8.0] - 2026-12-21
 

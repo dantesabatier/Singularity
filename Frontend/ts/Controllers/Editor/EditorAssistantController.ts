@@ -79,6 +79,8 @@ export class EditorAssistantController {
     private readonly runStatuses = new Map<string, RunStatus>()
     private readonly interruptions = new Map<string, Interruption>()
     private isSending = false
+    // Set only while a request is waiting for its answer, which is when there is something to cancel.
+    private pendingRequest: AbortController | null = null
     private apps: Promise<Record<string, AssistantAppResource>> | null = null
     private readonly recorder = new AudioRecorder()
     private dictationState: DictationState = "idle"
@@ -118,6 +120,10 @@ export class EditorAssistantController {
     }
 
     private readonly onSendClick = (): void => {
+        if (this.pendingRequest) {
+            this.pendingRequest.abort()
+            return
+        }
         void this.sendMessage()
     }
     private readonly onInputKeydown = (event: KeyboardEvent): void => {
@@ -380,11 +386,12 @@ export class EditorAssistantController {
         this.setStatus("thinking")
 
         const thumbnailURLs = this.pendingAttachments.map(f => URL.createObjectURL(f))
-        const images = await Promise.all(this.pendingAttachments.map(f => this.fileToBase64(f)))
+        const attachments = this.pendingAttachments
+        const images = await Promise.all(attachments.map(f => this.fileToBase64(f)))
         this.pendingAttachments = []
         this.clearAttachmentChips()
 
-        this.appendMessageBubble({role: "user", content, images: images.length > 0 ? images : undefined, thumbnailURLs: thumbnailURLs.length > 0 ? thumbnailURLs : undefined})
+        const sentMessage = this.appendMessageBubble({role: "user", content, images: images.length > 0 ? images : undefined, thumbnailURLs: thumbnailURLs.length > 0 ? thumbnailURLs : undefined})
 
         const isNewConversation = !this.currentConversationID
 
@@ -401,14 +408,7 @@ export class EditorAssistantController {
         }
 
         try {
-            const response = await fetch("/assistant", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json; charset=utf-8",
-                    "X-Requested-With": "XmlHttpRequest",
-                },
-                body: JSON.stringify(body),
-            })
+            const response = await this.requestRun("/assistant", body)
 
             if (!response.ok) {
                 this.appendErrorBubble(await this.extractErrorMessage(response))
@@ -444,6 +444,13 @@ export class EditorAssistantController {
                 await this.reloadSelectedConversation()
             }
             this.renderRunStatus()
+        } catch (error) {
+            if (!this.isCancellation(error)) {
+                throw error
+            }
+            sentMessage?.remove()
+            this.restoreMessage(content, attachments)
+            this.renderCancellation()
         } finally {
             this.isSending = false
             this.updateSendButton()
@@ -466,19 +473,12 @@ export class EditorAssistantController {
         document.getElementById("assistant-run-status")?.remove()
         this.setStatus("thinking")
         try {
-            const response = await fetch("/assistant/retry", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json; charset=utf-8",
-                    "X-Requested-With": "XmlHttpRequest",
-                },
-                body: JSON.stringify({
-                    project: this.currentProjectID,
-                    conversation: {objectID: this.currentConversationID, title: this.storedConversationTitle},
-                    provider: this.selectedProvider,
-                    model: this.selectedModel,
-                    ...this.selection(),
-                }),
+            const response = await this.requestRun("/assistant/retry", {
+                project: this.currentProjectID,
+                conversation: {objectID: this.currentConversationID, title: this.storedConversationTitle},
+                provider: this.selectedProvider,
+                model: this.selectedModel,
+                ...this.selection(),
             })
             if (!response.ok) {
                 this.appendErrorBubble(await this.extractErrorMessage(response))
@@ -491,10 +491,48 @@ export class EditorAssistantController {
             // The continued run may have added tool rounds after messages already on screen, so the conversation is rendered again from the server rather than appended to.
             await this.context.viewNavigator.push(window.location.href)
             this.renderRunStatus()
+        } catch (error) {
+            if (!this.isCancellation(error)) {
+                throw error
+            }
+            this.renderCancellation()
         } finally {
             this.isSending = false
             this.updateSendButton()
         }
+    }
+
+    private async requestRun(url: string, body: Record<string, unknown>): Promise<Response> {
+        const request = new AbortController()
+        this.pendingRequest = request
+        this.updateSendButton()
+        try {
+            return await this.context.httpClient.request(url, {body, signal: request.signal})
+        } finally {
+            this.pendingRequest = null
+            this.updateSendButton()
+        }
+    }
+
+    private isCancellation(error: unknown): boolean {
+        return error instanceof DOMException && error.name === "AbortError"
+    }
+
+    // The field stays open during the wait, so what was written or attached meanwhile is kept after the message that comes back.
+    private restoreMessage(content: string, attachments: File[]): void {
+        this.pendingAttachments = [...attachments, ...this.pendingAttachments]
+        this.renderAttachmentChips()
+        const input = this.currentInput
+        if (input) {
+            input.value = [content, input.value].filter(text => text.trim().length > 0).join("\n")
+            input.focus()
+        }
+    }
+
+    // No retry is offered: the server may still be running the request, and a second run would work on the model at the same time.
+    private renderCancellation(): void {
+        this.setStatus("stopped")
+        this.appendNotice("You stopped waiting for this answer. The Assistant may still finish it on the server, including changes to the model: open the conversation again to check.", "alert-info")
     }
 
     private selection(): Record<string, string> {
@@ -520,7 +558,7 @@ export class EditorAssistantController {
 
         if (action === "copy") {
             const bubble = msgWrapper.querySelector(".ai-bubble")
-            await navigator.clipboard.writeText(bubble?.textContent ?? "")
+            await navigator.clipboard.writeText(this.bubbleText(bubble))
             const icon = btn.querySelector("span.material-symbols-outlined")
             if (icon) {
                 icon.textContent = "check"
@@ -531,13 +569,18 @@ export class EditorAssistantController {
         }
     }
 
+    // The server's template indents the text inside the bubble, and that indentation is not part of the message.
+    private bubbleText(bubble: Element | null): string {
+        return bubble?.textContent?.trim() ?? ""
+    }
+
     private enterEditMode(wrapper: HTMLElement, messageID: string | null): void {
         const bubble = wrapper.querySelector<HTMLElement>(".ai-bubble")
         if (!bubble) {
             return
         }
         const originalHTML = bubble.innerHTML
-        const originalText = bubble.textContent ?? ""
+        const originalText = this.bubbleText(bubble)
 
         const editContainer = document.createElement("div")
         editContainer.className = "ai-bubble-edit"
@@ -1174,15 +1217,10 @@ export class EditorAssistantController {
         if (run) this.setStatus(run.isComplete ? "done" : "stopped")
         if (!interruption) return
         if (!run) this.setStatus("stopped")
-        const container = this.messagesContainer()
-        if (!container) return
-        const notice = document.createElement("div")
-        notice.id = "assistant-run-status"
-        notice.className = "alert alert-warning"
-        notice.setAttribute("role", "status")
+        const notice = this.appendNotice(interruption.message, "alert-warning")
+        if (!notice) return
         notice.dataset.bsTooltip = "true"
         notice.dataset.bsTitle = interruption.stopReason
-        notice.textContent = interruption.message
         // Only where the run stopped midway and the stored history can continue it. Offered even when the failure is not recoverable: the model can be changed before retrying.
         if (interruption.stopReason === "providerFailure" || interruption.stopReason === "deadline") {
             const retry = document.createElement("button")
@@ -1192,8 +1230,22 @@ export class EditorAssistantController {
             retry.innerHTML = `<span class="material-symbols-outlined">refresh</span>Retry`
             notice.append(retry)
         }
+        this.scrollToBottom()
+    }
+
+    private appendNotice(message: string, style: "alert-info" | "alert-warning"): HTMLElement | null {
+        const container = this.messagesContainer()
+        if (!container) {
+            return null
+        }
+        const notice = document.createElement("div")
+        notice.id = "assistant-run-status"
+        notice.className = `alert ${style}`
+        notice.setAttribute("role", "status")
+        notice.textContent = message
         this.insertBeforeThinking(container, notice)
         this.scrollToBottom()
+        return notice
     }
 
     private setStatus(state: "idle" | "thinking" | "error" | "done" | "stopped"): void {
@@ -1214,17 +1266,7 @@ export class EditorAssistantController {
                 }
             }
         }
-        const sendBtn = document.getElementById("assistant-send-btn")
-        if (sendBtn instanceof HTMLButtonElement) {
-            const icon = sendBtn.querySelector<HTMLElement>(".material-symbols-outlined")
-            if (state === "thinking") {
-                sendBtn.setAttribute("disabled", "")
-                if (icon) icon.textContent = "arrow_upward"
-            } else {
-                if (icon) icon.textContent = "arrow_upward"
-                this.updateSendButton()
-            }
-        }
+        this.updateSendButton()
     }
 
     private updateContextIndicator(): void {
@@ -1252,7 +1294,15 @@ export class EditorAssistantController {
         if (sendBtn instanceof HTMLButtonElement) {
             const hasContent = (input instanceof HTMLTextAreaElement && input.value.trim().length > 0)
                 || this.pendingAttachments.length > 0
-            sendBtn.toggleAttribute("disabled", this.isSending || !hasContent)
+            const isCancellable = this.pendingRequest !== null
+            const label = isCancellable ? "Stop waiting" : "Send"
+            sendBtn.toggleAttribute("disabled", !isCancellable && (this.isSending || !hasContent))
+            sendBtn.title = label
+            sendBtn.setAttribute("aria-label", label)
+            const icon = sendBtn.querySelector(".material-symbols-outlined")
+            if (icon) {
+                icon.textContent = isCancellable ? "stop" : "arrow_upward"
+            }
         }
     }
 
