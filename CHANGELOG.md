@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-22
+
 ### Added
 
 - OpenAI comes among the providers of a fresh install, with GPT-6.3 Astra, GPT-6.2 Sol and GPT-5.4-mini. It needs its own API key in Preferences, and Anthropic stays the default.
