@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-22
+
 ### Changed
 
 - The AI section of Preferences is now two: LLM Providers and Dictation.
