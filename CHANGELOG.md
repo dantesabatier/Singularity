@@ -13,11 +13,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - The dictation language is chosen from a menu in Preferences, with automatic detection first, instead of typed as a two-letter code. A code saved before that the menu does not list stays available.
+- The Assistant writes only to the project it was opened in. It cannot change another project, delete or create one, move a project's folder or write conversations. A call that tries is refused, and the Assistant is told why.
 
 ### Fixed
 
 - Losing the connection while the Assistant answered left it in "Thinking…" with the message gone. The reason is now shown, and the message and its images return to the input field.
 - Copying or editing a message of an Assistant conversation no longer brings blank space before and after its text.
+- An Assistant answer was lost when any of its changes to the model had been refused, such as an attribute with an invalid name, and so were the changes that followed it. The Assistant can now correct the change and go on.
+- A question to the Assistant is stored before it is answered. When something breaks along the way, the conversation keeps what had been done until then and says what went wrong, instead of leaving the changes in the model and no trace of who made them.
 - The images of a stored Assistant conversation are shown when it is opened again, and their files are deleted with it.
 
 ## [1.8.0] - 2026-12-21

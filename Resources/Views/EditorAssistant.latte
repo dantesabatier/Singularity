@@ -21,7 +21,7 @@
                                 <div style="display: grid; grid-template-columns: 1fr auto; align-items: center; width: 100%;">
                                     <button class="dropdown-item d-flex align-items-center gap-2" type="button" style="overflow: hidden;" data-editor-action="selectConversation" data-conversation-id="{$conversation->objectID|json}">
                                         <span class="material-symbols-outlined" style="flex-shrink: 0;">chat</span>
-                                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{$conversation->title}</span>
+                                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{$conversation->title ?: "New conversation"}</span>
                                         <span n:if="$conversation->isEqual($selectedConversation)" class="material-symbols-outlined ms-1" style="flex-shrink: 0;">check</span>
                                     </button>
                                     <button class="btn btn-sm btn-icon btn-icon-danger" type="button" data-editor-action="deleteConversation" data-conversation-id="{$conversation->objectID|json}">
@@ -33,7 +33,7 @@
                     {/if}
                 </ul>
             </div>
-            <span class="ai-assistant-title text-truncate flex-grow-1">{$selectedConversation?->title ?? ""}</span>
+            <span class="ai-assistant-title text-truncate flex-grow-1">{$selectedConversation ? ($selectedConversation->title ?: "New conversation") : ""}</span>
             {* Selector de proveedor (secundario y discreto): solo el ícono + caret.
                Queda fijo una vez que la conversación tiene mensajes, porque cambiar de
                proveedor invalidaría el modelo elegido. *}

@@ -16,6 +16,8 @@ use App\FileWriters\Generators\AuthorizableCodeGenerator;
 use App\FileWriters\Generators\AuthorizableRoleCodeGenerator;
 use App\FileWriters\Generators\AuthorizationCodeGenerator;
 use App\FileWriters\Generators\PropertyAttributeGenerator;
+use App\LLM\ConversationRunner;
+use App\LLM\ProjectToolExecutor;
 use App\LLM\Provider;
 use App\LLM\RunStatus;
 use App\Model\AccessControl;
@@ -29,14 +31,11 @@ use App\Model\EntityType;
 use App\Model\FetchIndex;
 use App\Model\FetchIndexElement;
 use App\Model\FetchRequestTemplate;
-use App\Model\Interruption;
 use App\Model\Message;
 use App\Model\Project;
 use App\Model\Property;
 use App\Model\Relationship;
 use App\Model\Role;
-use App\Model\ToolCall;
-use App\Model\ToolCallStatus;
 use App\Model\UniquenessConstraint;
 use Exception;
 use Override;
@@ -66,15 +65,9 @@ use Sabatier\Service\ForbiddenException;
 use Sabatier\Service\HTMLTransformer;
 use Sabatier\Service\InternalServerErrorException;
 use Sabatier\Service\JSONTransformer;
-use Sabatier\Service\LLM\LLMAgent;
-use Sabatier\Service\LLM\LLMClient;
-use Sabatier\Service\LLM\LLMConversationTitler;
 use Sabatier\Service\LLM\LLMExecutionPolicy;
-use Sabatier\Service\LLM\LLMMessage;
 use Sabatier\Service\LLM\LLMMessageRole;
-use Sabatier\Service\LLM\LLMRun;
 use Sabatier\Service\LLM\LLMToolCall;
-use Sabatier\Service\LLM\LLMToolDiscovery;
 use Sabatier\Service\LLM\TranscriptionClient;
 use Sabatier\Service\MCP\MCPInstructionsProvider;
 use Sabatier\Service\MCP\Resources\ResourceRegistry;
@@ -516,7 +509,7 @@ final class EditorController extends ProjectController
                 });
         }
     }
-    /** @var LLMExecutionPolicy Approves the editor's design writes by name, so newly registered tools remain denied until explicitly admitted; no production store is edited here. */
+    /** @var LLMExecutionPolicy Approves the editor's design writes by name, so newly registered tools remain denied until explicitly admitted; `ProjectWriteScope` then confines each one to the project. No production store is edited here. */
     private LLMExecutionPolicy $executionPolicy {
         get => $this->executionPolicy ??= new LLMExecutionPolicy(writeApproval: fn(LLMToolCall $toolCall): bool => match ($toolCall->name) {
             "create", "update", "delete", "save_project", "generate_subclasses" => true,
@@ -691,7 +684,7 @@ final class EditorController extends ProjectController
             "",
             "## Current context",
             "",
-            "Project: $project->name",
+            "Project: $project->name (objectID: $project->objectID)",
         ]);
         if ($model = $project->model) {
             $lines->append("Model: $model->name (objectID: $model->objectID)");
@@ -826,8 +819,6 @@ final class EditorController extends ProjectController
     }
 
     /**
-     * The history is built with a `foreach` rather than `flatMap`: `messages` is a `Set`, whose `flatMap` projects into a `Set` and would not keep the order the model must read the conversation in.
-     *
      * @param Conversation $conversation The conversation whose history the model receives.
      * @param Message|null $userMessage The message just added, whose images travel inline, or `null` when retrying.
      * @param ArrayClass<Dictionary<string>>|null $images The images of `$userMessage` as they arrived.
@@ -835,100 +826,13 @@ final class EditorController extends ProjectController
      */
     private function run(Conversation $conversation, ?Message $userMessage = null, ?ArrayClass $images = null): void
     {
-        $project = $this->project;
         /** @var string $model */
         $model = $this->request->parameters["model"] ?? UserDefaults::standard()->string(LLMModelPreferencesKey) ?? throw new BadRequestException("No model configured.");
-        /** @var ArrayClass<LLMMessage> $history */
-        $history = new ArrayClass();
-        foreach ($conversation->messages as $message) {
-            if ($message === $userMessage) {
-                $history->append(new LLMMessage(LLMMessageRole::user, $message->content, images: $images));
-                continue;
-            }
-            $history->append($message->LLMMessage);
-            foreach ($message->toolCalls as $toolCall) {
-                $history->append($toolCall->LLMResult);
-            }
-        }
         $provider = Provider::find($this->providerID) ?? throw new InternalServerErrorException("Provider `$this->providerID` not configured");
-        $client = $provider->client($model);
-        $agent = new LLMAgent($client, $this->registry, executionPolicy: $this->executionPolicy, toolDiscovery: new LLMToolDiscovery(new ArrayClass(["describe_model", "fetch"])));
-        $run = $agent->run($history, $this->buildSystemPrompt());
-        /** @var Dictionary<ToolCall> $toolCallMap */
-        $toolCallMap = new Dictionary();
-        $lastMessage = null;
-        foreach ($run->messages as $llmMessage) {
-            if ($llmMessage->role === LLMMessageRole::tool) {
-                continue;
-            }
-            $message = new Message($this->managedObjectContext);
-            $message->LLMMessage = $llmMessage;
-            foreach ($message->toolCalls as $toolCall) {
-                $toolCallMap[$toolCall->identifier] = $toolCall;
-            }
-            $conversation->addMessagesObject($message);
-            $lastMessage = $message;
-        }
-        // The usage belongs to the whole run, subagents included, and cannot be split among its messages: the last one, which closes the run, keeps it.
-        if ($lastMessage !== null) {
-            $lastMessage->inputTokens = $run->inputTokens;
-            $lastMessage->outputTokens = $run->outputTokens;
-            $lastMessage->cacheCreationInputTokens = $run->cacheCreationInputTokens;
-            $lastMessage->cacheReadInputTokens = $run->cacheReadInputTokens;
-        }
-        foreach ($run->toolCallResults as $result) {
-            /** @var ToolCall|null $toolCall */
-            $toolCall = $toolCallMap[$result->call->id];
-            if ($toolCall === null) {
-                continue;
-            }
-            $toolCall->result = $result->content;
-            $toolCall->structuredContent = $result->structuredContent === null ? null : Dictionary::dictionaryWithArray($result->structuredContent);
-            $toolCall->status = match (true) {
-                $result->content === null => ToolCallStatus::pending,
-                $result->isError => ToolCallStatus::error,
-                default => ToolCallStatus::completed,
-            };
-        }
-        $conversation->inputTokens += $run->inputTokens;
-        $conversation->outputTokens += $run->outputTokens;
-        if (trim($conversation->title) === "") {
-            $this->entitle($conversation, $client, $run);
-        }
-        $conversation->totalTokens = $conversation->inputTokens + $conversation->outputTokens;
-        $this->recordInterruption($conversation, $run);
-        $project->addConversationsObject($conversation);
-        $project->selectedConversation = $conversation;
-        $this->managedObjectContext->save();
+        $toolExecutor = new ProjectToolExecutor($this->managedObjectContext, (int)$this->project->objectID->referenceObject);
+        $run = new ConversationRunner($this->managedObjectContext, $this->project, $provider->client($model), $toolExecutor, $this->executionPolicy)->run($conversation, $this->buildSystemPrompt(), $userMessage, $images);
         $data = $conversation->dictionaryRepresentation;
         $data["run"] = new RunStatus($run);
         $this->data = $data;
-    }
-
-    /** Titles a conversation that has no title, from its first question and this run's answer. Only one that arrives untitled: a title the user typed is never replaced. It happens here rather than on creation so that a conversation whose first run was interrupted also gets one, on retry. */
-    private function entitle(Conversation $conversation, LLMClient $client, LLMRun $run): void
-    {
-        $question = $conversation->messages->first(fn(Message $message): bool => $message->role === LLMMessageRole::user)?->content ?? "";
-        $answer = $run->messages->last(fn(LLMMessage $message): bool => $message->role === LLMMessageRole::assistant && $message->content !== null)?->content;
-        $turn = new LLMConversationTitler($client)->title($question, $answer);
-        $conversation->title = (string)$turn->text;
-        $conversation->inputTokens += $turn->inputTokens;
-        $conversation->outputTokens += $turn->outputTokens;
-    }
-
-    /** The interruption is stored so the notice and its retry are still there when the conversation is opened again, and it is deleted as soon as a run completes. */
-    private function recordInterruption(Conversation $conversation, LLMRun $run): void
-    {
-        $interruption = $conversation->interruption;
-        if ($run->isComplete) {
-            if ($interruption !== null) {
-                $this->managedObjectContext->delete($interruption);
-            }
-            return;
-        }
-        $interruption ??= new Interruption($this->managedObjectContext);
-        $interruption->stopReason = $run->stopReason;
-        $interruption->failureReason = $run->failureReason;
-        $conversation->interruption = $interruption;
     }
 }

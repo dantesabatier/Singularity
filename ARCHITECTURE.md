@@ -202,8 +202,10 @@ The sequence:
 2. A `Conversation` is materialized from the snapshot; the user's `Message` is appended, with any images written to Application Support and attached as `Attachment` objects.
 3. The full history is replayed into `LLMMessage` values — each stored message plus the `LLMResult` of every `ToolCall` it made — so the model sees prior tool results, not just prose.
 4. `Provider::find()` resolves the configured provider and builds its `LLMClient` (§ [`src/LLM/`](src/LLM/)).
-5. `LLMAgent` runs with Singularity's `ToolRegistry` and an execution policy.
-6. Assistant messages and tool calls are persisted back as managed objects, with token usage accumulated on the conversation and each run's own usage on its last message.
+5. `ConversationRunner` saves the conversation in its project, then runs `LLMAgent` with a `ProjectToolExecutor` and an execution policy.
+6. Assistant messages and tool calls are persisted back as managed objects as soon as the run stops, with token usage accumulated on the conversation and each run's own usage on its last message. A run that ends in a program fault is stored too, up to the fault, with an `Interruption` that carries its reason.
+
+`ProjectToolExecutor` gives the tools a `ManagedObjectContext` of their own. A write Core Data refuses leaves the refused object in its context, where it fails every later save, so that context is replaced after each failed write and the conversation's never sees it. `ProjectWriteScope` checks each write against the rows it names, nested ones included, and refuses those that belong to another project. Reads are not confined.
 
 Providers are configured in Preferences and stored in `UserDefaults` under `LLMProvidersPreferencesKey`. `Provider::$redactedDictionaryRepresentation` strips the API key from anything reaching browser code.
 
@@ -213,7 +215,7 @@ The agent runtime itself — loops, budgets, deadlines, write approval, context 
 
 ## 9. MCP Tools
 
-[`src/MCPTools/`](src/MCPTools/) holds Singularity's own tools, discovered automatically by the framework and shared by two callers: the MCP server at `/mcp`, and the in-editor Assistant through its `ToolRegistry`.
+[`src/MCPTools/`](src/MCPTools/) holds Singularity's own tools, discovered automatically by the framework and shared by two callers: the MCP server at `/mcp`, and the in-editor Assistant through its `ProjectToolExecutor`.
 
 | Tool | Read-only | Effect |
 |------|-----------|--------|
