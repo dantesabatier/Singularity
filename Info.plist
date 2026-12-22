@@ -17,11 +17,11 @@
         <key>CFBundlePackageType</key>
         <string>APPL</string>
         <key>CFBundleShortVersionString</key>
-        <string>1.7.1</string>
+        <string>1.8.0</string>
         <key>CFBundleSignature</key>
         <string>????</string>
         <key>CFBundleVersion</key>
-        <string>11023</string>
+        <string>11024</string>
         <key>NSHumanReadableCopyright</key>
         <string>Copyright © 2026 Dante Sabatier. All rights reserved.</string>
         <key>NSMainNibFile</key>
