@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-22
+
 ### Changed
 
 - With Anthropic, the Assistant caches the conversation as well as its tools and instructions, so each turn of an answer reads what was already sent at the cached price. A `cache_control` among the provider's options replaces the default.
