@@ -9,6 +9,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - With Anthropic, the Assistant caches the conversation as well as its tools and instructions, so each turn of an answer reads what was already sent at the cached price. A `cache_control` among the provider's options replaces the default.
+- When the Assistant reaches the limit of turns or tool calls, it answers with what it found and what was left undone, above the notice of the limit, instead of showing the notice alone. Requires `sabatier/service` 1.19.0.
+
+### Fixed
+
+- When the Assistant writes a tool call it cannot parse, or a query with more or fewer values than it needs, it is told what is wrong and can correct it, instead of its answer ending there or resting on the wrong rows. Requires `sabatier/service` 1.19.0.
 
 ## [1.9.1] - 2026-12-22
 
