@@ -53,7 +53,7 @@ final class Provider
     }
 
     /**
-     * Builds the client while preserving explicit provider options.
+     * Builds the client while preserving explicit provider options. With Anthropic, each turn reuses from the cache the conversation already sent; a `cache_control` among the options replaces the one set here.
      * @param string|null $model The selected model, or null for the client's default.
      */
     public function client(?string $model = null): LLMClient
@@ -63,10 +63,11 @@ final class Provider
             "ollama" => new OllamaClient($model, $this->url, $this->apiKey),
             default => new StandardLLMClient($model, $this->url, $this->apiKey),
         };
+        $client->extraBody = $this->options;
         if ($client instanceof AnthropicClient) {
             $client->cachePromptPrefix = true;
+            $client->extraBody = new Dictionary(["cache_control" => ["type" => "ephemeral"]])->merging($this->options);
         }
-        $client->extraBody = $this->options;
         return $client;
     }
 

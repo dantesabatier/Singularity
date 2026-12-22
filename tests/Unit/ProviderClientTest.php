@@ -52,13 +52,25 @@ final class ProviderClientTest extends TestCase
         $this->assertSame("selected-model", $client->model);
         $this->assertSame($endpoint, $client->endpoint);
         $this->assertSame("test-key", $client->key);
-        $this->assertSame($options, $client->extraBody);
+        $this->assertSame(0.25, $client->extraBody["temperature"]);
         if ($client instanceof AnthropicClient) {
             $this->assertTrue($client->cachePromptPrefix);
+            $this->assertSame(["type" => "ephemeral"], $client->extraBody["cache_control"]);
         } else {
             $this->assertFalse(property_exists($client, "cachePromptPrefix"));
+            $this->assertSame($options, $client->extraBody);
         }
+        $this->assertFalse($options->offsetExists("cache_control"));
         $this->assertSame("Custom instructions", $client->extraBody["system"]);
+    }
+
+    #[Test]
+    public function aCacheControlAmongTheOptionsReplacesTheDefault(): void
+    {
+        $cacheControl = new Dictionary(["type" => "ephemeral", "ttl" => "5m"]);
+        $provider = new Provider("Test", "anthropic", new URL("https://provider.invalid/messages"), "", new ArrayClass(), new Dictionary(["cache_control" => $cacheControl]));
+
+        $this->assertSame($cacheControl, $provider->client()->extraBody["cache_control"]);
     }
 
     /** @return array<string, array{string, class-string<LLMClient>}> */
