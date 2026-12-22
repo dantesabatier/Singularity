@@ -15,10 +15,11 @@ use Sabatier\Foundation\FileManager;
 use Sabatier\Foundation\UserDefaults;
 use Sabatier\Foundation\UUID;
 use const App\TranscriptionAPIKeyPreferencesKey;
+use const App\TranscriptionLanguagePreferencesKey;
 use const App\TranscriptionURLPreferencesKey;
 
 /**
- * Covers what saving Preferences does to the dictation key. The shared defaults are replaced with a suite of the test's own, because every write reaches the preferences file of whoever runs it, key included.
+ * Covers what saving Preferences does to the dictation key, and the languages its menu offers. The shared defaults are replaced with a suite of the test's own, because every write reaches the preferences file of whoever runs it, key included.
  *
  * - The key used to survive a change of endpoint, so OpenAI's was sent to whatever server came next; it now belongs to the server it was typed for.
  * - A saved key could be replaced but never removed: an empty string removes it, while null is a form that left the field untouched.
@@ -93,5 +94,21 @@ final class DictationPreferencesTest extends TestCase
     {
         $this->controller->transcriptionAPIKey = "";
         self::assertFalse($this->controller->hasTranscriptionAPIKey);
+    }
+
+    public function testTheMenuNamesItsLanguagesInAlphabeticalOrder(): void
+    {
+        $names = [...$this->controller->transcriptionLanguages];
+        $sorted = $names;
+        asort($sorted);
+        self::assertSame($sorted, $names);
+        self::assertSame("Spanish", $names["es"]);
+    }
+
+    public function testAStoredLanguageTheMenuDoesNotListIsKept(): void
+    {
+        self::assertNull($this->controller->transcriptionLanguages["ca"]);
+        $this->defaults->setObject("ca", TranscriptionLanguagePreferencesKey);
+        self::assertSame("Catalan", $this->controller->transcriptionLanguages["ca"]);
     }
 }

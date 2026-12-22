@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ViewControllers;
 
 use Exception;
+use Locale;
 use Override;
 use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Dictionary;
@@ -42,6 +43,9 @@ use const App\TranscriptionURLPreferencesKey;
 #[Endpoint("Preferences", transformers: [HTMLTransformer::class])]
 final class PreferencesController extends ViewController
 {
+    /** @var array<string> The ISO-639-1 codes the dictation menu offers, in the order of their English names. */
+    private const array transcriptionLanguageCodes = ["ar", "zh", "nl", "en", "fr", "de", "hi", "it", "ja", "ko", "pl", "pt", "ru", "es", "tr"];
+
     #[Override]
     protected string $name = "Preferences";
     /** @var ArrayClass<string> */
@@ -165,6 +169,21 @@ final class PreferencesController extends ViewController
         get => UserDefaults::standard()->string(TranscriptionLanguagePreferencesKey);
         set {
             UserDefaults::standard()->setObject($value, TranscriptionLanguagePreferencesKey);
+        }
+    }
+    /** @var Dictionary<string> The English name of each language the dictation menu offers, by code. A stored code the menu does not list is added, or saving any other preference would erase it. */
+    #[Outlet]
+    public Dictionary $transcriptionLanguages {
+        get {
+            $codes = new ArrayClass(self::transcriptionLanguageCodes);
+            $stored = $this->transcriptionLanguage ?? "";
+            if ($stored !== "" && !$codes->containsElement($stored)) {
+                $codes->append($stored);
+            }
+            return $codes->reduce(new Dictionary(), function (Dictionary $result, string $code): Dictionary {
+                $result[$code] = Locale::getDisplayLanguage($code, "en") ?: $code;
+                return $result;
+            });
         }
     }
     /** @var string|null Write-only, so the stored credential is never rendered into the page, with the same tidiness `Provider::$redactedDictionaryRepresentation` describes; null is the untouched field of a form that does not show it and keeps the stored key, while an empty string removes it. */

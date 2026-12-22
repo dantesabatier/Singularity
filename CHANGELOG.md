@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The dictation language is chosen from a menu in Preferences, with automatic detection first, instead of typed as a two-letter code. A code saved before that the menu does not list stays available.
+
 ## [1.8.0] - 2026-12-21
 
 ### Added

@@ -269,6 +269,10 @@
     padding: 4px 8px;
 }
 
+#main[data-view="preferences"] .form-select.settings-row-control {
+    padding-right: 24px;
+}
+
 #main[data-view="preferences"] .settings-row-switch {
     flex-shrink: 0;
     margin: 0;

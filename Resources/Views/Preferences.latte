@@ -158,9 +158,12 @@
                             <div class="settings-row">
                                 <div class="settings-row-text">
                                     <label for="transcriptionLanguage" class="settings-row-label">Language</label>
-                                    <p class="settings-row-description">A two-letter code such as <code>es</code> or <code>en</code>. Leave it empty to detect the language.</p>
+                                    <p class="settings-row-description">Naming the language you speak improves accuracy.</p>
                                 </div>
-                                <input type="text" name="transcriptionLanguage" id="transcriptionLanguage" class="form-control settings-row-control" value="{$transcriptionLanguage}" placeholder="Detect" pattern="[a-z][a-z]" data-pattern-message="Use a two-letter lowercase code, such as es." maxlength="2" autocomplete="off" data-autosave="true">
+                                <select name="transcriptionLanguage" id="transcriptionLanguage" class="form-select settings-row-control" data-autosave="true">
+                                    <option value="">Detect automatically</option>
+                                    <option n:foreach="$transcriptionLanguages as $code => $name" value="{$code}" {$code === $transcriptionLanguage ? selected}>{$name}</option>
+                                </select>
                             </div>
                         </div>
                     </section>
