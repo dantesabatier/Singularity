@@ -11,6 +11,7 @@ The PHP tools are PHPUnit, Psalm and Rector, from `require-dev`. Always run the 
 | PHP tests | `php vendor/bin/phpunit` |
 | Vite dev server | `npm run dev` (port 5173, strict) |
 | Frontend typecheck | `npm run typecheck` |
+| Frontend tests | `npm test` |
 | Frontend production build | `npm run build` (outputs to `Build/`) |
 | Electron dev | `cd Electron && npm start` |
 | Electron package | `cd Electron && npm run make` |

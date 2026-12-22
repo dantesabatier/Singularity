@@ -10,6 +10,7 @@ use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\Networking\HTTPRequestMethod;
 use Sabatier\Foundation\Nil;
+use Sabatier\Foundation\URL;
 use Sabatier\Foundation\UserDefaults;
 use Sabatier\Service\Action;
 use Sabatier\Service\Endpoint;
@@ -35,6 +36,7 @@ use const App\LLMProvidersPreferencesKey;
 use const App\TranscriptionAPIKeyPreferencesKey;
 use const App\TranscriptionLanguagePreferencesKey;
 use const App\TranscriptionModelPreferencesKey;
+use const App\TranscriptionURLPreferencesDefault;
 use const App\TranscriptionURLPreferencesKey;
 
 #[Endpoint("Preferences", transformers: [HTMLTransformer::class])]
@@ -138,10 +140,16 @@ final class PreferencesController extends ViewController
             UserDefaults::standard()->setObject($value, LLMProvidersPreferencesKey);
         }
     }
+    /** @var string|null Moving to another server discards the stored key, which belongs to the server it was typed for and must not be sent to a different one. */
     #[Outlet]
     public ?string $transcriptionURL {
         get => UserDefaults::standard()->string(TranscriptionURLPreferencesKey);
         set {
+            $current = new URL(UserDefaults::standard()->string(TranscriptionURLPreferencesKey) ?? TranscriptionURLPreferencesDefault);
+            $new = new URL($value ?? TranscriptionURLPreferencesDefault);
+            if ($new->scheme !== $current->scheme || $new->host !== $current->host || $new->port !== $current->port) {
+                UserDefaults::standard()->removeObject(TranscriptionAPIKeyPreferencesKey);
+            }
             UserDefaults::standard()->setObject($value, TranscriptionURLPreferencesKey);
         }
     }
@@ -159,12 +167,14 @@ final class PreferencesController extends ViewController
             UserDefaults::standard()->setObject($value, TranscriptionLanguagePreferencesKey);
         }
     }
-    /** @var string|null Write-only, so the stored credential is never rendered into the page, with the same tidiness `Provider::$redactedDictionaryRepresentation` describes; an empty value is the untouched field of a form that does not show it, and keeps the stored key. */
+    /** @var string|null Write-only, so the stored credential is never rendered into the page, with the same tidiness `Provider::$redactedDictionaryRepresentation` describes; null is the untouched field of a form that does not show it and keeps the stored key, while an empty string removes it. */
     public ?string $transcriptionAPIKey {
         set {
-            if ($value !== null && $value !== "") {
-                UserDefaults::standard()->setObject($value, TranscriptionAPIKeyPreferencesKey);
-            }
+            match ($value) {
+                null => null,
+                "" => UserDefaults::standard()->removeObject(TranscriptionAPIKeyPreferencesKey),
+                default => UserDefaults::standard()->setObject($value, TranscriptionAPIKeyPreferencesKey),
+            };
         }
     }
     #[Outlet]

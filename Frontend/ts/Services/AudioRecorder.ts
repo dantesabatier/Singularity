@@ -4,61 +4,87 @@ export class AudioRecorder {
 
     private recorder: MediaRecorder | null = null
     private stream: MediaStream | null = null
-    private chunks: Blob[] = []
+    private finished: Promise<Blob | null> = Promise.resolve(null)
+    private attempt = 0
 
     public static get isSupported(): boolean {
         return typeof MediaRecorder !== "undefined" && typeof navigator.mediaDevices?.getUserMedia === "function"
     }
 
-    public get isRecording(): boolean {
-        return this.recorder?.state === "recording"
-    }
-
-    public async start(): Promise<void> {
+    // Answers false when cancelled, or superseded by another start, while the user was still deciding on the permission. A recording that ends by itself, as when the microphone is unplugged, calls onInterrupted and is still collected with stop().
+    public async start(onInterrupted: () => void): Promise<boolean> {
         if (this.recorder) {
-            return
+            return false
         }
-        const stream = await navigator.mediaDevices.getUserMedia({audio: true})
-        const mimeType = AudioRecorder.preferredMimeTypes.find((type) => MediaRecorder.isTypeSupported(type))
-        const recorder = new MediaRecorder(stream, {mimeType, audioBitsPerSecond: AudioRecorder.speechBitsPerSecond})
-        recorder.ondataavailable = (event) => {
-            if (event.data.size > 0) {
-                this.chunks.push(event.data)
+        const attempt = ++this.attempt
+        let stream: MediaStream
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({audio: true})
+        } catch (error) {
+            if (attempt !== this.attempt) {
+                return false
             }
+            throw error
         }
-        this.stream = stream
-        this.recorder = recorder
-        this.chunks = []
-        recorder.start()
+        if (attempt !== this.attempt) {
+            this.close(stream)
+            return false
+        }
+        try {
+            this.record(stream, onInterrupted)
+        } catch (error) {
+            this.close(stream)
+            throw error
+        }
+        return true
     }
 
     public stop(): Promise<Blob | null> {
         const recorder = this.recorder
-        if (!recorder) {
-            return Promise.resolve(null)
-        }
-        return new Promise((resolve) => {
-            recorder.onstop = () => {
-                const recording = new Blob(this.chunks, {type: recorder.mimeType})
-                this.release()
-                resolve(recording.size > 0 ? recording : null)
-            }
+        const finished = this.finished
+        this.recorder = null
+        this.stream = null
+        this.finished = Promise.resolve(null)
+        if (recorder && recorder.state !== "inactive") {
             recorder.stop()
-        })
+        }
+        return finished
     }
 
     public cancel(): void {
-        if (this.recorder && this.recorder.state !== "inactive") {
-            this.recorder.onstop = null
-            this.recorder.stop()
+        this.attempt++
+        const stream = this.stream
+        void this.stop()
+        if (stream) {
+            this.close(stream)
         }
-        this.release()
     }
 
-    private release(): void {
-        this.stream?.getTracks().forEach((track) => track.stop())
-        this.stream = null
-        this.recorder = null
-        this.chunks = []
+    private record(stream: MediaStream, onInterrupted: () => void): void {
+        const mimeType = AudioRecorder.preferredMimeTypes.find((type) => MediaRecorder.isTypeSupported(type))
+        const recorder = new MediaRecorder(stream, {mimeType, audioBitsPerSecond: AudioRecorder.speechBitsPerSecond})
+        const chunks: Blob[] = []
+        recorder.ondataavailable = (event) => {
+            if (event.data.size > 0) {
+                chunks.push(event.data)
+            }
+        }
+        const finished = new Promise<Blob | null>((resolve) => {
+            recorder.onstop = () => {
+                this.close(stream)
+                resolve(chunks.length > 0 ? new Blob(chunks, {type: recorder.mimeType}) : null)
+                if (this.recorder === recorder) {
+                    onInterrupted()
+                }
+            }
+        })
+        recorder.start()
+        this.recorder = recorder
+        this.stream = stream
+        this.finished = finished
+    }
+
+    private close(stream: MediaStream): void {
+        stream.getTracks().forEach((track) => track.stop())
     }
 }

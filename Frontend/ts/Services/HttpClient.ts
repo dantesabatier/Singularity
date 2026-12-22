@@ -2,6 +2,7 @@ export interface RequestOptions {
     readonly method?: string
     readonly body?: unknown
     readonly cache?: RequestCache
+    readonly signal?: AbortSignal
 }
 
 export interface ErrorResponse {
@@ -28,6 +29,7 @@ export class HttpClient {
             headers,
             body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
             cache: options.cache,
+            signal: options.signal,
         })
     }
 

@@ -10,6 +10,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Each Assistant answer shows the tokens its run used, in total and split into input and output. They are stored with the conversation, so they are still there when it is opened again. Answers from before this version show none.
 - The token line of an Assistant answer says how much of its input the provider read from and wrote to its prompt cache, when it used it: `4,120 tokens · 3,900 input (cache: 2,800 read, 900 written) · 220 output`.
+- A dictation that could not be transcribed is kept, and the microphone button tries it again; Esc discards it. A transcription under way can be cancelled the same way.
+- The dictation API key can be removed in Preferences.
+- Help explains the options the whisper.cpp server needs to transcribe dictations.
+
+### Changed
+
+- The names of the selected entity's attributes and relationships travel with a dictation, along with those of the project's entities, so they come back spelled as in the model.
+- Esc cancels a dictation wherever the focus is, not only in the message box.
+- A transcription service that does not answer is given up on after two attempts of two minutes, instead of four of five.
+- Changing the dictation endpoint to another server removes the saved API key, which used to be sent to the new one.
+
+### Fixed
+
+- Disconnecting the microphone while dictating left the Assistant transcribing forever; what was recorded until then is now transcribed.
+- Clicking the microphone again while the permission was being asked for could start a second recording and leave the microphone open.
 
 ## [1.7.1] - 2026-12-14
 

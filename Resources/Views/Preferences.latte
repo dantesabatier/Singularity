@@ -134,7 +134,7 @@
                             <div class="settings-row">
                                 <div class="settings-row-text">
                                     <label for="transcriptionURL" class="settings-row-label">Endpoint</label>
-                                    <p class="settings-row-description">Where recordings are sent to be transcribed.</p>
+                                    <p class="settings-row-description">Where recordings are sent to be transcribed.{if $hasTranscriptionAPIKey} Changing to another server removes the saved key.{/if}</p>
                                 </div>
                                 <input type="url" name="transcriptionURL" id="transcriptionURL" class="form-control settings-row-control" value="{$transcriptionURL}" placeholder="https://api.openai.com/v1/audio/transcriptions" autocomplete="off" data-autosave="true">
                             </div>
@@ -143,6 +143,9 @@
                                     <label for="transcriptionAPIKey" class="settings-row-label">API Key</label>
                                     <p class="settings-row-description">{if $hasTranscriptionAPIKey}A key is saved. Type another to replace it.{else}Not needed by a local server.{/if}</p>
                                 </div>
+                                <button n:if="$hasTranscriptionAPIKey" type="button" class="btn btn-sm btn-icon btn-icon-danger" data-ai-action="removeTranscriptionAPIKey" title="Remove API Key" aria-label="Remove API Key">
+                                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                                </button>
                                 <input type="password" name="transcriptionAPIKey" id="transcriptionAPIKey" class="form-control settings-row-control" placeholder="{if $hasTranscriptionAPIKey}••••••••{else}sk-…{/if}" autocomplete="off" data-autosave="true">
                             </div>
                             <div class="settings-row">

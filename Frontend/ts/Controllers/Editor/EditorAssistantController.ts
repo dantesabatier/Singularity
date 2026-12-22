@@ -63,7 +63,7 @@ type AssistantMessage = {
     thumbnailURLs?: string[]
 }
 
-type DictationState = "idle" | "recording" | "transcribing"
+type DictationState = "idle" | "starting" | "recording" | "transcribing" | "failed"
 
 const DEFAULT_PROVIDER = "anthropic"
 const DEFAULT_MODEL = "claude-opus-5"
@@ -84,13 +84,37 @@ export class EditorAssistantController {
     private dictationState: DictationState = "idle"
     private dictationStartedAt = 0
     private dictationTimer: number | null = null
+    private dictationContext: Record<string, unknown> = {}
+    private dictationRecording: Blob | null = null
+    private transcription: AbortController | null = null
     private currentMicBtn: HTMLButtonElement | null = null
     private readonly onMicClick = (): void => {
-        if (this.dictationState === "recording") {
-            void this.finishDictation()
-        } else if (this.dictationState === "idle") {
-            void this.startDictation()
+        switch (this.dictationState) {
+            case "idle":
+                void this.startDictation()
+                return
+            case "recording":
+                void this.finishDictation()
+                return
+            case "transcribing":
+                this.cancelDictation()
+                return
+            case "failed":
+                void this.transcribeDictation()
+                return
         }
+    }
+    // Listens on the document while a dictation is under way, so Esc works wherever the focus is, except where it already means something else: a dialog, an open menu or another field.
+    private readonly onDictationKeydown = (event: KeyboardEvent): void => {
+        if (event.key !== "Escape" || event.defaultPrevented || document.querySelector(".modal.show, .dropdown-menu.show")) {
+            return
+        }
+        const target = event.target
+        if (target instanceof HTMLElement && target !== this.currentInput && (target.isContentEditable || target.matches("input, textarea, select"))) {
+            return
+        }
+        event.preventDefault()
+        this.cancelDictation()
     }
 
     private readonly onSendClick = (): void => {
@@ -99,9 +123,6 @@ export class EditorAssistantController {
     private readonly onInputKeydown = (event: KeyboardEvent): void => {
         if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
             void this.sendMessage()
-        } else if (event.key === "Escape" && this.dictationState === "recording") {
-            event.preventDefault()
-            this.cancelDictation()
         }
     }
     private readonly onInputChange = (): void => {
@@ -177,6 +198,7 @@ export class EditorAssistantController {
 
     public initialize(): void {
         if (!document.getElementById("ai-assistant-panel")) {
+            this.discardDictation()
             return
         }
         this.bindElements()
@@ -691,9 +713,14 @@ export class EditorAssistantController {
     }
 
     private async startDictation(): Promise<void> {
+        this.dictationContext = {project: this.currentProjectID, ...this.selection()}
+        this.setDictationState("starting")
         try {
-            await this.recorder.start()
+            if (!await this.recorder.start(() => { void this.finishDictation() })) {
+                return
+            }
         } catch (error) {
+            this.setDictationState("idle")
             await this.context.desktopBridge.showErrorBox(error)
             return
         }
@@ -710,38 +737,79 @@ export class EditorAssistantController {
     }
 
     private async finishDictation(): Promise<void> {
+        if (this.dictationState !== "recording") {
+            return
+        }
         this.stopDictationTimer()
         this.setDictationState("transcribing")
+        const recording = await this.recorder.stop()
+        if (!this.isTranscribing) {
+            return
+        }
+        this.dictationRecording = recording
+        await this.transcribeDictation()
+    }
+
+    // The recording is kept until its transcript arrives, so a failed or cancelled transcription can be tried again without dictating it again.
+    private async transcribeDictation(): Promise<void> {
+        const recording = this.dictationRecording
+        if (!recording) {
+            this.setDictationState("idle")
+            return
+        }
+        const transcription = new AbortController()
+        this.transcription = transcription
+        this.setDictationState("transcribing")
         try {
-            const recording = await this.recorder.stop()
-            if (recording) {
-                await this.transcribe(recording)
+            const text = await this.requestTranscript(recording, transcription.signal)
+            if (this.transcription === transcription) {
+                this.discardDictation()
+                this.insertDictatedText(text)
             }
         } catch (error) {
-            await this.context.desktopBridge.showErrorBox(error)
-        } finally {
-            this.setDictationState("idle")
+            if (this.transcription !== transcription) {
+                return
+            }
+            this.transcription = null
+            this.setDictationState("failed")
+            if (!transcription.signal.aborted) {
+                await this.context.desktopBridge.showErrorBox(error)
+            }
         }
+    }
+
+    private async requestTranscript(recording: Blob, signal: AbortSignal): Promise<string> {
+        const response = await this.context.httpClient.request("/assistant/transcribe", {
+            body: {
+                ...this.dictationContext,
+                audio: await this.blobToBase64(recording),
+                mimeType: recording.type,
+            },
+            signal,
+        })
+        if (!response.ok) {
+            throw await this.context.httpClient.errorDescription(response)
+        }
+        const data = await response.json() as {text?: string | null}
+        return data.text ?? ""
     }
 
     private cancelDictation(): void {
-        this.stopDictationTimer()
-        this.recorder.cancel()
-        this.setDictationState("idle")
+        if (this.dictationState === "transcribing") {
+            this.transcription?.abort()
+        } else {
+            this.discardDictation()
+        }
     }
 
-    private async transcribe(recording: Blob): Promise<void> {
-        const response = await this.context.httpClient.post("/assistant/transcribe", {
-            project: this.currentProjectID,
-            audio: await this.blobToBase64(recording),
-            mimeType: recording.type,
-        })
-        if (!response.ok) {
-            await this.context.desktopBridge.showErrorBox(await this.context.httpClient.errorDescription(response))
-            return
-        }
-        const data = await response.json() as {text?: string | null}
-        this.insertDictatedText(data.text ?? "")
+    private discardDictation(): void {
+        this.stopDictationTimer()
+        this.recorder.cancel()
+        const transcription = this.transcription
+        this.transcription = null
+        transcription?.abort()
+        this.dictationRecording = null
+        this.setDictationState("idle")
     }
 
     private insertDictatedText(text: string): void {
@@ -756,6 +824,9 @@ export class EditorAssistantController {
         input.focus()
     }
 
+    private get isTranscribing(): boolean {
+        return this.dictationState === "transcribing"
+    }
 
     private elapsedDictationSeconds(): number {
         return Math.floor((Date.now() - this.dictationStartedAt) / 1000)
@@ -770,6 +841,11 @@ export class EditorAssistantController {
 
     private setDictationState(state: DictationState): void {
         this.dictationState = state
+        if (state === "idle") {
+            document.removeEventListener("keydown", this.onDictationKeydown)
+        } else {
+            document.addEventListener("keydown", this.onDictationKeydown)
+        }
         this.renderDictationState()
     }
 
@@ -778,15 +854,15 @@ export class EditorAssistantController {
         const button = this.currentMicBtn
         if (button) {
             const isConfigured = button.dataset.configured !== "false"
-            const label = isConfigured ? {idle: "Dictate", recording: "Stop dictating", transcribing: "Transcribing…"}[state] : "Set up dictation in Preferences"
+            const label = isConfigured ? {idle: "Dictate", starting: "Waiting for the microphone…", recording: "Stop dictating", transcribing: "Cancel transcription", failed: "Transcribe again"}[state] : "Set up dictation in Preferences"
             button.dataset.state = state
-            button.disabled = !isConfigured || state === "transcribing"
+            button.disabled = !isConfigured || state === "starting"
             button.title = label
             button.setAttribute("aria-label", label)
             button.setAttribute("aria-pressed", String(state === "recording"))
             const icon = button.querySelector(".material-symbols-outlined")
             if (icon) {
-                icon.textContent = {idle: "mic", recording: "stop", transcribing: "progress_activity"}[state]
+                icon.textContent = {idle: "mic", starting: "mic", recording: "stop", transcribing: "progress_activity", failed: "refresh"}[state]
             }
         }
         const input = this.currentInput
@@ -796,7 +872,9 @@ export class EditorAssistantController {
             input.placeholder = {
                 idle: input.dataset.placeholder,
                 recording: `Listening… ${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")} · Esc to cancel`,
-                transcribing: "Transcribing…",
+                starting: "Waiting for the microphone… · Esc to cancel",
+                transcribing: "Transcribing… · Esc to cancel",
+                failed: "Not transcribed · Click ↻ to try again, Esc to discard",
             }[state]
         }
     }

@@ -114,6 +114,8 @@ use const Sabatier\Foundation\kCFBundleTypeNameKey;
 #[Endpoint("Editor", transformers: [HTMLTransformer::class])]
 final class EditorController extends ProjectController
 {
+    private const int maximumTranscriptionPromptLength = 800;
+
     public const string tableViewValue = EditorTableViewValue;
     public const string graphViewValue = EditorGraphViewValue;
     #[Override]
@@ -532,7 +534,24 @@ final class EditorController extends ProjectController
             $defaults = UserDefaults::standard();
             $client = new TranscriptionClient($defaults->string(TranscriptionModelPreferencesKey) ?? TranscriptionModelPreferencesDefault, new URL($defaults->string(TranscriptionURLPreferencesKey) ?? TranscriptionURLPreferencesDefault), $defaults->string(TranscriptionAPIKeyPreferencesKey) ?: null);
             $client->language = $defaults->string(TranscriptionLanguagePreferencesKey) ?: null;
+            $client->timeoutIntervalForRequest = 120.0;
+            $client->maximumRetryCount = 1;
             return $this->transcriptionClient = $client;
+        }
+    }
+    /** @var string The names a dictation is likely to mention, for the model to spell them as they are. The selected entity's properties come last because Whisper reads only the end of a long prompt, about 224 tokens, and the beginning of a longer one is left out for the services that refuse it. */
+    private string $transcriptionPrompt {
+        /**
+         * @throws Exception
+         */
+        get {
+            $entity = $this->selectedEntity;
+            $prompt = new Dictionary([
+                "Entities" => $this->project->model?->entities->map(fn(Entity $entity): string => $entity->name)->join(", "),
+                "Relationships of $entity?->name" => $entity?->relationships->map(fn(Relationship $relationship): string => $relationship->name)->join(", "),
+                "Attributes of $entity?->name" => $entity?->attributes->map(fn(Attribute $attribute): string => $attribute->name)->join(", "),
+            ])->filter(fn(?string $names): bool => (bool)$names)->map(fn(string $names, string $label): string => "$label: $names.")->join(" ");
+            return mb_strlen($prompt) <= self::maximumTranscriptionPromptLength ? $prompt : (string)preg_replace("/^\\S*\\s+/", "", mb_substr($prompt, -self::maximumTranscriptionPromptLength));
         }
     }
 
@@ -756,7 +775,7 @@ final class EditorController extends ProjectController
     }
 
     /**
-     * Answers with the text of a dictated message, which the composer shows for review rather than sending: a transcript misheard is the user's to correct before the Assistant acts on it. The project's entity names go with the recording as the prompt, so the model spells them as the model under edit does instead of as it would guess.
+     * Answers with the text of a dictated message, which the composer shows for review rather than sending: a transcript misheard is the user's to correct before the Assistant acts on it. The names of the project's entities, and of the selected entity's properties, go with the recording as the prompt, so the model spells them as the model under edit does instead of as it would guess.
      *
      * @throws Throwable
      */
@@ -766,8 +785,7 @@ final class EditorController extends ProjectController
         $parameters = $this->request->parameters;
         $audio = base64_decode((string)($parameters["audio"] ?? throw new BadRequestException("`audio` is required")), true) ?: throw new BadRequestException("`audio` must be a base64-encoded recording.");
         $mimeType = (string)($parameters["mimeType"] ?? throw new BadRequestException("`mimeType` is required"));
-        $entityNames = $this->project->model?->entities->map(fn(Entity $entity): string => $entity->name)->join(", ");
-        $this->data = new Dictionary(["text" => $this->transcriptionClient->transcribe($audio, $mimeType, $entityNames ? "Entities: $entityNames." : null)]);
+        $this->data = new Dictionary(["text" => $this->transcriptionClient->transcribe($audio, $mimeType, $this->transcriptionPrompt)]);
     }
 
     /** Answers with the interfaces the tools declare, by tool name: the markup the Assistant renders beside an answer. They travel together because they are few and the Assistant does not know which it needs until it shows the calls. */

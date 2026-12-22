@@ -144,6 +144,9 @@ export class AIProvidersController extends ViewController {
                         void this.deleteProvider(index)
                     }
                     break
+                case "removeTranscriptionAPIKey":
+                    void this.removeTranscriptionAPIKey()
+                    break
             }
         }, { signal })
     }
@@ -351,6 +354,14 @@ export class AIProvidersController extends ViewController {
             editorAIProvider: providerId,
             editorAIModel: modelId,
         })
+    }
+
+    private async removeTranscriptionAPIKey(): Promise<void> {
+        const result = await this.context.desktopBridge.showMessageBox("Remove the dictation API key?", "This action cannot be undone.", ["Cancel", "OK"])
+        if (!result?.response) {
+            return
+        }
+        await this.context.actionDispatcher.dispatch("Synchronize", {transcriptionAPIKey: ""})
     }
 
     private async deleteProvider(index: number): Promise<void> {

@@ -91,6 +91,10 @@ vendor/bin/rector process src --dry-run
 npm run typecheck
 ```
 
+```bash
+npm test
+```
+
 A change is expected to leave the suite green, Psalm reporting no errors and
 `tsc` clean. Rector's dry run is advisory: it proposes modernisations, and not
 every proposal is wanted — `rector.php` skips the ones that fight the

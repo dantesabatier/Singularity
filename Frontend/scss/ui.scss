@@ -2044,9 +2044,11 @@ button {
     }
   }
 
-  &[data-state="transcribing"] {
-    cursor: progress;
+  &[data-state="failed"] {
+    color: var(--accent-red);
+  }
 
+  &[data-state="transcribing"] {
     .material-symbols-outlined {
       animation: aiMicSpin 0.9s linear infinite;
     }
