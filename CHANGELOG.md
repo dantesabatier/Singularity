@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - When the Assistant misspells an attribute or an entity, it is told which one and can correct it, instead of its answer ending there. Requires `sabatier/service` 1.18.0.
+- When the model ends its turn without an answer, the Assistant says so instead of showing an empty message. Requires `sabatier/service` 1.18.1.
 
 ## [1.9.0] - 2026-12-21
 
