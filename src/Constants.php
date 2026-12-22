@@ -52,7 +52,7 @@ const LLMProviderPreferencesDefault = "anthropic";
 /** @var string The API identifier of the selected model, read with `UserDefaults::string()`. One of the selected provider's models, and the identifier rather than the display name the preferences view shows. */
 const LLMModelPreferencesKey = "llmModel";
 /** @var string Registered when the user has expressed no model preference. Must be the API identifier of one of the selected provider's models, not its display name. */
-const LLMModelPreferencesDefault = "claude-opus-5";
+const LLMModelPreferencesDefault = "claude-opus-5-6";
 /** @var string Every configured provider, read with `UserDefaults::array()`. An array of provider dictionaries, each carrying its own endpoint, credential and model list; the API key is stripped on the way to the browser by `Provider::$redactedDictionaryRepresentation`. */
 const LLMProvidersPreferencesKey = "llmProviders";
 /** @var string The OpenAI-compatible endpoint dictation sends recordings to, read with `UserDefaults::string()`. Any server answering `POST /v1/audio/transcriptions`, OpenAI's or a local whisper.cpp or speaches. */
@@ -64,6 +64,6 @@ const TranscriptionAPIKeyPreferencesKey = "transcriptionAPIKey";
 /** @var string The transcription model, read with `UserDefaults::string()`. A model the endpoint in `TranscriptionURLPreferencesKey` serves; a local server may ignore it. */
 const TranscriptionModelPreferencesKey = "transcriptionModel";
 /** @var string Registered when the user has chosen no transcription model. */
-const TranscriptionModelPreferencesDefault = "gpt-4o-mini-transcribe";
+const TranscriptionModelPreferencesDefault = "gpt-transcribe";
 /** @var string The ISO-639-1 code of the language dictated, read with `UserDefaults::string()`. Null lets the model detect it. */
 const TranscriptionLanguagePreferencesKey = "transcriptionLanguage";

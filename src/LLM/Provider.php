@@ -20,7 +20,7 @@ use const App\LLMProvidersPreferencesKey;
  * Holds the endpoint URL, API key, and the list of models the provider exposes.
  * Acts as a factory for the appropriate `LLMClient` implementation via `client()`.
  * Providers are persisted in `UserDefaults` under `LLMProvidersPreferencesKey`; `all()` reads
- * that list and falls back to the built-in Anthropic default when nothing is stored.
+ * that list and falls back to `defaults()` when nothing is stored.
  */
 final class Provider
 {
@@ -90,10 +90,13 @@ final class Provider
         return self::all()->first(fn(Provider $provider) => $provider->identifier === $identifier);
     }
 
-    /** @return ArrayClass<self> */
-    private static function defaults(): ArrayClass
+    /**
+     * The providers an installation offers before anyone edits the list.
+     * @return ArrayClass<self>
+     */
+    public static function defaults(): ArrayClass
     {
-        return new ArrayClass([self::anthropic()]);
+        return new ArrayClass([self::anthropic(), self::openAI()]);
     }
 
     public static function anthropic(): self
@@ -103,7 +106,19 @@ final class Provider
             identifier: "anthropic",
             url: new URL("https://api.anthropic.com/v1/messages"),
             apiKey: "",
-            models: new ArrayClass([new Model("Opus 5", "claude-opus-5"), new Model("Sonnet 5", "claude-sonnet-5"), new Model("Haiku 4.5", "claude-haiku-4-5-20251001")])
+            models: new ArrayClass([new Model("Opus 5.6", "claude-opus-5-6"), new Model("Sonnet 5.6", "claude-sonnet-5-6"), new Model("Haiku 5.5", "claude-haiku-5-5")])
+        );
+    }
+
+    /** The Chat Completions endpoint, with models that accept tools through it. */
+    public static function openAI(): self
+    {
+        return new self(
+            name: "OpenAI",
+            identifier: "openai",
+            url: new URL("https://api.openai.com/v1/chat/completions"),
+            apiKey: "",
+            models: new ArrayClass([new Model("GPT-6.3 Astra", "gpt-6.3-astra"), new Model("GPT-6.2 Sol", "gpt-6.2-sol"), new Model("GPT-5.4-mini", "gpt-5.4-mini")])
         );
     }
 }

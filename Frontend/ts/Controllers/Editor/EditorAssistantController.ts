@@ -66,7 +66,7 @@ type AssistantMessage = {
 type DictationState = "idle" | "starting" | "recording" | "transcribing" | "failed"
 
 const DEFAULT_PROVIDER = "anthropic"
-const DEFAULT_MODEL = "claude-opus-5"
+const DEFAULT_MODEL = "claude-opus-5-6"
 const MAXIMUM_DICTATION_SECONDS = 300
 
 export class EditorAssistantController {

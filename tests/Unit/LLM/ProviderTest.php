@@ -13,6 +13,7 @@ use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\URL;
 use Sabatier\Service\LLM\AnthropicClient;
 use Sabatier\Service\LLM\StandardLLMClient;
+use const App\LLMModelPreferencesDefault;
 
 final class ProviderTest extends TestCase
 {
@@ -94,5 +95,19 @@ final class ProviderTest extends TestCase
         self::assertSame("https://api.anthropic.com/v1/messages", $anthropic->url->absoluteString);
         self::assertFalse($anthropic->models->isEmpty);
         self::assertInstanceOf(AnthropicClient::class, $anthropic->client());
+    }
+
+    public function testOpenAIIsOfferedAfterAnthropicAndUsesTheStandardClient(): void
+    {
+        $defaults = Provider::defaults();
+        self::assertSame(["anthropic", "openai"], $defaults->map(fn(Provider $provider): string => $provider->identifier)->array);
+        self::assertSame("https://api.openai.com/v1/chat/completions", $defaults->last?->url->absoluteString);
+        self::assertFalse($defaults->last->models->isEmpty);
+        self::assertInstanceOf(StandardLLMClient::class, $defaults->last->client());
+    }
+
+    public function testTheDefaultModelIsOneTheDefaultProviderOffers(): void
+    {
+        self::assertTrue(Provider::anthropic()->models->contains(fn(Model $model): bool => $model->identifier === LLMModelPreferencesDefault));
     }
 }

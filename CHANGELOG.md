@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- OpenAI comes among the providers of a fresh install, with GPT-6.3 Astra, GPT-6.2 Sol and GPT-5.4-mini. It needs its own API key in Preferences, and Anthropic stays the default.
+
+### Changed
+
+- Dictation uses `gpt-transcribe` unless another model was chosen in Preferences. OpenAI shuts down the previous default, `gpt-4o-mini-transcribe`, on February 26, 2027.
+- The Anthropic provider offers Opus 5.6, Sonnet 5.6 and Haiku 5.5, and a fresh install starts on Opus 5.6. A provider list already saved in preferences is kept.
+
 ## [1.9.2] - 2026-12-22
 
 ### Changed
