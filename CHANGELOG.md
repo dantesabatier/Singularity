@@ -22,11 +22,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Esc cancels a dictation wherever the focus is, not only in the message box.
 - A transcription service that does not answer is given up on after two attempts of two minutes, instead of four of five.
 - Changing the dictation endpoint to another server removes the saved API key, which used to be sent to the new one.
+- The model titles a new conversation from its first question and answer, instead of using the whole first message as the title. A title you typed is never replaced.
 
 ### Fixed
 
 - Disconnecting the microphone while dictating left the Assistant transcribing forever; what was recorded until then is now transcribed.
 - Clicking the microphone again while the permission was being asked for could start a second recording and leave the microphone open.
+- Focusing a control in the off-screen panel of the Welcome window can no longer scroll the view out of place.
+- In the Welcome window's template, the upload size menu no longer overwrites the window's title with its last option. The title was already drawn by then, so nothing looked different.
 
 ## [1.7.1] - 2026-12-14
 
