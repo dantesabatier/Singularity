@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Losing the connection while the Assistant answered left it in "Thinking…" with the message gone. The reason is now shown, and the message and its images return to the input field.
 - Copying or editing a message of an Assistant conversation no longer brings blank space before and after its text.
 
 ## [1.8.0] - 2026-12-21

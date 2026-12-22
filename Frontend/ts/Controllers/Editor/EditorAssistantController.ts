@@ -408,15 +408,21 @@ export class EditorAssistantController {
         }
 
         try {
-            const response = await this.requestRun("/assistant", body)
-
-            if (!response.ok) {
-                this.appendErrorBubble(await this.extractErrorMessage(response))
-                this.setStatus("error")
+            let data: {objectID: string; title: string; messages: AssistantMessage[]; interruption: Interruption | null; run: RunStatus}
+            try {
+                const response = await this.requestRun("/assistant", body)
+                if (!response.ok) {
+                    this.appendErrorBubble(await this.extractErrorMessage(response))
+                    this.setStatus("error")
+                    return
+                }
+                data = await response.json()
+            } catch (error) {
+                sentMessage?.remove()
+                this.restoreMessage(content, attachments)
+                this.renderMissingAnswer(error)
                 return
             }
-
-            const data = await response.json() as {objectID: string; title: string; messages: AssistantMessage[]; interruption: Interruption | null; run: RunStatus}
             this.runStatuses.set(String(data.objectID), data.run)
             this.storeInterruption(String(data.objectID), data.interruption)
             if (!this.currentConversationID) {
@@ -444,13 +450,6 @@ export class EditorAssistantController {
                 await this.reloadSelectedConversation()
             }
             this.renderRunStatus()
-        } catch (error) {
-            if (!this.isCancellation(error)) {
-                throw error
-            }
-            sentMessage?.remove()
-            this.restoreMessage(content, attachments)
-            this.renderCancellation()
         } finally {
             this.isSending = false
             this.updateSendButton()
@@ -473,29 +472,30 @@ export class EditorAssistantController {
         document.getElementById("assistant-run-status")?.remove()
         this.setStatus("thinking")
         try {
-            const response = await this.requestRun("/assistant/retry", {
-                project: this.currentProjectID,
-                conversation: {objectID: this.currentConversationID, title: this.storedConversationTitle},
-                provider: this.selectedProvider,
-                model: this.selectedModel,
-                ...this.selection(),
-            })
-            if (!response.ok) {
-                this.appendErrorBubble(await this.extractErrorMessage(response))
-                this.setStatus("error")
+            let data: {objectID: string; interruption: Interruption | null; run: RunStatus}
+            try {
+                const response = await this.requestRun("/assistant/retry", {
+                    project: this.currentProjectID,
+                    conversation: {objectID: this.currentConversationID, title: this.storedConversationTitle},
+                    provider: this.selectedProvider,
+                    model: this.selectedModel,
+                    ...this.selection(),
+                })
+                if (!response.ok) {
+                    this.appendErrorBubble(await this.extractErrorMessage(response))
+                    this.setStatus("error")
+                    return
+                }
+                data = await response.json()
+            } catch (error) {
+                this.renderMissingAnswer(error)
                 return
             }
-            const data = await response.json() as {objectID: string; interruption: Interruption | null; run: RunStatus}
             this.runStatuses.set(String(data.objectID), data.run)
             this.storeInterruption(String(data.objectID), data.interruption)
             // The continued run may have added tool rounds after messages already on screen, so the conversation is rendered again from the server rather than appended to.
             await this.context.viewNavigator.push(window.location.href)
             this.renderRunStatus()
-        } catch (error) {
-            if (!this.isCancellation(error)) {
-                throw error
-            }
-            this.renderCancellation()
         } finally {
             this.isSending = false
             this.updateSendButton()
@@ -514,10 +514,6 @@ export class EditorAssistantController {
         }
     }
 
-    private isCancellation(error: unknown): boolean {
-        return error instanceof DOMException && error.name === "AbortError"
-    }
-
     // The field stays open during the wait, so what was written or attached meanwhile is kept after the message that comes back.
     private restoreMessage(content: string, attachments: File[]): void {
         this.pendingAttachments = [...attachments, ...this.pendingAttachments]
@@ -530,9 +526,11 @@ export class EditorAssistantController {
     }
 
     // No retry is offered: the server may still be running the request, and a second run would work on the model at the same time.
-    private renderCancellation(): void {
-        this.setStatus("stopped")
-        this.appendNotice("You stopped waiting for this answer. The Assistant may still finish it on the server, including changes to the model: open the conversation again to check.", "alert-info")
+    private renderMissingAnswer(error: unknown): void {
+        const isCancelled = error instanceof DOMException && error.name === "AbortError"
+        const reason = isCancelled ? "You stopped waiting for this answer." : `The answer did not arrive (${error instanceof Error ? error.message : String(error)}).`
+        this.setStatus(isCancelled ? "stopped" : "error")
+        this.appendNotice(`${reason} The Assistant may still finish it on the server, including changes to the model: open the conversation again to check.`, isCancelled ? "alert-info" : "alert-danger")
     }
 
     private selection(): Record<string, string> {
@@ -1233,7 +1231,7 @@ export class EditorAssistantController {
         this.scrollToBottom()
     }
 
-    private appendNotice(message: string, style: "alert-info" | "alert-warning"): HTMLElement | null {
+    private appendNotice(message: string, style: "alert-info" | "alert-warning" | "alert-danger"): HTMLElement | null {
         const container = this.messagesContainer()
         if (!container) {
             return null
