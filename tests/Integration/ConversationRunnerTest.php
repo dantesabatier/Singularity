@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration;
 
 use App\LLM\ConversationRunner;
-use App\LLM\ProjectToolExecutor;
+use App\LLM\IsolatedToolExecutor;
 use App\Model\Attribute;
 use App\Model\Conversation;
 use App\Model\Entity;
@@ -149,7 +149,7 @@ final class ConversationRunnerTest extends SQLCoreDataTestCase
         $conversation->addMessagesObject($message);
         $client = new ScriptedLLMClient(new ArrayClass([...$turns, new LLMTurn("Authors", new ArrayClass())]));
         $policy = new LLMExecutionPolicy(writeApproval: fn(LLMToolCall $call): bool => true);
-        return new ConversationRunner($this->context, $this->project, $client, new ProjectToolExecutor($this->context, (int)$this->project->objectID->referenceObject), $policy)->run($conversation, "system", $message);
+        return new ConversationRunner($this->context, $this->project, $client, new IsolatedToolExecutor($this->context), $policy)->run($conversation, "system", $message);
     }
 
     /** @param array<string, mixed> $arguments */

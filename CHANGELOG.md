@@ -13,7 +13,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - The dictation language is chosen from a menu in Preferences, with automatic detection first, instead of typed as a two-letter code. A code saved before that the menu does not list stays available.
-- The Assistant writes only to the project it was opened in. It cannot change another project, delete or create one, move a project's folder or write conversations. A call that tries is refused, and the Assistant is told why.
 
 ### Fixed
 

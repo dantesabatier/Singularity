@@ -54,10 +54,10 @@ In scope:
   project directory, and generated `.env` files that land with credentials
   readable beyond the owner.
 - **The Assistant and its MCP tools** — prompt content reaching
-  `EditorController::send` that drives the tools in `src/MCPTools/` into acting
-  outside the selected project, reading files the agent was not given, or
-  exfiltrating the configured provider API key. Model data is untrusted input
-  to the agent; a tool that treats it as instruction is in scope.
+  `EditorController::send` that drives the tools in `src/MCPTools/` into
+  reading files the agent was not given, or exfiltrating the configured
+  provider API key. Model data is untrusted input to the agent; a tool that
+  treats it as instruction is in scope.
 - **Provider credentials** — an API key configured in Preferences that leaks
   into a response, a log, a rendered template or a generated file.
 - **The MCP server surface** — an MCP client reaching projects or model

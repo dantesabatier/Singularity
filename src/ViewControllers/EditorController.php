@@ -17,7 +17,7 @@ use App\FileWriters\Generators\AuthorizableRoleCodeGenerator;
 use App\FileWriters\Generators\AuthorizationCodeGenerator;
 use App\FileWriters\Generators\PropertyAttributeGenerator;
 use App\LLM\ConversationRunner;
-use App\LLM\ProjectToolExecutor;
+use App\LLM\IsolatedToolExecutor;
 use App\LLM\Provider;
 use App\LLM\RunStatus;
 use App\Model\AccessControl;
@@ -509,7 +509,7 @@ final class EditorController extends ProjectController
                 });
         }
     }
-    /** @var LLMExecutionPolicy Approves the editor's design writes by name, so newly registered tools remain denied until explicitly admitted; `ProjectWriteScope` then confines each one to the project. No production store is edited here. */
+    /** @var LLMExecutionPolicy Approves the editor's design writes by name, so newly registered tools remain denied until explicitly admitted; no production store is edited here. */
     private LLMExecutionPolicy $executionPolicy {
         get => $this->executionPolicy ??= new LLMExecutionPolicy(writeApproval: fn(LLMToolCall $toolCall): bool => match ($toolCall->name) {
             "create", "update", "delete", "save_project", "generate_subclasses" => true,
@@ -829,7 +829,7 @@ final class EditorController extends ProjectController
         /** @var string $model */
         $model = $this->request->parameters["model"] ?? UserDefaults::standard()->string(LLMModelPreferencesKey) ?? throw new BadRequestException("No model configured.");
         $provider = Provider::find($this->providerID) ?? throw new InternalServerErrorException("Provider `$this->providerID` not configured");
-        $toolExecutor = new ProjectToolExecutor($this->managedObjectContext, (int)$this->project->objectID->referenceObject);
+        $toolExecutor = new IsolatedToolExecutor($this->managedObjectContext);
         $run = new ConversationRunner($this->managedObjectContext, $this->project, $provider->client($model), $toolExecutor, $this->executionPolicy)->run($conversation, $this->buildSystemPrompt(), $userMessage, $images);
         $data = $conversation->dictionaryRepresentation;
         $data["run"] = new RunStatus($run);
