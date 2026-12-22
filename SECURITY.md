@@ -60,8 +60,9 @@ In scope:
   treats it as instruction is in scope.
 - **Provider credentials** — an API key configured in Preferences that leaks
   into a response, a log, a rendered template or a generated file.
-- **The MCP server surface** — an MCP client reaching projects or model
-  artifacts beyond what the session was scoped to.
+- **The MCP server surface** — a web page that reaches `/mcp` from an origin
+  `MCP_ALLOWED_ORIGINS` does not list. An MCP client that does reach it can read
+  and write every project, as the editor can; that is the intended access.
 - **Template rendering** — model-supplied values reaching Latte in a way that
   escapes the template's escaping and yields script execution in the editor.
 
