@@ -22,6 +22,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - An Assistant answer was lost when any of its changes to the model had been refused, such as an attribute with an invalid name, and so were the changes that followed it. The Assistant can now correct the change and go on.
 - A question to the Assistant is stored before it is answered. When something breaks along the way, the conversation keeps what had been done until then and says what went wrong, instead of leaving the changes in the model and no trace of who made them.
 - The images of a stored Assistant conversation are shown when it is opened again, and their files are deleted with it.
+- When a provider cuts an Assistant answer short, the changes it was still writing are no longer applied to the model. Requires `sabatier/service` 1.16.1.
+- Images attached to an Assistant message reach every provider; those with an OpenAI-compatible API used to answer without seeing them.
 
 ## [1.8.0] - 2026-12-21
 
