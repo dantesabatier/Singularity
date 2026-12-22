@@ -9,68 +9,22 @@ use App\Model\Attribute;
 use App\Model\Entity;
 use App\Model\Model;
 use App\Model\Project;
-use App\Tests\Support\CoreDataTestCase;
+use App\Tests\Support\SQLCoreDataTestCase;
 use Exception;
-use Override;
-use PDO;
-use PDOException;
 use Sabatier\CoreData\AttributeType;
-use Sabatier\CoreData\ManagedObjectContext;
-use Sabatier\CoreData\ManagedObjectModel;
-use Sabatier\CoreData\PersistentStoreCoordinator;
-use Sabatier\CoreData\PersistentStoreType;
-use Sabatier\Foundation\URL;
-use Sabatier\Foundation\UUID;
 
 /**
  * Runs on the SQL store the application uses: the XML store hydrates a fetched entity without leaving its properties relationship a fault, so it never reached the path that lost the default values.
  */
-final class ReorderPropertiesTransactionTest extends CoreDataTestCase
+final class ReorderPropertiesTransactionTest extends SQLCoreDataTestCase
 {
-    /** @var string A database of this test's own, so two runs at the same time never drop each other's. */
-    private string $schemaName;
-    private PDO $pdo;
-
-    /**
-     * @throws Exception
-     */
-    #[Override]
-    protected function setUp(): void
-    {
-        parent::setUp();
-        try {
-            $this->pdo = new PDO("mysql:host=127.0.0.1", "root", null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-        } catch (PDOException $exception) {
-            self::markTestSkipped("MariaDB is not reachable on 127.0.0.1: {$exception->getMessage()}");
-        }
-        $this->schemaName = "singularity_test_" . new UUID()->uuidString;
-        $this->context = $this->makeContext(new PersistentStoreCoordinator(new ManagedObjectModel(URL::fileURL(dirname(__DIR__, 2) . "/Resources/Singularity.mom"))));
-        $this->context->persistentStoreCoordinator?->addPersistentStoreWithType(PersistentStoreType::sql, null, new URL("sql://$this->schemaName"));
-    }
-
-    #[Override]
-    protected function tearDown(): void
-    {
-        if (isset($this->pdo)) {
-            $this->pdo->exec("DROP DATABASE IF EXISTS `$this->schemaName`");
-        }
-        parent::tearDown();
-    }
-
-    private function makeContext(PersistentStoreCoordinator $coordinator): ManagedObjectContext
-    {
-        $context = new ManagedObjectContext();
-        $context->persistentStoreCoordinator = $coordinator;
-        return $context;
-    }
-
     /**
      * Returns the entity as a request sees it: fetched by a context of its own, its properties not read yet.
      * @throws Exception
      */
     private function fetchEntity(Project $project, string $name): Entity
     {
-        $context = $this->makeContext($this->context->persistentStoreCoordinator ?? self::fail("The context has no coordinator"));
+        $context = $this->makeContext();
         /** @var Project $fetchedProject */
         $fetchedProject = $context->object($project->objectID);
         /** @var Model $model */
