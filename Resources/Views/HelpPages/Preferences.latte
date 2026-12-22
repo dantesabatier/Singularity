@@ -4,7 +4,7 @@
         <h1 class="help-article-title">Preferences</h1>
         <p class="help-article-lead">
             Preferences store application-wide settings for appearance, generated project metadata, project
-            handling, export behavior, and AI providers. Pick a section in the sidebar; every change is saved
+            handling, export behavior, LLM providers, and dictation. Pick a section in the sidebar; every change is saved
             as soon as you make it.
         </p>
     </header>
@@ -23,9 +23,9 @@
         <li><strong>Delete mapping model files automatically</strong> &mdash; removes the generated <code>.cdm</code> file for a mapping model when deleting the map. This option is disabled by default and never removes frozen <code>.mom</code> versions.</li>
     </ul>
 
-    <h2 class="help-heading">AI providers</h2>
+    <h2 class="help-heading">LLM providers</h2>
     <p>
-        The AI section lists configured providers, their endpoint URLs, API keys, and available models.
+        The LLM Providers section lists configured providers, their endpoint URLs, API keys, and available models.
         Add, edit, or delete providers here before using the Assistant in the Editor. Click a model to make it
         the one the Assistant uses by default; the default model is marked with a check. Drag a provider by its
         handle to change its place in the list: the Assistant's model menu lists providers in the same order.
@@ -33,7 +33,7 @@
 
     <h2 class="help-heading">Dictation</h2>
     <p>
-        Below the providers, Dictation sets the service that turns what you say to the Assistant into text.
+        The Dictation section sets the service that turns what you say to the Assistant into text.
         Any service that answers OpenAI's transcription API works: OpenAI itself, with an API key, or a
         server running on this computer, such as whisper.cpp or speaches, which needs none and keeps the
         recordings on the machine.

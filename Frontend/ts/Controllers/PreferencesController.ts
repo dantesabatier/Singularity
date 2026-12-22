@@ -28,6 +28,7 @@ export class PreferencesController extends ViewController {
         this.bindNavigation()
         this.showPane(window.location.hash.slice(1))
         this.bindAppearanceTheme()
+        this.bindDictation()
         if (this.savedTimer !== null) {
             this.renderStatus(true)
         }
@@ -43,22 +44,39 @@ export class PreferencesController extends ViewController {
         })
     }
 
+    private bindDictation(): void {
+        const removeButton = document.querySelector<HTMLButtonElement>("#dictation [data-preferences-action=removeTranscriptionAPIKey]")
+        if (removeButton) {
+            removeButton.onclick = () => void this.removeTranscriptionAPIKey()
+        }
+    }
+
+    private async removeTranscriptionAPIKey(): Promise<void> {
+        const result = await this.context.desktopBridge.showMessageBox("Remove the dictation API key?", "This action cannot be undone.", ["Cancel", "OK"])
+        if (!result?.response) {
+            return
+        }
+        await this.context.actionDispatcher.dispatch("Synchronize", {transcriptionAPIKey: ""})
+    }
+
     private bindNavigation(): void {
         this.navItems.forEach((item) => {
             item.onclick = (event) => {
                 event.preventDefault()
                 const paneID = item.hash.slice(1)
-                this.showPane(paneID)
+                this.showPane(paneID, true)
                 history.replaceState(history.state, "", `#${paneID}`)
             }
         })
     }
 
-    private showPane(requestedID: string): void {
+    private showPane(requestedID: string, animated: boolean = false): void {
         const panes = Array.from(document.querySelectorAll<HTMLElement>("#main[data-view=preferences] .preferences-pane"))
         const paneID = panes.some((pane) => pane.id === requestedID) ? requestedID : this.defaultPaneID
         panes.forEach((pane) => {
-            pane.hidden = pane.id !== paneID
+            const isActive = pane.id === paneID
+            pane.classList.toggle("is-entering", animated && isActive && pane.hasAttribute("hidden"))
+            pane.hidden = !isActive
         })
         this.navItems.forEach((item) => {
             const isActive = item.hash === `#${paneID}`

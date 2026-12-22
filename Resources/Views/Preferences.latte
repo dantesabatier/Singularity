@@ -18,7 +18,8 @@
                     <a class="nav-item active" href="#general" aria-current="page"><span class="material-symbols-outlined me-2" aria-hidden="true">settings</span><span>General</span></a>
                     <a class="nav-item" href="#appearance"><span class="material-symbols-outlined me-2" aria-hidden="true">palette</span><span>Appearance</span></a>
                     <a class="nav-item" href="#projects"><span class="material-symbols-outlined me-2" aria-hidden="true">folder</span><span>Projects</span></a>
-                    <a class="nav-item" href="#ai"><span class="material-symbols-outlined me-2" aria-hidden="true">auto_awesome</span><span>AI</span></a>
+                    <a class="nav-item" href="#ai"><span class="material-symbols-outlined me-2" aria-hidden="true">auto_awesome</span><span>LLM Providers</span></a>
+                    <a class="nav-item" href="#dictation"><span class="material-symbols-outlined me-2" aria-hidden="true">mic</span><span>Dictation</span></a>
                 </div>
                 <div id="preferences-status" class="preferences-status" role="status" aria-live="polite">
                     <span class="material-symbols-outlined" aria-hidden="true">cloud_done</span><span>Saves automatically</span>
@@ -88,7 +89,7 @@
                     </section>
                     <section id="ai" class="preferences-pane" aria-labelledby="ai-title" hidden>
                         <div class="preferences-pane-header">
-                            <h1 id="ai-title" class="preferences-pane-title">AI</h1>
+                            <h1 id="ai-title" class="preferences-pane-title">LLM Providers</h1>
                             <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addLLMProvider">
                                 <span class="material-symbols-outlined me-1" aria-hidden="true">add</span> Add Provider
                             </button>
@@ -128,7 +129,11 @@
                             <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
                             <p>Add a provider to use the Assistant.</p>
                         </div>
-                        <h2 class="preferences-section-title">Dictation</h2>
+                    </section>
+                    <section id="dictation" class="preferences-pane" aria-labelledby="dictation-title" hidden>
+                        <div class="preferences-pane-header">
+                            <h1 id="dictation-title" class="preferences-pane-title">Dictation</h1>
+                        </div>
                         <p class="settings-caption settings-caption-lead">The microphone in the Assistant turns speech into text through any service that answers OpenAI's transcription API: OpenAI itself, or a server on this computer such as whisper.cpp or speaches.</p>
                         <div class="settings-group">
                             <div class="settings-row">
@@ -143,7 +148,7 @@
                                     <label for="transcriptionAPIKey" class="settings-row-label">API Key</label>
                                     <p class="settings-row-description">{if $hasTranscriptionAPIKey}A key is saved. Type another to replace it.{else}Not needed by a local server.{/if}</p>
                                 </div>
-                                <button n:if="$hasTranscriptionAPIKey" type="button" class="btn btn-sm btn-icon btn-icon-danger" data-ai-action="removeTranscriptionAPIKey" title="Remove API Key" aria-label="Remove API Key">
+                                <button n:if="$hasTranscriptionAPIKey" type="button" class="btn btn-sm btn-icon btn-icon-danger" data-preferences-action="removeTranscriptionAPIKey" title="Remove API Key" aria-label="Remove API Key">
                                     <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                                 </button>
                                 <input type="password" name="transcriptionAPIKey" id="transcriptionAPIKey" class="form-control settings-row-control" placeholder="{if $hasTranscriptionAPIKey}••••••••{else}sk-…{/if}" autocomplete="off" data-autosave="true">

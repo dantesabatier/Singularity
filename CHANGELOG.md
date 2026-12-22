@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The AI section of Preferences is now two: LLM Providers and Dictation.
+- Switching sections in Preferences fades the new one in, unless the system asks for reduced motion.
+
 ## [1.9.0] - 2026-12-21
 
 ### Added
