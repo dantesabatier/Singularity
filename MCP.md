@@ -6,9 +6,10 @@ Singularity's custom tools are discovered in `src/MCPTools/` and shared by the M
 |------|-----------|--------------------|---------------|
 | `design_model` | Yes | Selected project model | Returns design guidance without applying it. |
 | `generate_subclasses` | No | Selected project and generated bundle | Can overwrite model classes and generated bundle files. |
+| `extract_localizables` | No | Selected project bundle | Can overwrite the gettext catalogs under `Resources/`. |
 | `save_project` | No | Selected project and generated bundle | Can overwrite generated model and mapping files. |
 
-All three declare `isOpenWorld = false`, published as MCP `openWorldHint: false`. The writing tools retain the conservative `destructiveHint: true` and `idempotentHint: false`: file generation is not merely additive, and repeated calls are not promised to have no additional effects.
+All four declare `isOpenWorld = false`, published as MCP `openWorldHint: false`. The writing tools retain the conservative `destructiveHint: true` and `idempotentHint: false`: file generation is not merely additive, and repeated calls are not promised to have no additional effects.
 
 `design_model` inherits the same destructive and idempotent defaults, but those hints are meaningful only for writing tools; its `readOnlyHint: true` describes the operation.
 

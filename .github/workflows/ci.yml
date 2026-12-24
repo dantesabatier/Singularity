@@ -48,6 +48,10 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      # The PHP extension only reads catalogs; extracting them runs `xgettext` and `msgfmt`.
+      - name: Install gettext
+        run: sudo apt-get update && sudo apt-get install -y gettext
+
       - name: Wait for MariaDB
         run: |
           for i in $(seq 1 30); do

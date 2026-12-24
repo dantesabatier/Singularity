@@ -57,7 +57,7 @@ $context->save();  // commits all pending changes
 - `src/Bundles/` — project scaffolding, save, and update transactions
 - `src/FileWriters/` — code generation (AST-style `ClassFileAssembler`)
 - `src/LLM/` — Assistant provider/client resolution (`Provider.php`), the run and its storage (`ConversationRunner.php`), and the context its tools run in (`IsolatedToolExecutor.php`)
-- `src/MCPTools/` — MCP tools the Assistant agent can call (`DesignModelTool`, `GenerateSubclassesTool`, `SaveProjectTool`)
+- `src/MCPTools/` — MCP tools the Assistant agent can call (`DesignModelTool`, `GenerateSubclassesTool`, `ExtractLocalizablesTool`, `SaveProjectTool`)
 - `src/Responders/` — custom HTTP responders (`InfoResponder`)
 - `Frontend/ts/` — TypeScript entry point (`main.ts`), uses `@` alias → `Frontend/ts/`
 - `Resources/Views/` — Latte templates (incl. `HelpPages/` for the Help book)

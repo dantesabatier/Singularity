@@ -164,7 +164,7 @@ The in-editor Assistant is driven by `EditorController::send` (`POST /assistant`
 - `src/LLM/Provider.php` resolves the configured provider (Anthropic and others) and builds the client for the selected model.
 - `EditorController::send` builds a system prompt via `buildSystemPrompt` (which injects the selected project/entity/property context plus `MCPInstructionsProvider` output) and hands the conversation to `src/LLM/ConversationRunner.php`, which assembles the `LLMMessage` history, saves before and after the run, and drives `Sabatier\Service\LLM\LLMAgent`.
 - `src/LLM/IsolatedToolExecutor.php` runs the tools in a context of their own, never the conversation's.
-- The agent's tools are the MCP tools in `src/MCPTools/` — `DesignModelTool`, `GenerateSubclassesTool`, `SaveProjectTool` — resolved and registered through `ToolResolver`. They operate directly on the live managed objects.
+- The agent's tools are the MCP tools in `src/MCPTools/` — `DesignModelTool`, `GenerateSubclassesTool`, `ExtractLocalizablesTool`, `SaveProjectTool` — resolved and registered through `ToolResolver`. They operate directly on the live managed objects.
 - Conversations persist as `Conversation → Message → ToolCall` managed objects, with input/output token accounting on the conversation.
 
 ## Key Conventions

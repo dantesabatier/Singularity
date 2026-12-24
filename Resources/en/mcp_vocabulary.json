@@ -248,6 +248,10 @@
       "title": "Generate Subclasses",
       "description": "Generates a ManagedObject subclass PHP file for every entity in the project's model, assigns each entity its managedObjectClassName, then regenerates the bundle and commits. Pass the project's objectID."
     },
+    "extract_localizables": {
+      "title": "Extract Localizables",
+      "description": "Scans the project's src directory for localized_string() calls and writes them to its gettext catalogs, Resources/<language>/LC_MESSAGES/Localizable.po, compiling each to .mo. Translations already in a catalog are kept and new strings are added untranslated. Pass the project's objectID, and languages to choose the catalogs; without it, English and Spanish."
+    },
     "save_project": {
       "title": "Save Project",
       "description": "Persists pending model edits (create/update/delete of entities, attributes, relationships) to Singularity's own store and regenerates the project's bundle files (model, .env, delegate) on disk. This is NOT a Git commit; it saves Singularity's managed object context. Call this after mutating a model, or the changes are lost. Pass the project's objectID."

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit;
 
 use App\MCPTools\DesignModelTool;
+use App\MCPTools\ExtractLocalizablesTool;
 use App\MCPTools\GenerateSubclassesTool;
 use App\MCPTools\SaveProjectTool;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -44,6 +45,7 @@ final class MCPToolAnnotationsTest extends TestCase
     {
         return [
             "DesignModel" => [DesignModelTool::class, true],
+            "ExtractLocalizables" => [ExtractLocalizablesTool::class, false],
             "GenerateSubclasses" => [GenerateSubclassesTool::class, false],
             "SaveProject" => [SaveProjectTool::class, false],
         ];

@@ -221,9 +221,10 @@ The agent runtime itself — loops, budgets, deadlines, write approval, context 
 |------|-----------|--------|
 | `design_model` | yes | Returns design guidance without applying it |
 | `generate_subclasses` | no | Runs `SubclassTransaction` |
+| `extract_localizables` | no | Runs `ExtractLocalizablesTransaction` |
 | `save_project` | no | Runs `SaveBundleTransaction` |
 
-They operate on live managed objects, resolving a `Project` by `objectID` and reusing the transactions from §3 rather than reimplementing them. All three declare `isOpenWorld = false`.
+They operate on live managed objects, resolving a `Project` by `objectID` and reusing the transactions from §3 rather than reimplementing them. All four declare `isOpenWorld = false`.
 
 The framework's own data tools (`describe_model`, `fetch`, `count`, `aggregate`, `group_by`, `create`, `update`, `delete`, …) are derived from the model and need no code here. See [MCP.md](MCP.md) for the annotations and [Service's MCP.md](../Service/MCP.md) for the contract a custom tool honours.
 

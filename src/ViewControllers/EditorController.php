@@ -512,7 +512,7 @@ final class EditorController extends ProjectController
     /** @var LLMExecutionPolicy Approves the editor's design writes by name, so newly registered tools remain denied until explicitly admitted; no production store is edited here. */
     private LLMExecutionPolicy $executionPolicy {
         get => $this->executionPolicy ??= new LLMExecutionPolicy(writeApproval: fn(LLMToolCall $toolCall): bool => match ($toolCall->name) {
-            "create", "update", "delete", "save_project", "generate_subclasses" => true,
+            "create", "update", "delete", "save_project", "generate_subclasses", "extract_localizables" => true,
             default => false
         });
     }
