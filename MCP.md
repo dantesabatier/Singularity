@@ -13,4 +13,6 @@ All four declare `isOpenWorld = false`, published as MCP `openWorldHint: false`.
 
 `design_model` inherits the same destructive and idempotent defaults, but those hints are meaningful only for writing tools; its `readOnlyHint: true` describes the operation.
 
+`extract_localizables` adds an `extraction` object to the project it answers with. `catalogs` gives, for each language, how many strings were `added` and which ones are still `untranslated`; the development language of the bundle never lists any, because the string itself is what the reader sees. `truncatedFiles` names the files that call `localized_string()` but that `xgettext` could not read in full, usually because of a nested interpolation such as `"{$date->format("Y")}"`. Strings in them may be missing from every catalog.
+
 These annotations describe the catalogue; they do not grant approval, authorize retries or enable result caching. Existing authorization and the agent's write-approval policy still apply. The provider-specific LLM payloads do not include MCP annotations.

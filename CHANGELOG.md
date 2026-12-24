@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `extract_localizables` answers with what it did: how many strings it added to each catalog, which ones have no translation yet, and which files `xgettext` could not read in full, whose strings may be missing.
+
 ## [1.11.0] - 2026-12-24
 
 ### Added

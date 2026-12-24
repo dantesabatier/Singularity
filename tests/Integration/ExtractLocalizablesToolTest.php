@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
+use App\FileWriters\PlistFileWriter;
 use App\LLM\IsolatedToolExecutor;
 use App\Model\Project;
 use App\Tests\Support\ScriptedLLMClient;
@@ -42,6 +43,7 @@ final class ExtractLocalizablesToolTest extends SQLCoreDataTestCase
         $this->errorLog = (string)ini_set("error_log", $this->temporaryURL("errors", "log")->path);
         $this->project = $this->makeProject();
         $this->bundleURL = $this->project->url ?? self::fail("Project has no url");
+        new PlistFileWriter($this->bundleURL->appendingPathComponent("Info")->appendingPathExtension("plist"))->save();
         $source = $this->bundleURL->appendingPathComponent("src");
         FileManager::default()->createDirectory($source, true);
         FileManager::default()->createFile($source->appendingPathComponent("Greeting.php")->path, "<?php\n\necho localized_string(\"Good morning\");\n");
@@ -76,6 +78,31 @@ final class ExtractLocalizablesToolTest extends SQLCoreDataTestCase
         $this->assertFalse($result->isError, $result->text);
         $this->assertStringContainsString("msgid \"Good morning\"", $this->catalog("pt_BR"));
         $this->assertFalse(FileManager::default()->fileExists($this->catalogURL("en")->path));
+    }
+
+    /** @throws Exception */
+    #[Test]
+    public function itAnswersWithWhatEachCatalogGainedAndStillLacks(): void
+    {
+        $result = $this->extract();
+        $this->assertFalse($result->isError, $result->text);
+        $this->assertSame([
+            "catalogs" => [["language" => "en", "added" => 1, "untranslated" => []], ["language" => "es", "added" => 1, "untranslated" => ["Good morning"]]],
+            "truncatedFiles" => [],
+        ], $this->extraction($result));
+        $again = $this->extraction($this->extract());
+        $this->assertSame([["language" => "en", "added" => 0, "untranslated" => []], ["language" => "es", "added" => 0, "untranslated" => ["Good morning"]]], $again["catalogs"]);
+    }
+
+    /** @throws Exception */
+    #[Test]
+    public function itNamesTheFilesWhoseStringsMayBeMissing(): void
+    {
+        $source = '<?php $date = strtotime("{$this->order->date->format("Y-m-d")} 23:59:59"); echo localized_string("Good night");';
+        FileManager::default()->createFile($this->bundleURL->appendingPathComponent("src")->appendingPathComponent("Farewell.php")->path, $source);
+        $result = $this->extract();
+        $this->assertFalse($result->isError, $result->text);
+        $this->assertSame(["src/Farewell.php"], $this->extraction($result)["truncatedFiles"]);
     }
 
     /** @throws Exception */
@@ -117,6 +144,14 @@ final class ExtractLocalizablesToolTest extends SQLCoreDataTestCase
     {
         $arguments = ScriptedLLMClient::arguments(["objectID" => (int)$this->project->objectID->referenceObject, ...$arguments]);
         return new IsolatedToolExecutor($this->context)->execute(new LLMToolCall("c1", "extract_localizables", $arguments));
+    }
+
+    /** @return array<string, mixed> */
+    private function extraction(LLMToolExecutionResult $result): array
+    {
+        /** @var array{extraction: array<string, mixed>} $answer */
+        $answer = json_decode($result->text, true);
+        return $answer["extraction"];
     }
 
     private function catalogURL(string $language): URL

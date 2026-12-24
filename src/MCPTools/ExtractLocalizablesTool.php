@@ -11,6 +11,9 @@ use App\Model\Project;
 use Exception;
 use Override;
 use Sabatier\Foundation\ArrayClass;
+use Sabatier\Foundation\Dictionary;
+use Sabatier\Foundation\LocalizationCatalog;
+use Sabatier\Foundation\LocalizationExtraction;
 use Sabatier\Service\MCP\Response\ContentItem;
 use Sabatier\Service\MCP\Tools\WriteTool;
 use Sabatier\Service\NotFoundException;
@@ -67,12 +70,29 @@ final class ExtractLocalizablesTool extends WriteTool
         /** @var int $objectID */
         $objectID = $this->arguments[ManagedObjectObjectIDKey] ?? fatal_error("objectID is required");
         $languages = $this->languages;
+        /** @var Dictionary<mixed> $extraction */
+        $extraction = new Dictionary();
         try {
-            return $this->jsonResult($this->modify($this->entity("Project"), $objectID, function (Project $project) use ($languages): void {
-                new ExtractLocalizablesTransaction($project, $languages)->execute();
-            }));
+            $result = $this->modify($this->entity("Project"), $objectID, function (Project $project) use ($languages, $extraction): void {
+                $transaction = new ExtractLocalizablesTransaction($project, $languages);
+                $transaction->execute();
+                $extraction->merge($this->summary($transaction->extraction ?? fatal_error("The extraction left no report")));
+            });
+            $result["extraction"] = $extraction;
+            return $this->jsonResult($result);
         } catch (NotFoundException) {
             throw new NotFoundException("Project $objectID was not found");
         }
+    }
+
+    /**
+     * @return Dictionary<mixed>
+     */
+    private function summary(LocalizationExtraction $extraction): Dictionary
+    {
+        return new Dictionary([
+            "catalogs" => $extraction->catalogs->map(fn(LocalizationCatalog $catalog): Dictionary => new Dictionary(["language" => $catalog->language, "added" => $catalog->added->count, "untranslated" => $catalog->untranslated])),
+            "truncatedFiles" => $extraction->truncatedFiles,
+        ]);
     }
 }
