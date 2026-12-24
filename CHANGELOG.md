@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-24
+
 ### Added
 
 - The Assistant asks before it writes. Every tool that is not read-only waits: creating, changing or deleting something, saving the project, generating its classes, extracting its localizables, running a job and purging the history. Each call is shown in the conversation with what it would do, and runs only when you accept it. Deleting also tells what goes with the object. Rejecting a call, or sending another message instead of answering it, changes nothing.
