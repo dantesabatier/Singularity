@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-24
+
 ### Added
 
 - The `extract_localizables` MCP tool does what **Extract Localizables…** does in the editor's menu, and takes the languages to extract. The Assistant can use it too.
