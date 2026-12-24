@@ -40,6 +40,7 @@ use const Sabatier\Service\SecurityXContentTypeOptionsKey;
 use const Sabatier\Service\SecurityXFrameOptionsDefault;
 use const Sabatier\Service\SecurityXFrameOptionsKey;
 
+/** Generates the `.env` of a project from the options it is created with. */
 final class DotEnvFileWriter extends FileWriter
 {
     #[Override]

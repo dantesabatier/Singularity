@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bundles;
 
+/** What a database dump includes besides the schema. */
 final readonly class DatabaseExportationOptions
 {
     /**

@@ -11,6 +11,7 @@ use Sabatier\Foundation\FileManager;
 use Sabatier\Foundation\URL;
 use function Sabatier\Foundation\request_concrete_implementation;
 
+/** Generates one file of a project's bundle. A subclass provides `$contents`, and `save()` writes it to `$url`. */
 abstract class FileWriter
 {
     public string $name {

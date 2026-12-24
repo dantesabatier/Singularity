@@ -11,6 +11,7 @@ use Sabatier\Foundation\FileAttributeKey;
 use Sabatier\Foundation\FileManager;
 use Sabatier\Foundation\URL;
 
+/** Generates the `.htaccess` of a project, which routes every request through `index.php`, and the directory its error log is written to. */
 final class HtaccessFileWriter extends FileWriter
 {
     #[Override]
@@ -45,10 +46,10 @@ final class HtaccessFileWriter extends FileWriter
         }
     }
     private URL $logDirectoryURL {
-        get => $this->url->deletingLastPathComponent()->appendingPathComponent("Library")->appendingPathComponent("Logs");
+        get => $this->logDirectoryURL ??= $this->url->deletingLastPathComponent()->appendingPathComponent("Library")->appendingPathComponent("Logs");
     }
     private URL $logFileURL {
-        get => $this->logDirectoryURL->appendingPathComponent("errors")->appendingPathExtension("log");
+        get => $this->logFileURL ??= $this->logDirectoryURL->appendingPathComponent("errors")->appendingPathExtension("log");
     }
 
     /**

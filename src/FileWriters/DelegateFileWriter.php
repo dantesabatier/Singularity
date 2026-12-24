@@ -13,6 +13,7 @@ use Sabatier\Service\ApplicationDelegate;
 use Sabatier\Service\PublicAccessPolicy;
 use Throwable;
 
+/** Generates the application delegate of a project, which installs a public access policy when the project is generated without security. */
 final class DelegateFileWriter extends FileWriter
 {
     #[Override]

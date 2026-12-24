@@ -36,7 +36,7 @@ final class PropertyBlockGeneratorTest extends GeneratorTestCase
      */
     private function generate(Entity $entity, string $declaration = "class Book extends ManagedObject\n{\n}\n", array $reservedPropertyNames = []): array
     {
-        return $this->generator->generate($this->seal($entity), $this->uses, $declaration, $reservedPropertyNames)->map(fn(object $block): string => (string)$block)->array;
+        return $this->generator->generate($this->seal($entity), $this->uses, $declaration, new ArrayClass($reservedPropertyNames))->map(fn(object $block): string => (string)$block)->array;
     }
 
     /**

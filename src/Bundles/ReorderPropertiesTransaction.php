@@ -10,6 +10,7 @@ use Override;
 use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\SortDescriptor;
 
+/** Moves a property of an entity to another position within its own kind. */
 final readonly class ReorderPropertiesTransaction implements Transaction
 {
     /**

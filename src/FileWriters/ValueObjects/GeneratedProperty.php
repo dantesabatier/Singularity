@@ -7,6 +7,7 @@ namespace App\FileWriters\ValueObjects;
 use Override;
 use Sabatier\Foundation\ObjectClass;
 
+/** A `@property` tag of a generated class, which renders as its line of the docblock. */
 final class GeneratedProperty extends ObjectClass
 {
     #[Override]

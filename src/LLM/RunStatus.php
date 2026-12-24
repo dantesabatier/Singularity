@@ -13,6 +13,7 @@ final readonly class RunStatus implements JsonSerializable
 {
     private LLMRun $run;
 
+    /** @param LLMRun $run The run whose status is reported. */
     public function __construct(LLMRun $run)
     {
         $this->run = $run;

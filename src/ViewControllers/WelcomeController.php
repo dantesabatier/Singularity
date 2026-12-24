@@ -36,6 +36,7 @@ use Sabatier\Service\ViewController;
 use function Sabatier\Foundation\random_color;
 use const Sabatier\CoreData\ManagedObjectObjectIDKey;
 
+/** Serves the Welcome window, where projects are created, opened, renamed and removed. */
 #[Endpoint("/", transformers: [HTMLTransformer::class])]
 final class WelcomeController extends ViewController
 {

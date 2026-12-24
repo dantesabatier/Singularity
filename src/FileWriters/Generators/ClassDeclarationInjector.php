@@ -9,6 +9,7 @@ use Sabatier\Foundation\ArrayClass;
 use function Sabatier\Foundation\substring_from_index;
 use function Sabatier\Foundation\substring_to_index;
 
+/** Inserts generated property blocks at the top of a class body, keeping the code already written in it. */
 final class ClassDeclarationInjector
 {
     /**

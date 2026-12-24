@@ -19,6 +19,7 @@ use function Sabatier\Foundation\fatal_error;
 use const Sabatier\CoreData\ManagedObjectModelURLOption;
 use const Sabatier\Foundation\kCFBundleNameKey;
 
+/** Renames a project's bundle: its model, its store, its `Info.plist` and the project itself. */
 final readonly class RenameBundleTransaction implements Transaction
 {
     /**
@@ -52,7 +53,6 @@ final readonly class RenameBundleTransaction implements Transaction
     }
 
     /**
-     * Copies the model to its new name, carrying every version a versioned project holds.
      * @param ModelBundle $sourceBundle Where the model lives under the old name.
      * @param ModelBundle $destinationBundle Where it lives under the new one.
      * @throws Exception

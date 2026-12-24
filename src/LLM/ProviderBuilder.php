@@ -11,6 +11,11 @@ use Sabatier\Foundation\URL;
 /** Reconstructs a Provider from its dictionary representation (as produced by `Provider::$dictionaryRepresentation`). */
 final class ProviderBuilder
 {
+    /**
+     * Returns the provider the dictionary describes, models included.
+     *
+     * @param Dictionary<mixed> $dictionary The stored form of the provider.
+     */
     public static function build(Dictionary $dictionary): Provider
     {
         /** @var string $name */

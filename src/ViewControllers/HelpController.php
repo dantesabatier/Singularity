@@ -13,6 +13,7 @@ use Sabatier\Service\HTMLTransformer;
 use Sabatier\Service\Outlet;
 use Sabatier\Service\ViewController;
 
+/** Serves the Help book, with its sections and the page the request asks for. */
 #[Endpoint("Help", transformers: [HTMLTransformer::class])]
 final class HelpController extends ViewController
 {

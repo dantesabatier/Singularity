@@ -24,6 +24,7 @@ use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\FileManager;
 use Sabatier\Foundation\PropertyListSerialization;
 use Sabatier\Foundation\URL;
+use Sabatier\Foundation\UUID;
 
 final class LatteRendererTest extends GeneratorTestCase
 {
@@ -53,7 +54,7 @@ final class LatteRendererTest extends GeneratorTestCase
      */
     private function render(string $template, array $context = []): string
     {
-        $name = "Probe" . bin2hex(random_bytes(4));
+        $name = "Probe" . new UUID()->uuidString;
         FileManager::default()->createFile($this->viewsURL->appendingPathComponent($name)->appendingPathExtension("latte")->path, $template);
         return $this->renderer->render($name, $context);
     }

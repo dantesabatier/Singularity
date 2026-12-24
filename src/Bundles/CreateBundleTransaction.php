@@ -9,6 +9,7 @@ use Override;
 use Sabatier\Foundation\FileManager;
 use Sabatier\Foundation\URL;
 
+/** Scaffolds a new project's bundle, and removes its directory when the scaffolding fails midway. */
 final class CreateBundleTransaction implements CompensableTransaction
 {
     private bool $executed = false;

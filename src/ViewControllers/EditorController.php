@@ -57,6 +57,7 @@ use Sabatier\Foundation\SortDescriptor;
 use Sabatier\Foundation\URL;
 use Sabatier\Foundation\URLFileTypeMappings;
 use Sabatier\Foundation\UserDefaults;
+use Sabatier\Foundation\UUID;
 use Sabatier\Service\Action;
 use Sabatier\Service\AuthorizationScope;
 use Sabatier\Service\BadRequestException;
@@ -104,6 +105,7 @@ use const Sabatier\CoreData\SQLStoreType;
 use const Sabatier\Foundation\kCFBundleDocumentTypesKey;
 use const Sabatier\Foundation\kCFBundleTypeNameKey;
 
+/** Serves the model editor and the actions of its menus, its inspector and the Assistant. */
 #[Endpoint("Editor", transformers: [HTMLTransformer::class])]
 final class EditorController extends ProjectController
 {
@@ -125,6 +127,7 @@ final class EditorController extends ProjectController
             UserDefaults::standard()->setObject($value, EditorSelectedViewPreferencesKey);
         }
     }
+    /** @var ArrayClass<int|float>|null The widths of the editor's panes, in percent. */
     #[Outlet]
     public ?ArrayClass $splitSizes {
         get => UserDefaults::standard()->array(EditorSplitSizesPreferencesKey);
@@ -446,7 +449,7 @@ final class EditorController extends ProjectController
                 EntityType::authorizable => new AuthorizableCodeGenerator($accessControlGenerator)->reservedPropertyNames,
                 EntityType::authorizableRole => new AuthorizableRoleCodeGenerator($accessControlGenerator)->reservedPropertyNames,
                 EntityType::authorization => new AuthorizationCodeGenerator($accessControlGenerator)->reservedPropertyNames,
-                EntityType::none => [],
+                EntityType::none => new ArrayClass(),
             };
             $existing = new Set($entity->attributesByName->keys)->union($entity->relationshipsByName->keys);
             return $this->missingReservedProperties = new Set($reservedPropertyNames)->subtracting($existing);
@@ -538,13 +541,16 @@ final class EditorController extends ProjectController
          * @throws Exception
          */
         get {
+            if (isset($this->transcriptionPrompt)) {
+                return $this->transcriptionPrompt;
+            }
             $entity = $this->selectedEntity;
             $prompt = new Dictionary([
                 "Entities" => $this->project->model?->entities->map(fn(Entity $entity): string => $entity->name)->join(", "),
                 "Relationships of $entity?->name" => $entity?->relationships->map(fn(Relationship $relationship): string => $relationship->name)->join(", "),
                 "Attributes of $entity?->name" => $entity?->attributes->map(fn(Attribute $attribute): string => $attribute->name)->join(", "),
             ])->filter(fn(?string $names): bool => (bool)$names)->map(fn(string $names, string $label): string => "$label: $names.")->join(" ");
-            return mb_strlen($prompt) <= self::maximumTranscriptionPromptLength ? $prompt : (string)preg_replace("/^\\S*\\s+/", "", mb_substr($prompt, -self::maximumTranscriptionPromptLength));
+            return $this->transcriptionPrompt = mb_strlen($prompt) <= self::maximumTranscriptionPromptLength ? $prompt : (string)preg_replace("/^\\S*\\s+/", "", mb_substr($prompt, -self::maximumTranscriptionPromptLength));
         }
     }
 
@@ -630,6 +636,7 @@ final class EditorController extends ProjectController
     #[Action(transformers: [JSONTransformer::class])]
     public function localize(): void
     {
+        /** @var ArrayClass<string> $languages */
         $languages = $this->request->parameters["languages"] ?? new ArrayClass(["en", "es"]);
         $transaction = new ExtractLocalizablesTransaction($this->project, new ArrayClass($languages));
         $transaction->execute();
@@ -741,7 +748,7 @@ final class EditorController extends ProjectController
             }
             foreach ($images as $image) {
                 $extension = URLFileTypeMappings::shared()->preferredExtension((string)$image["mimeType"]) ?? "bin";
-                $fileURL = $attachmentDirectory->appendingPathComponent(bin2hex(random_bytes(16)) . "." . $extension);
+                $fileURL = $attachmentDirectory->appendingPathComponent(new UUID()->uuidString . "." . $extension);
                 $fileManager->createFile($fileURL->path, base64_decode((string)$image["data"]));
                 $attachment = new Attachment($this->managedObjectContext);
                 $attachment->name = (string)$image["name"];

@@ -20,6 +20,7 @@ use Sabatier\Foundation\URL;
 use Sabatier\Foundation\UUID;
 use function Sabatier\Foundation\class_name;
 
+/** Generates the `@property` tags of a managed-object subclass, for the properties that need no declaration of their own. */
 final readonly class PropertyDocBlockGenerator
 {
     /**
@@ -32,11 +33,11 @@ final readonly class PropertyDocBlockGenerator
     /**
      * @param Entity $entity
      * @param Set<string> $existingProperties
-     * @param array<string> $reservedPropertyNames
+     * @param ArrayClass<string> $reservedPropertyNames
      * @param string $declaration
      * @return Set<string>
      */
-    public function generate(Entity $entity, Set $existingProperties, array $reservedPropertyNames, string $declaration): Set
+    public function generate(Entity $entity, Set $existingProperties, ArrayClass $reservedPropertyNames, string $declaration): Set
     {
         /** @var Set<string> $properties */
         $properties = new Set($existingProperties);
@@ -47,10 +48,12 @@ final readonly class PropertyDocBlockGenerator
     }
 
     /**
+     * @param Entity $entity
      * @param Set<string> $properties
-     * @param array<string> $reservedPropertyNames
+     * @param ArrayClass<string> $reservedPropertyNames
+     * @param string $declaration
      */
-    private function generateFromAttributes(Entity $entity, Set $properties, array $reservedPropertyNames, string $declaration): void
+    private function generateFromAttributes(Entity $entity, Set $properties, ArrayClass $reservedPropertyNames, string $declaration): void
     {
         /** @var Set<string> $attributeProperties */
         $attributeProperties = new Set($entity->attributes->sorted([new SortDescriptor("position")]))->compactMap(fn(Attribute $attr) => $this->generateAttributeProperty($attr, $reservedPropertyNames, $declaration));
@@ -58,12 +61,14 @@ final readonly class PropertyDocBlockGenerator
     }
 
     /**
-     * @param array<string> $reservedPropertyNames
+     * @param Attribute $attribute
+     * @param ArrayClass<string> $reservedPropertyNames
+     * @param string $declaration
      */
-    private function generateAttributeProperty(Attribute $attribute, array $reservedPropertyNames, string $declaration
+    private function generateAttributeProperty(Attribute $attribute, ArrayClass $reservedPropertyNames, string $declaration
     ): ?GeneratedProperty
     {
-        if (in_array($attribute->name, $reservedPropertyNames)) {
+        if ($reservedPropertyNames->containsElement($attribute->name)) {
             return null;
         }
         $type = $this->getAttributeType($attribute);
@@ -124,10 +129,10 @@ final readonly class PropertyDocBlockGenerator
     /**
      * @param Entity $entity
      * @param Set<string> $properties
-     * @param array<string> $reservedPropertyNames
+     * @param ArrayClass<string> $reservedPropertyNames
      * @param string $declaration
      */
-    private function generateFromRelationships(Entity $entity, Set $properties, array $reservedPropertyNames, string $declaration): void
+    private function generateFromRelationships(Entity $entity, Set $properties, ArrayClass $reservedPropertyNames, string $declaration): void
     {
         /** @var ArrayClass<string> $relationships */
         $relationships = $entity->relationships->sorted([new SortDescriptor("position")])->compactMap(fn(Relationship $relationship) => $this->generateRelationshipProperty($relationship, $reservedPropertyNames, $declaration, class_name(Set::class)));
@@ -135,11 +140,14 @@ final readonly class PropertyDocBlockGenerator
     }
 
     /**
-     * @param array<string> $reservedPropertyNames
+     * @param Relationship $relationship
+     * @param ArrayClass<string> $reservedPropertyNames
+     * @param string $declaration
+     * @param string $setClassName
      */
-    private function generateRelationshipProperty(Relationship $relationship, array $reservedPropertyNames, string $declaration, string $setClassName): ?GeneratedProperty
+    private function generateRelationshipProperty(Relationship $relationship, ArrayClass $reservedPropertyNames, string $declaration, string $setClassName): ?GeneratedProperty
     {
-        if (in_array($relationship->name, $reservedPropertyNames)) {
+        if ($reservedPropertyNames->containsElement($relationship->name)) {
             return null;
         }
         if ($this->propertyAttributeGenerator->shouldGenerateAttributes($relationship)) {

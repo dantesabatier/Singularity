@@ -40,6 +40,7 @@ use const App\TranscriptionModelPreferencesKey;
 use const App\TranscriptionURLPreferencesDefault;
 use const App\TranscriptionURLPreferencesKey;
 
+/** Serves the Preferences window and stores what is changed in it. */
 #[Endpoint("Preferences", transformers: [HTMLTransformer::class])]
 final class PreferencesController extends ViewController
 {
@@ -88,6 +89,7 @@ final class PreferencesController extends ViewController
             UserDefaults::standard()->setObject($value, EditorSelectedViewPreferencesKey);
         }
     }
+    /** @var ArrayClass<int|float>|null The widths of the editor's panes, in percent. */
     #[Outlet]
     public ?ArrayClass $editorSplitSizes {
         get => UserDefaults::standard()->array(EditorSplitSizesPreferencesKey);
@@ -137,6 +139,7 @@ final class PreferencesController extends ViewController
             UserDefaults::standard()->setObject($value, LLMModelPreferencesKey);
         }
     }
+    /** @var ArrayClass<Dictionary<mixed>>|null The providers as they are stored. */
     #[Outlet]
     public ?ArrayClass $editorAIProviders {
         get => UserDefaults::standard()->array(LLMProvidersPreferencesKey);
@@ -228,7 +231,10 @@ final class PreferencesController extends ViewController
         $this->data = UserDefaults::standard()->dictionaryRepresentation();
     }
 
-    /** @param ArrayClass<Dictionary<mixed>> $providers */
+    /**
+     * @param ArrayClass<Dictionary<mixed>> $providers
+     * @return ArrayClass<Dictionary<mixed>>
+     */
     private function editorAIProvidersWithPreservedAPIKeys(ArrayClass $providers): ArrayClass
     {
         /** @var ArrayClass<Dictionary<mixed>> $storedProviders */

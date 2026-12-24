@@ -12,6 +12,7 @@ use Sabatier\Foundation\URL;
 use function Sabatier\Foundation\fatal_error;
 use const Sabatier\Foundation\kCFBundleNameKey;
 
+/** Reads a bundle on disk into a new project, after checking that it holds an `Info.plist` and a model. */
 final readonly class ProjectBundleLoader
 {
     /**

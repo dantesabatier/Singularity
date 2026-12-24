@@ -20,6 +20,7 @@ use Sabatier\Foundation\URL;
 use Sabatier\Foundation\UUID;
 use function Sabatier\Foundation\class_name;
 
+/** Generates the declared properties of a managed-object subclass: those whose access control needs a PHP attribute, which a `@property` tag cannot carry. */
 final readonly class PropertyBlockGenerator
 {
     /**
@@ -30,11 +31,13 @@ final readonly class PropertyBlockGenerator
     }
 
     /**
+     * @param Entity $entity
      * @param Set<string> $uses
-     * @param array<string> $reservedPropertyNames
+     * @param string $declaration
+     * @param ArrayClass<string> $reservedPropertyNames
      * @return ArrayClass<PropertyBlock>
      */
-    public function generate(Entity $entity, Set $uses, string $declaration, array $reservedPropertyNames = []): ArrayClass
+    public function generate(Entity $entity, Set $uses, string $declaration, ArrayClass $reservedPropertyNames = new ArrayClass()): ArrayClass
     {
         /** @var ArrayClass<PropertyBlock> $blocks */
         $blocks = new ArrayClass();
@@ -45,18 +48,22 @@ final readonly class PropertyBlockGenerator
     }
 
     /**
+     * @param Entity $entity
      * @param Set<string> $uses
-     * @param array<string> $reservedPropertyNames
+     * @param string $declaration
+     * @param ArrayClass<string> $reservedPropertyNames
      * @return ArrayClass<PropertyBlock>
      */
-    private function generateFromAttributes(Entity $entity, Set $uses, string $declaration, array $reservedPropertyNames): ArrayClass
+    private function generateFromAttributes(Entity $entity, Set $uses, string $declaration, ArrayClass $reservedPropertyNames): ArrayClass
     {
         /** @var ArrayClass<PropertyBlock> */
-        return $entity->attributes->sorted([new SortDescriptor("position")])->compactMap(fn(Attribute $attribute): ?PropertyBlock => in_array($attribute->name, $reservedPropertyNames) ? null : $this->generateAttributeBlock($attribute, $uses, $declaration));
+        return $entity->attributes->sorted([new SortDescriptor("position")])->compactMap(fn(Attribute $attribute): ?PropertyBlock => $reservedPropertyNames->containsElement($attribute->name) ? null : $this->generateAttributeBlock($attribute, $uses, $declaration));
     }
 
     /**
+     * @param Attribute $attribute
      * @param Set<string> $uses
+     * @param string $declaration
      */
     private function generateAttributeBlock(Attribute $attribute, Set $uses, string $declaration): ?PropertyBlock
     {
@@ -97,19 +104,24 @@ final readonly class PropertyBlockGenerator
     }
 
     /**
+     * @param Entity $entity
      * @param Set<string> $uses
-     * @param array<string> $reservedPropertyNames
+     * @param string $declaration
+     * @param ArrayClass<string> $reservedPropertyNames
      * @return ArrayClass<PropertyBlock>
      */
-    private function generateFromRelationships(Entity $entity, Set $uses, string $declaration, array $reservedPropertyNames): ArrayClass
+    private function generateFromRelationships(Entity $entity, Set $uses, string $declaration, ArrayClass $reservedPropertyNames): ArrayClass
     {
         $setClassName = class_name(Set::class);
         /** @var ArrayClass<PropertyBlock> */
-        return $entity->relationships->sorted([new SortDescriptor("position")])->compactMap(fn(Relationship $relationship): ?PropertyBlock => in_array($relationship->name, $reservedPropertyNames) ? null : $this->generateRelationshipBlock($relationship, $uses, $declaration, $setClassName));
+        return $entity->relationships->sorted([new SortDescriptor("position")])->compactMap(fn(Relationship $relationship): ?PropertyBlock => $reservedPropertyNames->containsElement($relationship->name) ? null : $this->generateRelationshipBlock($relationship, $uses, $declaration, $setClassName));
     }
 
     /**
+     * @param Relationship $relationship
      * @param Set<string> $uses
+     * @param string $declaration
+     * @param string $setClassName
      */
     private function generateRelationshipBlock(Relationship $relationship, Set $uses, string $declaration, string $setClassName): ?PropertyBlock
     {
@@ -123,7 +135,9 @@ final readonly class PropertyBlockGenerator
     }
 
     /**
+     * @param Entity $entity
      * @param Set<string> $uses
+     * @param string $declaration
      * @return ArrayClass<PropertyBlock>
      */
     private function generateFromFetchedProperties(Entity $entity, Set $uses, string $declaration): ArrayClass
@@ -134,7 +148,10 @@ final readonly class PropertyBlockGenerator
     }
 
     /**
+     * @param FetchedProperty $fetchedProperty
      * @param Set<string> $uses
+     * @param string $declaration
+     * @param string $arrayClassName
      */
     private function generateFetchedPropertyBlock(FetchedProperty $fetchedProperty, Set $uses, string $declaration, string $arrayClassName
     ): ?PropertyBlock

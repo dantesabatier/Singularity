@@ -13,15 +13,16 @@ use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\Set;
 
+/** Generates the properties an entity needs to play a part in access control. A subclass names them and says which entities they apply to. */
 abstract class EntityRoleCodeGenerator
 {
     /** @var array<string, string> */
     abstract protected array $properties {
         get;
     }
-    /** @var array<string> */
-    public array $reservedPropertyNames {
-        get => array_keys($this->properties);
+    /** @var ArrayClass<string> The names of the properties the role brings with it, which the entity's own properties may not repeat. */
+    public ArrayClass $reservedPropertyNames {
+        get => new Dictionary($this->properties)->keys;
     }
 
     /**
@@ -34,6 +35,7 @@ abstract class EntityRoleCodeGenerator
     abstract protected function appliesTo(Entity $entity): bool;
 
     /**
+     * @param Entity $entity
      * @param Set<string> $existingClassProperties
      * @param Set<string> $uses
      * @return ArrayClass<PropertyBlock>
@@ -55,6 +57,9 @@ abstract class EntityRoleCodeGenerator
     }
 
     /**
+     * @param Entity $entity
+     * @param string $name
+     * @param string $type
      * @param Set<string> $uses
      */
     private function generatePropertyBlock(Entity $entity, string $name, string $type, Set $uses): PropertyBlock

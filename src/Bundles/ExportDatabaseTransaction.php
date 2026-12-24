@@ -21,6 +21,7 @@ use const Sabatier\CoreData\SQLSchemaHost;
 use const Sabatier\CoreData\SQLSchemaHostDefault;
 use const Sabatier\CoreData\SQLSchemaName;
 
+/** Dumps the database of a generated project to a file with `mariadb-dump`, using the credentials of the project's own `.env`. */
 final class ExportDatabaseTransaction implements Transaction
 {
     /** @var Dictionary<string> */

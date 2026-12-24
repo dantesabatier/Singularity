@@ -16,6 +16,7 @@ use Sabatier\Service\NotFoundException;
 use function Sabatier\Foundation\fatal_error;
 use const Sabatier\CoreData\ManagedObjectObjectIDKey;
 
+/** Gives an agent the constraints, the output format and the existing entities it needs to propose a data model. It changes nothing: the agent applies its proposal with `create`. */
 final class DesignModelTool extends AbstractTool
 {
     #[Override]

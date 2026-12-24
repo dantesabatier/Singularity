@@ -11,6 +11,7 @@ use App\Tests\Support\GeneratorTestCase;
 use Exception;
 use Override;
 use Sabatier\CoreData\AttributeType;
+use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\ObjectClass;
 use Sabatier\Foundation\Set;
 
@@ -32,7 +33,7 @@ final class PropertyDocBlockGeneratorTest extends GeneratorTestCase
      */
     private function generate(Entity $entity, array $reservedPropertyNames = [], string $declaration = "class Book extends ManagedObject\n{\n}\n"): array
     {
-        return $this->render($this->generator->generate($this->seal($entity), $this->emptyStringSet(), $reservedPropertyNames, $declaration));
+        return $this->render($this->generator->generate($this->seal($entity), $this->emptyStringSet(), new ArrayClass($reservedPropertyNames), $declaration));
     }
 
     /**
@@ -321,7 +322,7 @@ final class PropertyDocBlockGeneratorTest extends GeneratorTestCase
         $this->addAttribute($book, "title");
         /** @var Set<string> $existing */
         $existing = new Set([" * @property string \$handWritten"]);
-        $properties = $this->render($this->generator->generate($this->seal($book), $existing, [], "class Book\n{\n}\n"));
+        $properties = $this->render($this->generator->generate($this->seal($book), $existing, new ArrayClass(), "class Book\n{\n}\n"));
         self::assertContains(" * @property string \$handWritten", $properties);
         self::assertContains(" * @property string \$title", $properties);
     }

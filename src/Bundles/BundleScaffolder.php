@@ -21,6 +21,7 @@ use Sabatier\Foundation\FileAttributeKey;
 use Sabatier\Foundation\FileManager;
 use Sabatier\Foundation\URL;
 
+/** Creates the directories and base files of a new project's bundle, leaving alone the files that already exist. */
 final readonly class BundleScaffolder
 {
     /**

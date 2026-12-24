@@ -18,6 +18,7 @@ use Sabatier\Service\NotFoundException;
 use function Sabatier\Foundation\fatal_error;
 use const Sabatier\CoreData\ManagedObjectObjectIDKey;
 
+/** Saves a project and writes its model and generated files to its bundle. */
 final class SaveProjectTool extends WriteTool
 {
     #[Override]

@@ -68,7 +68,6 @@ final readonly class NewModelVersionTransaction implements Transaction
     }
 
     /**
-     * Turns a lone model file into a package, carrying the file inside under the name it already had.
      * @param ModelBundle $modelBundle Where the project keeps its model.
      * @throws Exception
      */
@@ -86,8 +85,7 @@ final readonly class NewModelVersionTransaction implements Transaction
     }
 
     /**
-     * Returns a numbered version name no version holds yet. Numbering starts at two because the
-     * unnumbered name belongs to the work in progress.
+     * Numbering starts at two because the unnumbered name belongs to the work in progress.
      * @param string $name The bundle's name, which every version is named after.
      * @param Dictionary<string> $versionChecksums The version checksum of every version so far, keyed by version name.
      */

@@ -9,6 +9,7 @@ use Override;
 use Sabatier\Foundation\KeyedArchiver;
 use Sabatier\Foundation\URL;
 
+/** Archives a project's managed-object model to its `.mom` file. */
 final class ModelFileWriter extends FileWriter
 {
     #[Override]

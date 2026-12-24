@@ -11,6 +11,7 @@ use Sabatier\Foundation\URL;
 use function Sabatier\Foundation\substring_from_index;
 use function Sabatier\Foundation\substring_to_index;
 
+/** Reads the parts of a managed-object subclass that is already on disk, so generating it again keeps the code written by hand. */
 final class ExistingClassParser
 {
     /**

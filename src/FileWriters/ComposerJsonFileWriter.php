@@ -10,6 +10,7 @@ use Sabatier\Foundation\UserDefaults;
 use function Sabatier\Foundation\slug;
 use const App\CompanyNamePreferencesKey;
 
+/** Generates the `composer.json` of a project, named after the company in Preferences and the project itself. */
 final class ComposerJsonFileWriter extends FileWriter
 {
     #[Override]

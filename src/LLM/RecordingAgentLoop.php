@@ -21,6 +21,7 @@ final class RecordingAgentLoop implements LLMAgentLoop
     }
     private ?LLMAgentSession $session = null;
 
+    /** @param LLMAgentLoop $loop The loop that runs the session. */
     public function __construct(private readonly LLMAgentLoop $loop = new ReActLLMAgentLoop())
     {
     }

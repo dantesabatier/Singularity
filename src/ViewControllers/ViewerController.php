@@ -24,6 +24,7 @@ use const App\ExportIncludeCommentsPreferencesKey;
 use const App\ExportIncludeDataPreferencesKey;
 use const App\ExportLastDirectoryPreferencesKey;
 
+/** Serves the SQL Schema Viewer, exports the project's database and remembers where its tables are placed. */
 #[Endpoint("Viewer", transformers: [HTMLTransformer::class])]
 final class ViewerController extends ProjectController
 {
@@ -88,7 +89,7 @@ final class ViewerController extends ProjectController
         $parameters = $this->request->parameters;
         /** @var Dictionary<mixed> $dictionary */
         $dictionary = UserDefaults::standard()->dictionary(EntityPositionsMappingPreferencesKey) ?? new Dictionary();
-        /** @var Dictionary<mixed> $dictionary */
+        /** @var Dictionary<mixed> $project */
         $project = $dictionary[$name] ?? new Dictionary();
         $project[$parameters["name"]] = $parameters["pos"];
         $dictionary[$name] = $project;

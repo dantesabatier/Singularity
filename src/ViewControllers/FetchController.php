@@ -12,6 +12,7 @@ use Sabatier\Foundation\Predicates\Predicate;
 use Sabatier\Service\ViewController;
 use const Sabatier\CoreData\ManagedObjectObjectIDKey;
 
+/** The base of the view controllers that fetch managed objects by the references a request carries. */
 abstract class FetchController extends ViewController
 {
     /**

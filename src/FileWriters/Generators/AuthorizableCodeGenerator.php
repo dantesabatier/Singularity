@@ -8,6 +8,7 @@ use App\Model\Entity;
 use Override;
 use Sabatier\Foundation\Set;
 
+/** Generates the members `Authorizable` requires of the entity that signs in. */
 final class AuthorizableCodeGenerator extends EntityRoleCodeGenerator
 {
     /** @var array<string, string> */

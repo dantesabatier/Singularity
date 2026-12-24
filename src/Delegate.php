@@ -28,6 +28,7 @@ use function Sabatier\Foundation\full_user_name;
 use const Sabatier\CoreData\PersistentHistoryTrackingKey;
 use const Sabatier\CoreData\PersistentStoreRemoteChangeNotificationPostOptionKey;
 
+/** The application's delegate: registers the default preferences, and configures the row cache, the renderer, the access policy and the security headers. */
 final class Delegate extends ObjectClass implements ApplicationDelegate
 {
     /** @var string The service's default with the microphone opened to the app's own pages, which the Assistant's dictation records from. */

@@ -37,11 +37,7 @@ final class Conversation extends ManagedObject
     public Dictionary $dictionaryRepresentation {
         get => new Dictionary(["objectID" => $this->objectID, "title" => $this->title, "provider" => $this->provider, "messages" => $this->messages->map(fn(Message $message): Dictionary => $message->dictionaryRepresentation), "interruption" => $this->interruption?->dictionaryRepresentation]);
     }
-    /**
-     * The agent loop persists one message per round, so a reply that queried three times arrives as three separate "Used 1 tool" messages. This folds the consecutive rounds that carry no text onto the next assistant message that does, which reads as a single "Used 3 tools". A message with content closes the group — its text and its calls belong together. When the last round is left without a reply (an error, or still in flight), the message carrying it is kept so the block is not lost. Token usage is added up the same way: an interrupted run and its retry share a round, and each recorded its own on its last message.
-     *
-     * @var ArrayClass<MessageRound>
-     */
+    /** @var ArrayClass<MessageRound> The messages as they are read, with the consecutive rounds that carry no text folded onto the next assistant message that does: the agent loop persists one message per round, so three queries read as a single "Used 3 tools". A message with content closes the group, because its text and its calls belong together, and a last round left without a reply keeps the message carrying it so the block is not lost. Token usage is added up the same way: an interrupted run and its retry share a round, and each recorded its own on its last message. */
     public ArrayClass $rounds {
         get {
             if (isset($this->rounds)) {

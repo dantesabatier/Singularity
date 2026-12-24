@@ -37,6 +37,7 @@ use function Sabatier\Foundation\human_readable_value;
 use function Sabatier\Foundation\localized_string;
 use function Sabatier\Foundation\substring_to_index;
 
+/** Renders the application's views with Latte, and provides the filters and functions the templates use. */
 final class LatteRenderer extends Renderer
 {
     private Engine $engine {

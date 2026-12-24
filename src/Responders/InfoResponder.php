@@ -14,6 +14,7 @@ use Sabatier\Service\Responder;
 use Sabatier\Service\Response;
 use Sabatier\Service\ResponsePipeline;
 
+/** Serves the output of `phpinfo()` at `/Info`. */
 #[Endpoint("Info", transformers: [HTMLTransformer::class])]
 final class InfoResponder extends Responder
 {

@@ -181,7 +181,6 @@ final class Entity extends ManagedObject
     }
 
     /**
-     * Walks the inheritance chain upwards and gathers a property collection along the way.
      * @template T of Property
      * @param Closure(Entity): ArrayClass<T> $properties The collection to read off each entity.
      * @return ArrayClass<T>

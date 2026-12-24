@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+/** The URLs a page loads its scripts and styles from: the Vite dev server in development, the built files otherwise. */
 final readonly class ViteAsset
 {
     /**

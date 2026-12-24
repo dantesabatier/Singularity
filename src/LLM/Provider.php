@@ -85,6 +85,11 @@ final class Provider
         return self::defaults();
     }
 
+    /**
+     * Returns the configured provider with the identifier, or `null` when there is none.
+     *
+     * @param string $identifier The provider's identifier, as stored in preferences.
+     */
     public static function find(string $identifier): ?self
     {
         return self::all()->first(fn(Provider $provider) => $provider->identifier === $identifier);

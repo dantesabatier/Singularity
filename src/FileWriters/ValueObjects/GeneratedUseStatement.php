@@ -7,6 +7,7 @@ namespace App\FileWriters\ValueObjects;
 use Override;
 use Sabatier\Foundation\ObjectClass;
 
+/** An import of a generated class, which renders as its `use` statement. */
 final class GeneratedUseStatement extends ObjectClass
 {
     #[Override]

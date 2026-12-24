@@ -12,6 +12,7 @@ use Sabatier\Foundation\Set;
 use Sabatier\Service\AuthorizationScope;
 use function Sabatier\Foundation\class_name;
 
+/** Generates the PHP attributes that enforce a model's access controls and ownership. */
 final readonly class PropertyAttributeGenerator
 {
     private string $scopeClass;
@@ -22,6 +23,7 @@ final readonly class PropertyAttributeGenerator
     }
 
     /**
+     * @param Property $property
      * @param Set<string> $uses Reference to uses set to add necessary imports
      * @return Set<string>
      */
@@ -52,6 +54,11 @@ final readonly class PropertyAttributeGenerator
         });
     }
 
+    /**
+     * Whether the property needs PHP attributes, and so a declaration of its own instead of a `@property` tag.
+     *
+     * @param Property $property The property to test.
+     */
     public function shouldGenerateAttributes(Property $property): bool
     {
         return ($property instanceof Relationship && $property->isOwner) || $property->accessControls->contains(fn(AccessControl $accessControl): bool => $accessControl->isEnabled);

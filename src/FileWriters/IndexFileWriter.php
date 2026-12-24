@@ -7,6 +7,7 @@ namespace App\FileWriters;
 use Override;
 use Sabatier\Service\Application;
 
+/** Generates the `index.php` of a project, the entry point every request runs through. */
 final class IndexFileWriter extends FileWriter
 {
     #[Override]

@@ -19,6 +19,7 @@ use Sabatier\Service\NotFoundException;
 use function Sabatier\Foundation\fatal_error;
 use const Sabatier\CoreData\ManagedObjectObjectIDKey;
 
+/** Generates the managed-object subclasses of a project and saves its bundle. */
 final class GenerateSubclassesTool extends WriteTool
 {
     #[Override]

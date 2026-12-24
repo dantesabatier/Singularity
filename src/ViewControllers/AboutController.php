@@ -16,6 +16,7 @@ use const Sabatier\Foundation\kCFBundleNameKey;
 use const Sabatier\Foundation\kCFBundleShortVersionStringKey;
 use const Sabatier\Foundation\kCFBundleVersionKey;
 
+/** Serves the About window, with the name, version and links the bundle declares. */
 #[Endpoint("About", transformers: [HTMLTransformer::class])]
 final class AboutController extends ViewController
 {

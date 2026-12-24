@@ -15,6 +15,7 @@ use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\FileAttributeKey;
 use Sabatier\Foundation\FileManager;
 
+/** Brings the files of a generated bundle up to date with the project: its model, its mapping models, its `.env` and its delegate. */
 final readonly class BundleUpdater
 {
     /**
@@ -58,8 +59,6 @@ final readonly class BundleUpdater
     }
 
     /**
-     * Emits a mapping model per map that declares the version it starts from.
-     *
      * A map without a source has no pair to migrate between, and the archive carries both models, so
      * there is nothing to write yet.
      * @throws Exception

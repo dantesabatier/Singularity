@@ -7,6 +7,7 @@ namespace App\FileWriters;
 use Override;
 use Sabatier\Service\Jobs\JobRunner;
 
+/** Generates the `cli.php` of a project, the entry point its scheduled jobs run through. */
 final class CliFileWriter extends FileWriter
 {
     #[Override]

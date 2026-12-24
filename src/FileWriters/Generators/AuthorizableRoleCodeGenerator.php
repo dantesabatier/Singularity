@@ -7,6 +7,7 @@ namespace App\FileWriters\Generators;
 use App\Model\Entity;
 use Override;
 
+/** Generates the members `AuthorizableRole` requires of the entity that groups authorizations. */
 final class AuthorizableRoleCodeGenerator extends EntityRoleCodeGenerator
 {
     /** @var array<string, string> */

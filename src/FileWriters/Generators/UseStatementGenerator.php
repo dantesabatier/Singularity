@@ -22,9 +22,11 @@ use Sabatier\Service\Authorization;
 use Sabatier\Service\AuthorizationScope;
 use Sabatier\Service\AuthorizationType;
 
+/** Generates the imports a managed-object subclass needs, added to those its file already has. */
 final class UseStatementGenerator
 {
     /**
+     * @param Entity $entity
      * @param Set<string> $existingUses
      * @return Set<string>
      */

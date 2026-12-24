@@ -9,6 +9,7 @@ use Override;
 use PHPUnit\Framework\TestCase;
 use Sabatier\Foundation\FileManager;
 use Sabatier\Foundation\URL;
+use Sabatier\Foundation\UUID;
 
 abstract class TemporaryDirectoryTestCase extends TestCase
 {
@@ -21,7 +22,7 @@ abstract class TemporaryDirectoryTestCase extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->temporaryDirectoryURL = URL::fileURL(sys_get_temp_dir() . "/singularity-tests-" . bin2hex(random_bytes(8)));
+        $this->temporaryDirectoryURL = FileManager::default()->temporaryDirectory->appendingPathComponent("singularity-tests-" . new UUID()->uuidString);
         FileManager::default()->createDirectory($this->temporaryDirectoryURL, true);
     }
 

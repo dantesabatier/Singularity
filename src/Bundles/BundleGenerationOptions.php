@@ -8,6 +8,7 @@ use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\Set;
 
+/** The optional capabilities a new project is generated with, as chosen in the Create New Project form. */
 final class BundleGenerationOptions
 {
     /** @var Dictionary<mixed> The request parameters that describe these options, keyed as the Create New Project form names its controls. */

@@ -31,6 +31,13 @@ use Throwable;
  */
 final readonly class ConversationRunner
 {
+    /**
+     * @param ManagedObjectContext $context The context that holds the conversation and is saved around the run.
+     * @param Project $project The project the conversation belongs to.
+     * @param LLMClient $client The client of the selected provider and model.
+     * @param LLMToolExecutor $toolExecutor Runs the tools the model calls.
+     * @param LLMExecutionPolicy $executionPolicy Decides which writes the run may perform.
+     */
     public function __construct(private ManagedObjectContext $context, private Project $project, private LLMClient $client, private LLMToolExecutor $toolExecutor, private LLMExecutionPolicy $executionPolicy)
     {
     }

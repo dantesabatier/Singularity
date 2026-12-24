@@ -32,8 +32,7 @@ final class BundleUpdaterTest extends CoreDataTestCase
         parent::setUp();
         $this->project = $this->makeProject();
         $this->model = $this->project->model ?? self::fail("Project has no model");
-        // The updater names the model package after the bundle directory while the version transaction
-        // names it after the project, so a real bundle directory carries the project's own name.
+        // The updater names the model package after the bundle directory while the version transaction names it after the project, so a real bundle directory carries the project's own name.
         $this->bundleURL = $this->makeTemporaryDirectory("bundle")->appendingPathComponent($this->project->name);
         FileManager::default()->createDirectory($this->bundleURL, true);
         $this->project->url = $this->bundleURL;

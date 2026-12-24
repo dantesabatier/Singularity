@@ -8,6 +8,7 @@ use Override;
 use Sabatier\Foundation\ObjectClass;
 use Sabatier\Foundation\Set;
 
+/** A declared property of a generated class, which renders with its PHP attributes and the accessors that read and write through key-value coding. */
 final class PropertyBlock extends ObjectClass
 {
     #[Override]

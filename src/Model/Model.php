@@ -151,28 +151,22 @@ final class Model extends ManagedObject
             $processEntity = function (Entity $entity, ?string $parentName = null) use (&$nodes, &$edges, &$processEntity): void {
                 $type = $entity->isAbstract ? "abstract" : ($entity->isFinal ? "final" : "normal");
                 $classes = $entity->isAbstract ? "abstract-entity" : ($entity->isFinal ? "final-entity" : "");
-                $attributesData = [];
-                foreach ($entity->attributes as $attribute) {
-                    $attributesData[] = [
-                        "name" => $attribute->name,
-                        "type" => $attribute->type->name,
-                        "isOptional" => $attribute->isOptional,
-                        "isTransient" => $attribute->isTransient,
-                        "defaultValue" => $attribute->defaultValue,
-                        "isDerived" => $attribute->isDerived,
-                        "reference" => $attribute->objectID->referenceObject,
-                    ];
-                }
-                $relationshipsData = [];
-                foreach ($entity->relationships as $relationship) {
-                    $relationshipsData[] = [
-                        "name" => $relationship->name,
-                        "destination" => $relationship->lazyDestinationEntityName,
-                        "isToMany" => $relationship->isToMany,
-                        "isOptional" => $relationship->isOptional,
-                        "deleteRule" => $relationship->deleteRule->name,
-                    ];
-                }
+                $attributesData = $entity->attributes->map(fn(Attribute $attribute): array => [
+                    "name" => $attribute->name,
+                    "type" => $attribute->type->name,
+                    "isOptional" => $attribute->isOptional,
+                    "isTransient" => $attribute->isTransient,
+                    "defaultValue" => $attribute->defaultValue,
+                    "isDerived" => $attribute->isDerived,
+                    "reference" => $attribute->objectID->referenceObject,
+                ])->array;
+                $relationshipsData = $entity->relationships->map(fn(Relationship $relationship): array => [
+                    "name" => $relationship->name,
+                    "destination" => $relationship->lazyDestinationEntityName,
+                    "isToMany" => $relationship->isToMany,
+                    "isOptional" => $relationship->isOptional,
+                    "deleteRule" => $relationship->deleteRule->name,
+                ])->array;
                 $node = [
                     "data" => [
                         "id" => $entity->name,

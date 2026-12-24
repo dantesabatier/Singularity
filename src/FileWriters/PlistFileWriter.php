@@ -24,6 +24,7 @@ use const Sabatier\Foundation\kCFBundleShortVersionStringKey;
 use const Sabatier\Foundation\kCFBundleTypeNameKey;
 use const Sabatier\Foundation\kCFBundleVersionKey;
 
+/** Generates the `Info.plist` of a project. */
 final class PlistFileWriter extends FileWriter
 {
     #[Override]

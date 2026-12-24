@@ -19,6 +19,7 @@ use App\Model\Entity;
 use Closure;
 use Exception;
 use Override;
+use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\ObjectClass;
 use Sabatier\Foundation\URL;
 
@@ -43,34 +44,6 @@ final class SubclassFileWriter extends FileWriter
     private readonly ClassDeclarationInjector $declarationInjector;
     private readonly ClassFileAssembler $fileAssembler;
     private readonly PropertyAttributeGenerator $accessControlGenerator;
-
-    /**
-     * @param URL $url The destination file this writer generates.
-     * @param Entity $entity The entity the generated subclass models.
-     * @param string $class The unqualified class name to generate.
-     * @param string $namespace The namespace the generated class belongs to.
-     * @param Closure $classNameGenerator Resolves the class name for a given entity, used for related-entity type hints.
-     */
-    public function __construct(URL $url, Entity $entity, string $class, string $namespace, Closure $classNameGenerator)
-    {
-        parent::__construct($url);
-        $this->namespace = $namespace;
-        $this->class = $class;
-        $this->entity = $entity;
-        $this->existingClassParser = new ExistingClassParser();
-        $this->useStatementGenerator = new UseStatementGenerator();
-        $accessControlGenerator = new PropertyAttributeGenerator();
-        $this->accessControlGenerator = $accessControlGenerator;
-        $this->propertyDocBlockGenerator = new PropertyDocBlockGenerator($accessControlGenerator);
-        $this->propertyBlockGenerator = new PropertyBlockGenerator($accessControlGenerator);
-        $this->authorizableCodeGenerator = new AuthorizableCodeGenerator($accessControlGenerator);
-        $this->authorizableRoleCodeGenerator = new AuthorizableRoleCodeGenerator($accessControlGenerator);
-        $this->authorizationCodeGenerator = new AuthorizationCodeGenerator($accessControlGenerator);
-        $this->magicMethodDocGenerator = new MagicMethodDocGenerator($classNameGenerator);
-        $this->declarationInjector = new ClassDeclarationInjector();
-        $this->fileAssembler = new ClassFileAssembler();
-    }
-
     #[Override]
     public string $contents {
         /**
@@ -87,7 +60,7 @@ final class SubclassFileWriter extends FileWriter
                 $this->entity->isAuthorizable => $this->authorizableCodeGenerator->reservedPropertyNames,
                 $this->entity->isAuthorizableRole => $this->authorizableRoleCodeGenerator->reservedPropertyNames,
                 $this->entity->isAuthorization => $this->authorizationCodeGenerator->reservedPropertyNames,
-                default => [],
+                default => new ArrayClass(),
             };
             $uses = $this->useStatementGenerator->generate($this->entity, $existingUses);
             $properties = $this->propertyDocBlockGenerator->generate($this->entity, $existingProperties, $reservedPropertyNames, $declaration);
@@ -114,5 +87,32 @@ final class SubclassFileWriter extends FileWriter
             $classAttributes = $this->accessControlGenerator->generateFieldAttributes($this->entity->accessControls, $uses);
             return $this->fileAssembler->assemble($this->namespace, $this->entity, $uses, $properties, $methods, $this->declarationInjector->inject($declaration, $propertyBlocks), $classAttributes);
         }
+    }
+
+    /**
+     * @param URL $url The destination file this writer generates.
+     * @param Entity $entity The entity the generated subclass models.
+     * @param string $class The unqualified class name to generate.
+     * @param string $namespace The namespace the generated class belongs to.
+     * @param Closure $classNameGenerator Resolves the class name for a given entity, used for related-entity type hints.
+     */
+    public function __construct(URL $url, Entity $entity, string $class, string $namespace, Closure $classNameGenerator)
+    {
+        parent::__construct($url);
+        $this->namespace = $namespace;
+        $this->class = $class;
+        $this->entity = $entity;
+        $this->existingClassParser = new ExistingClassParser();
+        $this->useStatementGenerator = new UseStatementGenerator();
+        $accessControlGenerator = new PropertyAttributeGenerator();
+        $this->accessControlGenerator = $accessControlGenerator;
+        $this->propertyDocBlockGenerator = new PropertyDocBlockGenerator($accessControlGenerator);
+        $this->propertyBlockGenerator = new PropertyBlockGenerator($accessControlGenerator);
+        $this->authorizableCodeGenerator = new AuthorizableCodeGenerator($accessControlGenerator);
+        $this->authorizableRoleCodeGenerator = new AuthorizableRoleCodeGenerator($accessControlGenerator);
+        $this->authorizationCodeGenerator = new AuthorizationCodeGenerator($accessControlGenerator);
+        $this->magicMethodDocGenerator = new MagicMethodDocGenerator($classNameGenerator);
+        $this->declarationInjector = new ClassDeclarationInjector();
+        $this->fileAssembler = new ClassFileAssembler();
     }
 }

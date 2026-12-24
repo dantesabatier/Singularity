@@ -10,6 +10,7 @@ use Sabatier\Service\BadRequestException;
 use Sabatier\Service\NotFoundException;
 use Sabatier\Service\Outlet;
 
+/** The base of the view controllers that work on one project, loaded from the request's `project` reference. */
 abstract class ProjectController extends FetchController
 {
     #[Outlet]

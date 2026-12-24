@@ -7,6 +7,7 @@ namespace App\Bundles;
 use Exception;
 use Override;
 
+/** Writes a project's model and generated files to its bundle. */
 final readonly class SaveBundleTransaction implements Transaction
 {
     /**

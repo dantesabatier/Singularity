@@ -8,6 +8,7 @@ use App\Model\Project;
 use Exception;
 use Override;
 
+/** Opens an existing bundle as a project, available in `$project` once executed. */
 final readonly class OpenBundleTransaction implements Transaction
 {
     public Project $project;

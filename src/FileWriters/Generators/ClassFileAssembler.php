@@ -10,12 +10,16 @@ use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Set;
 use function Sabatier\Foundation\class_name;
 
+/** Puts the generated parts of a managed-object subclass together as the contents of its file. */
 final class ClassFileAssembler
 {
     /**
+     * @param string $namespace
+     * @param Entity $entity
      * @param Set<string> $uses
      * @param Set<string> $properties
      * @param ArrayClass<string> $methods
+     * @param string $declaration
      * @param Set<string> $classAttributes
      */
     public function assemble(string $namespace, Entity $entity, Set $uses, Set $properties, ArrayClass $methods, string $declaration, Set $classAttributes = new Set()): string
@@ -58,6 +62,12 @@ final class ClassFileAssembler
         return "$content$declaration";
     }
 
+    /**
+     * Returns the empty declaration of a class that has no file yet, extending the superentity's class or `ManagedObject`.
+     *
+     * @param string $class The unqualified name of the class.
+     * @param Entity $entity The entity the class models, whose role decides the interface it implements.
+     */
     public function createDefaultDeclaration(string $class, Entity $entity): string
     {
         $superclass = $entity->superentity?->name ?? class_name(ManagedObject::class);

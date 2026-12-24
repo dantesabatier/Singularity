@@ -19,6 +19,7 @@ use Sabatier\Foundation\URL;
 use function Sabatier\Foundation\class_name;
 use function Sabatier\Foundation\fatal_error;
 
+/** Generates a managed-object subclass for every entity of a project, and records each class name in its entity. */
 final readonly class SubclassTransaction implements Transaction
 {
     /**
