@@ -150,7 +150,7 @@ Most frameworks treat persistence as plumbing and state as transient. Singularit
 
 - **Visual model editor** — design entities, attributes, relationships, fetched properties, fetch indexes, uniqueness constraints, fetch request templates, configurations, composite types, and access control roles.
 - **Two ways to see the model** — a table/inspector view and an interactive entity-relationship **graph view** (Cytoscape) with draggable, persisted layouts.
-- **Assistant** — an in-editor conversation that edits the model for you. Multi-provider (Anthropic and others), image attachments, MCP tool calls against the live model, persisted conversations, and token accounting.
+- **Assistant** — an in-editor conversation that edits the model for you. Multi-provider (Anthropic and others), image attachments, MCP tool calls against the live model that wait for your approval before they write, persisted conversations, and token accounting.
 - **Project scaffolding** — create a full web-service project from scratch, with optional security headers, CORS, and JWT auth generated in.
 - **Code generation** — generate managed object subclasses and project files on demand from your model.
 - **SQL schema viewer & export** — inspect the generated schema and export the database, optionally including data and comments.

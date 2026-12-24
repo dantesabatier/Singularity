@@ -119,25 +119,55 @@
                         {foreach $round->toolCalls as $toolCall}
                             <div n:if="$toolCall->structuredContent !== null && $toolCall->status !== App\Model\ToolCallStatus::error && $appToolNames->containsElement($toolCall->name)" class="ai-app-slot" data-tool-call="{$toolCall->dictionaryRepresentation|json}"></div>
                         {/foreach}
+                        {foreach $round->toolCalls as $toolCall}
+                            {var $preview = $writePreviews[$toolCall->identifier]}
+                            <section n:if="$preview !== null" class="ai-approval" data-tool-call-id="{$toolCall->identifier}" aria-label="{$preview->action} {$preview->title}">
+                                <header class="ai-approval__header">
+                                    <span class="ai-approval__action{if $toolCall->name === 'delete'} ai-approval__action--delete{/if}">{$preview->action}</span>
+                                    <span class="ai-approval__title">{$preview->title}</span>
+                                    <span n:if="$preview->detail !== null" class="ai-approval__detail">{$preview->detail}</span>
+                                </header>
+                                <div n:if="$preview->notice !== null || !$preview->sections->isEmpty" class="ai-approval__body scroll-view">
+                                    <p n:if="$preview->notice !== null" class="ai-approval__notice">{$preview->notice}</p>
+                                    {foreach $preview->sections as $section}
+                                        <h3 class="ai-approval__section">{$section->title}</h3>
+                                        <dl class="ai-approval__rows">
+                                            {foreach $section->rows as $row}
+                                                <div class="ai-approval__row">
+                                                    <dt>{$row->label}</dt>
+                                                    <dd><del n:if="$row->previousValue !== null">{$row->previousValue}</del> <span>{$row->value}</span></dd>
+                                                </div>
+                                            {/foreach}
+                                        </dl>
+                                    {/foreach}
+                                </div>
+                                <footer class="ai-approval__footer">
+                                    <button type="button" class="btn btn-sm btn-secondary" data-action="answer-approval" data-approved="false">Reject</button>
+                                    <button type="button" class="btn btn-sm {if $toolCall->name === 'delete'}btn-danger{else}btn-primary{/if}" data-action="answer-approval" data-approved="true"{if !$preview->isAcceptable} disabled{/if}>{$toolCall->name === "delete" ? "Delete" : "Accept"}</button>
+                                </footer>
+                            </section>
+                        {/foreach}
                         {if !$round->toolCalls->isEmpty}
                             {var $failedCount = $round->failedToolCallCount}
                             {var $pendingCount = $round->pendingToolCallCount}
+                            {var $awaitingCount = $round->awaitingToolCallCount}
+                            {var $rejectedCount = $round->rejectedToolCallCount}
                             <div class="ai-tool-group">
                                 <button class="ai-tool-group__header{if $failedCount > 0} ai-tool-group__header--error{/if}" type="button" data-action="toggle-tools">
                                     <span class="material-symbols-outlined ai-tool-group__arrow">chevron_right</span>
-                                    <span class="ai-tool-group__label">{$round->toolCalls->count} tool {$round->toolCalls->count === 1 ? "call" : "calls"}{if $failedCount > 0} · {$failedCount} failed{/if}{if $pendingCount > 0} · {$pendingCount} without result{/if}</span>
+                                    <span class="ai-tool-group__label">{$round->toolCalls->count} tool {$round->toolCalls->count === 1 ? "call" : "calls"}{if $failedCount > 0} · {$failedCount} failed{/if}{if $rejectedCount > 0} · {$rejectedCount} rejected{/if}{if $awaitingCount > 0} · {$awaitingCount} waiting for you{/if}{if $pendingCount > 0} · {$pendingCount} without result{/if}</span>
                                 </button>
                                 <div class="ai-tool-list" hidden>
                                     {foreach $round->toolCalls as $toolCall}
                                         {var $isError = $toolCall->status === App\Model\ToolCallStatus::error}
                                         <div class="ai-tool-item{if $isError} ai-tool-item--error{/if}">
-                                            <span class="material-symbols-outlined ai-tool-item__icon">{$toolCall->status === App\Model\ToolCallStatus::pending ? "pause_circle" : ($isError ? "error" : "manufacturing")}</span>
+                                            <span class="material-symbols-outlined ai-tool-item__icon">{=match ($toolCall->status) { App\Model\ToolCallStatus::pending, App\Model\ToolCallStatus::awaitingApproval => "pause_circle", App\Model\ToolCallStatus::rejected => "block", App\Model\ToolCallStatus::error => "error", default => "manufacturing" }}</span>
                                             <span class="ai-tool-item__name">{$toolCall->name ?? $toolCall->identifier}</span>
                                         </div>
                                     {/foreach}
                                     <div class="ai-tool-done{if $failedCount > 0} ai-tool-done--error{/if}">
-                                        <span class="material-symbols-outlined ai-tool-done__icon">{$pendingCount > 0 ? "pause_circle" : ($failedCount > 0 ? "warning" : "check_circle")}</span>
-                                        <span class="ai-tool-done__label">{$pendingCount > 0 ? "Not completed" : ($failedCount > 0 ? "Completed with errors" : "Done")}</span>
+                                        <span class="material-symbols-outlined ai-tool-done__icon">{$pendingCount + $awaitingCount > 0 ? "pause_circle" : ($failedCount > 0 ? "warning" : "check_circle")}</span>
+                                        <span class="ai-tool-done__label">{$awaitingCount > 0 ? "Waiting for you" : ($pendingCount > 0 ? "Not completed" : ($failedCount > 0 ? "Completed with errors" : "Done"))}</span>
                                     </div>
                                 </div>
                             </div>

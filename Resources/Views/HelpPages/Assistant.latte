@@ -44,6 +44,24 @@
         the conversation.
     </p>
 
+    <h2 class="help-heading">Accept or reject a change</h2>
+    <p>
+        The Assistant can read the project freely, but it asks before it writes. Each creation, change or deletion
+        waits in the conversation with what it would do, and so does every other tool that is not read-only:
+        saving the project, generating its classes, extracting its localizables, running a job or purging the history. Nothing runs until you click <strong>Accept</strong>, or <strong>Delete</strong>
+        when something would be deleted.
+    </p>
+    <ul>
+        <li><strong>A change</strong> shows each value it has today, struck through, beside the one it would have.</li>
+        <li><strong>A deletion</strong> also tells how many other objects would be deleted with it, and which ones would stay without their link to it.</li>
+        <li><strong>A tool that writes files</strong> shows the project's folder and what it would write in it.</li>
+    </ul>
+    <p>
+        <strong>Reject</strong> changes nothing, and the Assistant is told so that it can continue another way. If you
+        send another message instead of answering, the call counts as not approved. A call that is left unanswered
+        is still there when you open the conversation again.
+    </p>
+
     <p>
         Below each answer is the number of tokens it used, split into input and output. It stays with the
         conversation when you open it again.

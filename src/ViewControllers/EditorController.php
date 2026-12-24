@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace App\ViewControllers;
 
+use App\Approval\WritePreview;
+use App\Approval\WritePreviewBuilder;
 use App\Bundles\BundleUpdater;
 use App\Bundles\ExtractLocalizablesTransaction;
 use App\Bundles\NewModelVersionTransaction;
@@ -36,6 +38,7 @@ use App\Model\Project;
 use App\Model\Property;
 use App\Model\Relationship;
 use App\Model\Role;
+use App\Model\ToolCall;
 use App\Model\UniquenessConstraint;
 use Exception;
 use Override;
@@ -68,7 +71,6 @@ use Sabatier\Service\InternalServerErrorException;
 use Sabatier\Service\JSONTransformer;
 use Sabatier\Service\LLM\LLMExecutionPolicy;
 use Sabatier\Service\LLM\LLMMessageRole;
-use Sabatier\Service\LLM\LLMToolCall;
 use Sabatier\Service\LLM\TranscriptionClient;
 use Sabatier\Service\MCP\MCPInstructionsProvider;
 use Sabatier\Service\MCP\Resources\ResourceRegistry;
@@ -87,6 +89,7 @@ use Sabatier\Service\MCP\Tools\ToolRegistry;
 use Sabatier\Service\NotFoundException;
 use Sabatier\Service\Outlet;
 use Throwable;
+use const Sabatier\CoreData\ManagedObjectObjectIDKey;
 use const App\EditorAssistantEnabledPreferencesKey;
 use const App\EditorGraphViewValue;
 use const App\EditorSelectedViewPreferencesKey;
@@ -512,12 +515,36 @@ final class EditorController extends ProjectController
                 });
         }
     }
-    /** @var LLMExecutionPolicy Approves the editor's design writes by name, so newly registered tools remain denied until explicitly admitted; no production store is edited here. */
+    /** @var Dictionary<WritePreview> What each write that waits for the user would do, by the identifier of its call. It is worked out when it is shown rather than when the run stops, because the answer may come another day, with other values stored. */
+    #[Outlet]
+    private(set) Dictionary $writePreviews {
+        get => $this->writePreviews ??= ($this->selectedConversation->awaitingToolCalls ?? new Set())->reduce(new Dictionary(),
+            /**
+             * @param Dictionary<WritePreview> $writePreviews
+             * @return Dictionary<WritePreview>
+             */
+            function (Dictionary $writePreviews, ToolCall $toolCall): Dictionary {
+                $writePreviews[$toolCall->identifier] = new WritePreviewBuilder($this->managedObjectContext, $this->descriptor->schema, $toolCall)->writePreview;
+                return $writePreviews;
+            });
+    }
+    /** @var LLMExecutionPolicy The one place that says which writes run without asking the user, and it approves none. The public access policy says who may use Singularity, not what the model may do unasked. */
     private LLMExecutionPolicy $executionPolicy {
-        get => $this->executionPolicy ??= new LLMExecutionPolicy(writeApproval: fn(LLMToolCall $toolCall): bool => match ($toolCall->name) {
-            "create", "update", "delete", "save_project", "generate_subclasses", "extract_localizables" => true,
-            default => false
-        });
+        get => $this->executionPolicy ??= new LLMExecutionPolicy();
+    }
+    private ConversationRunner $runner {
+        /**
+         * @throws Exception
+         */
+        get {
+            if (isset($this->runner)) {
+                return $this->runner;
+            }
+            /** @var string $model */
+            $model = $this->request->parameters["model"] ?? UserDefaults::standard()->string(LLMModelPreferencesKey) ?? throw new BadRequestException("No model configured.");
+            $provider = Provider::find($this->providerID) ?? throw new InternalServerErrorException("Provider `$this->providerID` not configured");
+            return $this->runner = new ConversationRunner($this->managedObjectContext, $this->project, $provider->client($model), new IsolatedToolExecutor($this->managedObjectContext), $this->executionPolicy);
+        }
     }
     private string $providerID {
         get => $this->providerID ??= (string)($this->request->parameters["provider"] ?? UserDefaults::standard()->string(LLMProviderPreferencesKey) ?? throw new BadRequestException("No provider configured."));
@@ -723,6 +750,16 @@ final class EditorController extends ProjectController
         }
         $lines->append("");
         $lines->append("When the user asks questions or requests changes, assume they refer to the selected context unless otherwise specified.");
+        $lines->append("");
+        $lines->append("## Approval of writes");
+        $lines->append("");
+        $lines->append("Every call that writes waits for the user: the editor shows them what it would change and runs nothing until they accept it. Make the call directly, without asking for confirmation in the text.");
+        $lines->append("");
+        $lines->append("- Write only what the user asked for. Never save the project, generate its classes or extract its localizables on your own initiative.");
+        $lines->append("- Each call is a question to the user, so ask few: create an entity in one call, with its properties nested in it.");
+        $lines->append("- Do not hand writes to a subagent: it cannot make them.");
+        $lines->append("- When the result says that the user rejected a call or did not approve it, nothing changed: do not repeat it or look for another way to do the same.");
+        $lines->append("- Do not say that something was done until you have the result that confirms it.");
         return $lines->join("\n");
     }
 
@@ -772,6 +809,31 @@ final class EditorController extends ProjectController
         $last = $conversation->messages->last;
         $last !== null && ($last->role !== LLMMessageRole::assistant || !$last->toolCalls->isEmpty) ?: throw new BadRequestException("The conversation has no run to retry.");
         $this->run($conversation);
+    }
+
+    /**
+     * Takes the user's answer to a write the model asked for. An accepted one runs with the stored arguments, never with any that come in the request, and the run continues once none is left to answer.
+     *
+     * @throws Throwable
+     */
+    #[Action(HTTPRequestMethod::post, "/assistant/approval", [JSONTransformer::class])]
+    public function answerApproval(): void
+    {
+        $parameters = $this->request->parameters;
+        $isApproved = $parameters["isApproved"];
+        is_bool($isApproved) ?: throw new BadRequestException("`isApproved` is required");
+        $identifier = (string)($parameters["toolCall"] ?? throw new BadRequestException("`toolCall` is required"));
+        /** @var Dictionary<mixed> $snapshot */
+        $snapshot = $parameters["conversation"] ?? throw new BadRequestException("`conversation` is required");
+        // Read from the store rather than built from the request, so that what runs is what the user was shown.
+        $conversation = $this->fetchByReference(Conversation::class, (int)$snapshot[ManagedObjectObjectIDKey]) ?? throw new NotFoundException("Conversation not found");
+        $toolCall = $conversation->awaitingToolCalls->first(fn(ToolCall $toolCall): bool => $toolCall->identifier === $identifier) ?? throw new BadRequestException("That call was already answered.");
+        $this->runner->answer($toolCall, $isApproved);
+        if ($conversation->awaitingToolCalls->isEmpty) {
+            $this->run($conversation);
+        } else {
+            $this->data = $conversation->dictionaryRepresentation;
+        }
     }
 
     /**
@@ -833,11 +895,7 @@ final class EditorController extends ProjectController
      */
     private function run(Conversation $conversation, ?Message $userMessage = null, ?ArrayClass $images = null): void
     {
-        /** @var string $model */
-        $model = $this->request->parameters["model"] ?? UserDefaults::standard()->string(LLMModelPreferencesKey) ?? throw new BadRequestException("No model configured.");
-        $provider = Provider::find($this->providerID) ?? throw new InternalServerErrorException("Provider `$this->providerID` not configured");
-        $toolExecutor = new IsolatedToolExecutor($this->managedObjectContext);
-        $run = new ConversationRunner($this->managedObjectContext, $this->project, $provider->client($model), $toolExecutor, $this->executionPolicy)->run($conversation, $this->buildSystemPrompt(), $userMessage, $images);
+        $run = $this->runner->run($conversation, $this->buildSystemPrompt(), $userMessage, $images);
         $data = $conversation->dictionaryRepresentation;
         $data["run"] = new RunStatus($run);
         $this->data = $data;

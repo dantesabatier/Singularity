@@ -17,6 +17,14 @@ final class MessageRound
         get => $this->toolCalls->filter(fn(ToolCall $toolCall): bool => $toolCall->status === ToolCallStatus::error)->count;
     }
 
+    public int $awaitingToolCallCount {
+        get => $this->toolCalls->filter(fn(ToolCall $toolCall): bool => $toolCall->status === ToolCallStatus::awaitingApproval)->count;
+    }
+
+    public int $rejectedToolCallCount {
+        get => $this->toolCalls->filter(fn(ToolCall $toolCall): bool => $toolCall->status === ToolCallStatus::rejected)->count;
+    }
+
     /**
      * @param Message $message The message that carries the round's text and identity.
      * @param ArrayClass<ToolCall> $toolCalls Every tool call of the round, including those folded in from preceding text-less messages.

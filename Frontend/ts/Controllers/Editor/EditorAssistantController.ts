@@ -165,6 +165,11 @@ export class EditorAssistantController {
             void this.retryRun()
             return
         }
+        const answer = (e.target as Element).closest<HTMLElement>("[data-action='answer-approval']")
+        if (answer) {
+            void this.answerApproval(answer)
+            return
+        }
         const suggestion = (e.target as Element).closest<HTMLElement>("[data-assistant-suggestion]")
         if (suggestion) {
             this.applySuggestion(suggestion.dataset.assistantSuggestion ?? "")
@@ -394,6 +399,9 @@ export class EditorAssistantController {
         const sentMessage = this.appendMessageBubble({role: "user", content, images: images.length > 0 ? images : undefined, thumbnailURLs: thumbnailURLs.length > 0 ? thumbnailURLs : undefined})
 
         const isNewConversation = !this.currentConversationID
+        // Writing another message rejects the writes that were waiting, so the conversation has to be drawn again without them.
+        const hasApprovals = document.querySelector(".ai-approval") !== null
+        this.setApprovalsDisabled(true)
 
         const body: Record<string, unknown> = {
             project: this.currentProjectID,
@@ -433,7 +441,7 @@ export class EditorAssistantController {
             if (titleEl) {
                 titleEl.textContent = data.title
             }
-            let modelWasChanged = false
+            let modelWasChanged = hasApprovals
             const sentMessageIndex = data.messages.map(message => message.role).lastIndexOf("user")
             for (const msg of this.groupToolCallRounds(data.messages.slice(sentMessageIndex + 1))) {
                 this.appendMessageBubble(msg)
@@ -452,6 +460,7 @@ export class EditorAssistantController {
             this.renderRunStatus()
         } finally {
             this.isSending = false
+            this.setApprovalsDisabled(false)
             this.updateSendButton()
         }
     }
@@ -464,17 +473,31 @@ export class EditorAssistantController {
 
     // Runs the last request again over the stored history without adding another copy of the message: the server continues where the run stopped.
     private async retryRun(): Promise<void> {
+        await this.continueRun("/assistant/retry")
+    }
+
+    // The server runs an accepted write with the arguments it stored and shows the model the answer, so only which call and what was decided travel.
+    private async answerApproval(button: HTMLElement): Promise<void> {
+        const toolCall = button.closest<HTMLElement>(".ai-approval")?.dataset.toolCallId
+        if (toolCall) {
+            await this.continueRun("/assistant/approval", {toolCall, isApproved: button.dataset.approved === "true"})
+        }
+    }
+
+    private async continueRun(url: string, answer: Record<string, unknown> = {}): Promise<void> {
         if (this.isSending || !this.currentConversationID) {
             return
         }
         this.isSending = true
         this.runStatuses.delete(this.currentConversationID)
         document.getElementById("assistant-run-status")?.remove()
+        this.setApprovalsDisabled(true)
         this.setStatus("thinking")
         try {
-            let data: {objectID: string; interruption: Interruption | null; run: RunStatus}
+            let data: {objectID: string; interruption: Interruption | null; run?: RunStatus}
             try {
-                const response = await this.requestRun("/assistant/retry", {
+                const response = await this.requestRun(url, {
+                    ...answer,
                     project: this.currentProjectID,
                     conversation: {objectID: this.currentConversationID, title: this.storedConversationTitle},
                     provider: this.selectedProvider,
@@ -491,15 +514,24 @@ export class EditorAssistantController {
                 this.renderMissingAnswer(error)
                 return
             }
-            this.runStatuses.set(String(data.objectID), data.run)
+            // Without a run, other writes of the same round are still waiting for their answer.
+            if (data.run) {
+                this.runStatuses.set(String(data.objectID), data.run)
+            }
             this.storeInterruption(String(data.objectID), data.interruption)
             // The continued run may have added tool rounds after messages already on screen, so the conversation is rendered again from the server rather than appended to.
             await this.context.viewNavigator.push(window.location.href)
             this.renderRunStatus()
         } finally {
             this.isSending = false
+            this.setApprovalsDisabled(false)
             this.updateSendButton()
         }
+    }
+
+    // One whose effect the server could not work out arrives without the option to accept it, and stays that way.
+    private setApprovalsDisabled(isDisabled: boolean): void {
+        document.querySelectorAll<HTMLElement>(".ai-approval").forEach(approval => approval.toggleAttribute("inert", isDisabled))
     }
 
     private async requestRun(url: string, body: Record<string, unknown>): Promise<Response> {
@@ -1139,6 +1171,8 @@ export class EditorAssistantController {
 
         const failedCount = toolCalls.filter(c => c.isError).length
         const pendingCount = toolCalls.filter(c => c.status === 0).length
+        const awaitingCount = toolCalls.filter(c => c.status === 3).length
+        const rejectedCount = toolCalls.filter(c => c.status === 4).length
         const count = toolCalls.length
         const header = document.createElement("button")
         header.type = "button"
@@ -1146,6 +1180,8 @@ export class EditorAssistantController {
         header.dataset.action = "toggle-tools"
         const headerLabel = `${count} tool ${count === 1 ? "call" : "calls"}`
             + (failedCount > 0 ? ` · ${failedCount} failed` : "")
+            + (rejectedCount > 0 ? ` · ${rejectedCount} rejected` : "")
+            + (awaitingCount > 0 ? ` · ${awaitingCount} waiting for you` : "")
             + (pendingCount > 0 ? ` · ${pendingCount} without result` : "")
         header.classList.toggle("ai-tool-group__header--error", failedCount > 0)
         header.innerHTML = `<span class="material-symbols-outlined ai-tool-group__arrow">chevron_right</span><span class="ai-tool-group__label">${headerLabel}</span>`
@@ -1158,15 +1194,15 @@ export class EditorAssistantController {
         for (const call of toolCalls) {
             const item = document.createElement("div")
             item.className = call.isError ? "ai-tool-item ai-tool-item--error" : "ai-tool-item"
-            const icon = call.status === 0 ? "pause_circle" : call.isError ? "error" : "manufacturing"
+            const icon = call.status === 0 || call.status === 3 ? "pause_circle" : call.status === 4 ? "block" : call.isError ? "error" : "manufacturing"
             item.innerHTML = `<span class="material-symbols-outlined ai-tool-item__icon">${icon}</span><span class="ai-tool-item__name">${this.escapeHTML(call.name)}</span>`
             list.appendChild(item)
         }
 
         const done = document.createElement("div")
         done.className = failedCount > 0 ? "ai-tool-done ai-tool-done--error" : "ai-tool-done"
-        const doneIcon = pendingCount > 0 ? "pause_circle" : failedCount > 0 ? "warning" : "check_circle"
-        const doneLabel = pendingCount > 0 ? "Not completed" : failedCount > 0 ? "Completed with errors" : "Done"
+        const doneIcon = pendingCount + awaitingCount > 0 ? "pause_circle" : failedCount > 0 ? "warning" : "check_circle"
+        const doneLabel = awaitingCount > 0 ? "Waiting for you" : pendingCount > 0 ? "Not completed" : failedCount > 0 ? "Completed with errors" : "Done"
         done.innerHTML = `<span class="material-symbols-outlined ai-tool-done__icon">${doneIcon}</span><span class="ai-tool-done__label">${doneLabel}</span>`
         list.appendChild(done)
 
@@ -1212,6 +1248,11 @@ export class EditorAssistantController {
         document.getElementById("assistant-run-status")?.remove()
         const run = this.currentConversationID ? this.runStatuses.get(this.currentConversationID) : undefined
         const interruption = this.currentConversationID ? this.interruptions.get(this.currentConversationID) : undefined
+        if (document.querySelector("#assistant-messages .ai-approval")) {
+            this.setStatus("waiting")
+            this.scrollToBottom()
+            return
+        }
         if (run) this.setStatus(run.isComplete ? "done" : "stopped")
         if (!interruption) return
         if (!run) this.setStatus("stopped")
@@ -1246,12 +1287,12 @@ export class EditorAssistantController {
         return notice
     }
 
-    private setStatus(state: "idle" | "thinking" | "error" | "done" | "stopped"): void {
+    private setStatus(state: "idle" | "thinking" | "waiting" | "error" | "done" | "stopped"): void {
         const statusEl = document.getElementById("ai-status")
         if (statusEl) {
-            statusEl.classList.remove("is-idle", "is-thinking", "is-error", "is-done", "is-stopped")
+            statusEl.classList.remove("is-idle", "is-thinking", "is-waiting", "is-error", "is-done", "is-stopped")
             statusEl.classList.add(`is-${state}`)
-            statusEl.textContent = ({"idle": "Idle", "thinking": "Thinking…", "error": "Error", "done": "Done", "stopped": "Incomplete"})[state]
+            statusEl.textContent = ({"idle": "Idle", "thinking": "Thinking…", "waiting": "Waiting", "error": "Error", "done": "Done", "stopped": "Incomplete"})[state]
         }
         const thinkingEl = document.getElementById("assistant-thinking")
         const isRunning = state === "thinking"

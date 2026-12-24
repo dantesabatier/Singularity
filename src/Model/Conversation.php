@@ -37,6 +37,10 @@ final class Conversation extends ManagedObject
     public Dictionary $dictionaryRepresentation {
         get => new Dictionary(["objectID" => $this->objectID, "title" => $this->title, "provider" => $this->provider, "messages" => $this->messages->map(fn(Message $message): Dictionary => $message->dictionaryRepresentation), "interruption" => $this->interruption?->dictionaryRepresentation]);
     }
+    /** @var Set<ToolCall> The writes the user has yet to accept or reject. Only the last message may hold them, because the next one closes them. */
+    public Set $awaitingToolCalls {
+        get => $this->messages->last?->toolCalls->filter(fn(ToolCall $toolCall): bool => $toolCall->status === ToolCallStatus::awaitingApproval) ?? new Set();
+    }
     /** @var ArrayClass<MessageRound> The messages as they are read, with the consecutive rounds that carry no text folded onto the next assistant message that does: the agent loop persists one message per round, so three queries read as a single "Used 3 tools". A message with content closes the group, because its text and its calls belong together, and a last round left without a reply keeps the message carrying it so the block is not lost. Token usage is added up the same way: an interrupted run and its retry share a round, and each recorded its own on its last message. */
     public ArrayClass $rounds {
         get {

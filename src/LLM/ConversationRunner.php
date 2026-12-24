@@ -13,6 +13,7 @@ use App\Model\ToolCallStatus;
 use Sabatier\CoreData\ManagedObjectContext;
 use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Dictionary;
+use Sabatier\Foundation\Set;
 use Sabatier\Service\LLM\LLMAgent;
 use Sabatier\Service\LLM\LLMClient;
 use Sabatier\Service\LLM\LLMConversationTitler;
@@ -20,6 +21,8 @@ use Sabatier\Service\LLM\LLMExecutionPolicy;
 use Sabatier\Service\LLM\LLMMessage;
 use Sabatier\Service\LLM\LLMMessageRole;
 use Sabatier\Service\LLM\LLMRun;
+use Sabatier\Service\LLM\LLMRunStopReason;
+use Sabatier\Service\LLM\LLMToolCall;
 use Sabatier\Service\LLM\LLMToolDiscovery;
 use Sabatier\Service\LLM\LLMToolExecutor;
 use Throwable;
@@ -31,15 +34,48 @@ use Throwable;
  */
 final readonly class ConversationRunner
 {
+    private const string rejectedResult = "The user rejected this call: it did not run and nothing changed. Do not repeat it; ask what they want instead or continue without it.";
+    private const string unansweredResult = "The user did not approve this call and wrote another message instead: it did not run and nothing changed.";
+
     /**
      * @param ManagedObjectContext $context The context that holds the conversation and is saved around the run.
      * @param Project $project The project the conversation belongs to.
      * @param LLMClient $client The client of the selected provider and model.
      * @param LLMToolExecutor $toolExecutor Runs the tools the model calls.
-     * @param LLMExecutionPolicy $executionPolicy Decides which writes the run may perform.
+     * @param LLMExecutionPolicy $executionPolicy Decides which writes run without asking. Every other one stops the run until the user answers it.
      */
     public function __construct(private ManagedObjectContext $context, private Project $project, private LLMClient $client, private LLMToolExecutor $toolExecutor, private LLMExecutionPolicy $executionPolicy)
     {
+    }
+
+    /**
+     * Carries out the user's answer to a write that stopped a run. An accepted call runs with the arguments that were stored, which are the ones the user was shown.
+     *
+     * @param ToolCall $toolCall The call that waits for the answer.
+     * @param bool $isApproved Whether the user accepted it.
+     * @throws Throwable
+     */
+    public function answer(ToolCall $toolCall, bool $isApproved): void
+    {
+        if (!$isApproved) {
+            $this->reject($toolCall, self::rejectedResult);
+            $this->context->save();
+            return;
+        }
+        // It stops waiting before it runs: if something fails halfway, accepting it again would write twice.
+        $toolCall->status = ToolCallStatus::pending;
+        $this->context->save();
+        try {
+            $result = $this->toolExecutor->execute(new LLMToolCall($toolCall->identifier, $toolCall->name, $toolCall->arguments));
+            $toolCall->result = $result->text;
+            $toolCall->structuredContent = $result->structuredContent === null ? null : Dictionary::dictionaryWithArray($result->structuredContent);
+            $toolCall->status = $result->isError ? ToolCallStatus::error : ToolCallStatus::completed;
+        } catch (Throwable $exception) {
+            error_log((string)$exception);
+            $toolCall->result = "The call failed while it ran, so it may have changed something: {$exception->getMessage()}";
+            $toolCall->status = ToolCallStatus::error;
+        }
+        $this->context->save();
     }
 
     /**
@@ -53,6 +89,10 @@ final readonly class ConversationRunner
      */
     public function run(Conversation $conversation, string $systemPrompt, ?Message $userMessage = null, ?ArrayClass $images = null): LLMRun
     {
+        // Writing another message instead of answering approves nothing. The new message is already the last one, so every message is searched.
+        foreach ($conversation->messages as $message) {
+            $message->toolCalls->filter(fn(ToolCall $toolCall): bool => $toolCall->status === ToolCallStatus::awaitingApproval)->forEach(fn(ToolCall $toolCall) => $this->reject($toolCall, self::unansweredResult));
+        }
         /** @var ArrayClass<LLMMessage> $history */
         $history = new ArrayClass();
         foreach ($conversation->messages as $message) {
@@ -114,10 +154,15 @@ final readonly class ConversationRunner
             $lastMessage->cacheCreationInputTokens = $run->cacheCreationInputTokens;
             $lastMessage->cacheReadInputTokens = $run->cacheReadInputTokens;
         }
+        $callsToApprove = $this->callsToApprove($run);
         foreach ($run->toolCallResults as $result) {
             /** @var ToolCall|null $toolCall */
             $toolCall = $toolCallMap[$result->call->id];
             if ($toolCall === null) {
+                continue;
+            }
+            if ($callsToApprove->containsElement($result->call->id)) {
+                $toolCall->status = ToolCallStatus::awaitingApproval;
                 continue;
             }
             $toolCall->result = $result->content;
@@ -129,7 +174,28 @@ final readonly class ConversationRunner
             };
         }
         $this->charge($conversation, $run->inputTokens, $run->outputTokens);
-        $this->recordInterruption($conversation, $run);
+        $this->recordInterruption($conversation, $run, !$callsToApprove->isEmpty);
+    }
+
+    /**
+     * The writes of the last round that the run left undone: the one that stopped it and those behind it. One with unreadable arguments cannot be accepted, and one of a subagent is not in the conversation.
+     *
+     * @return Set<string>
+     */
+    private function callsToApprove(LLMRun $run): Set
+    {
+        if ($run->stopReason !== LLMRunStopReason::writeApprovalRequired) {
+            return new Set();
+        }
+        /** @var ArrayClass<LLMToolCall> $toolCalls */
+        $toolCalls = $run->messages->last(fn(LLMMessage $message): bool => $message->role === LLMMessageRole::assistant)?->toolCalls ?? new ArrayClass();
+        return new Set($toolCalls->filter(fn(LLMToolCall $call): bool => $call->argumentsError === null && $this->toolExecutor->contains($call) && !$this->toolExecutor->isReadOnly($call) && !$this->executionPolicy->approvesWrite($call))->map(fn(LLMToolCall $call): string => $call->id));
+    }
+
+    private function reject(ToolCall $toolCall, string $result): void
+    {
+        $toolCall->result = $result;
+        $toolCall->status = ToolCallStatus::rejected;
     }
 
     /** Titles a conversation that has no title, from its first question and this run's answer. Only one that arrives untitled: a title the user typed is never replaced. It happens here rather than on creation so that a conversation whose first run was interrupted also gets one, on retry. */
@@ -154,11 +220,11 @@ final readonly class ConversationRunner
         $conversation->totalTokens = $conversation->inputTokens + $conversation->outputTokens;
     }
 
-    /** The interruption is stored so the notice and its retry are still there when the conversation is opened again, and it is deleted as soon as a run completes. */
-    private function recordInterruption(Conversation $conversation, LLMRun $run): void
+    /** The interruption is stored so the notice and its retry are still there when the conversation is opened again, and it is deleted as soon as a run completes. Waiting for the user's answer is not an interruption: the conversation already shows what is left to answer. */
+    private function recordInterruption(Conversation $conversation, LLMRun $run, bool $isAwaitingApproval): void
     {
         $interruption = $conversation->interruption;
-        if ($run->isComplete) {
+        if ($run->isComplete || $isAwaitingApproval) {
             if ($interruption !== null) {
                 $this->context->delete($interruption);
             }

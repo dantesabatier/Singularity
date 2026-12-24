@@ -165,6 +165,7 @@ The in-editor Assistant is driven by `EditorController::send` (`POST /assistant`
 - `EditorController::send` builds a system prompt via `buildSystemPrompt` (which injects the selected project/entity/property context plus `MCPInstructionsProvider` output) and hands the conversation to `src/LLM/ConversationRunner.php`, which assembles the `LLMMessage` history, saves before and after the run, and drives `Sabatier\Service\LLM\LLMAgent`.
 - `src/LLM/IsolatedToolExecutor.php` runs the tools in a context of their own, never the conversation's.
 - The agent's tools are the MCP tools in `src/MCPTools/` — `DesignModelTool`, `GenerateSubclassesTool`, `ExtractLocalizablesTool`, `SaveProjectTool` — resolved and registered through `ToolResolver`. They operate directly on the live managed objects.
+- No write runs unasked: `EditorController::$executionPolicy` approves none, the run stops, and the calls wait as `ToolCallStatus::awaitingApproval` until `EditorController::answerApproval` (`POST /assistant/approval`) takes the user's answer. `src/Approval/` works out what each one would do. That policy is the only place that decides what is asked; `PublicAccessPolicy` only says who gets in.
 - Conversations persist as `Conversation → Message → ToolCall` managed objects, with input/output token accounting on the conversation.
 
 ## Key Conventions

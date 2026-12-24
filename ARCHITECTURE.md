@@ -202,10 +202,12 @@ The sequence:
 2. A `Conversation` is materialized from the snapshot; the user's `Message` is appended, with any images written to Application Support and attached as `Attachment` objects.
 3. The full history is replayed into `LLMMessage` values — each stored message plus the `LLMResult` of every `ToolCall` it made — so the model sees prior tool results, not just prose.
 4. `Provider::find()` resolves the configured provider and builds its `LLMClient` (§ [`src/LLM/`](src/LLM/)).
-5. `ConversationRunner` saves the conversation in its project, then runs `LLMAgent` with an `IsolatedToolExecutor` and an execution policy.
+5. `ConversationRunner` saves the conversation in its project, then runs `LLMAgent` with an `IsolatedToolExecutor` and an execution policy that approves no write.
 6. Assistant messages and tool calls are persisted back as managed objects as soon as the run stops, with token usage accumulated on the conversation and each run's own usage on its last message. A run that ends in a program fault is stored too, up to the fault, with an `Interruption` that carries its reason.
 
 `IsolatedToolExecutor` gives the tools a `ManagedObjectContext` of their own. A write Core Data refuses leaves the refused object in its context, where it fails every later save, so that context is replaced after each failed write and the conversation's never sees it.
+
+**Writes wait for the user.** `PublicAccessPolicy` says who may use Singularity; `EditorController::$executionPolicy` says what the model may do unasked, and it is the only place that decides it. A run that reaches a write it does not approve stops, and `ConversationRunner` leaves those calls as `ToolCallStatus::awaitingApproval`. The editor draws each one with the `WritePreview` that [`src/Approval/`](src/Approval/) works out from the model's delete rules and the stored values. `POST /assistant/approval` takes the answer: an accepted call runs with its stored arguments, and the run continues once none is left to answer. A new message rejects the ones still waiting. The MCP server at `/mcp` is apart from this: there, asking is up to the client.
 
 Providers are configured in Preferences and stored in `UserDefaults` under `LLMProvidersPreferencesKey`. `Provider::$redactedDictionaryRepresentation` strips the API key from anything reaching browser code.
 
