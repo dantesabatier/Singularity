@@ -13,13 +13,16 @@ use Exception;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\FileManager;
+use Sabatier\Foundation\PropertyListSerialization;
 use Sabatier\Foundation\URL;
 use Sabatier\Service\AccessPolicy;
 use Sabatier\Service\Application;
 use Sabatier\Service\LLM\LLMToolCall;
 use Sabatier\Service\LLM\LLMToolExecutionResult;
 use Sabatier\Service\PublicAccessPolicy;
+use const Sabatier\Foundation\kCFBundleLocalizationsKey;
 
 /** Calls the tool by name, as the Assistant does, on a project whose source holds a localized string. */
 final class ExtractLocalizablesToolTest extends SQLCoreDataTestCase
@@ -62,12 +65,37 @@ final class ExtractLocalizablesToolTest extends SQLCoreDataTestCase
 
     /** @throws Exception */
     #[Test]
-    public function withoutLanguagesItWritesTheCatalogsOfTheMenuAction(): void
+    public function withoutLanguagesItWritesTheOnesTheProjectDeclares(): void
     {
+        $this->declareLanguages("fr", "de");
         $result = $this->extract();
         $this->assertFalse($result->isError, $result->text);
-        $this->assertStringContainsString("msgid \"Good morning\"", $this->catalog("en"));
-        $this->assertStringContainsString("msgid \"Good morning\"", $this->catalog("es"));
+        $this->assertSame(["fr", "de"], array_column($this->extraction($result)["catalogs"], "language"));
+        $this->assertStringContainsString("msgid \"Good morning\"", $this->catalog("fr"));
+        $this->assertFalse(FileManager::default()->fileExists($this->catalogURL("es")->path));
+    }
+
+    /** @throws Exception */
+    #[Test]
+    public function aCatalogTheProjectNeverDeclaredIsKeptUpToDate(): void
+    {
+        $this->extract(["languages" => ["es"]]);
+        FileManager::default()->createDirectory($this->bundleURL->appendingPathComponent("Resources")->appendingPathComponent("Images"), true);
+        FileManager::default()->createFile($this->bundleURL->appendingPathComponent("src")->appendingPathComponent("Farewell.php")->path, "<?php\n\necho localized_string(\"Good night\");\n");
+        $result = $this->extract();
+        $this->assertFalse($result->isError, $result->text);
+        $this->assertSame(["en", "es"], array_column($this->extraction($result)["catalogs"], "language"));
+        $this->assertStringContainsString("msgid \"Good night\"", $this->catalog("es"));
+    }
+
+    /** @throws Exception */
+    #[Test]
+    public function aProjectThatDeclaresNoLanguageGetsAnEnglishCatalog(): void
+    {
+        $this->declareLanguages();
+        $result = $this->extract();
+        $this->assertFalse($result->isError, $result->text);
+        $this->assertSame(["en"], array_column($this->extraction($result)["catalogs"], "language"));
     }
 
     /** @throws Exception */
@@ -84,6 +112,7 @@ final class ExtractLocalizablesToolTest extends SQLCoreDataTestCase
     #[Test]
     public function itAnswersWithWhatEachCatalogGainedAndStillLacks(): void
     {
+        $this->declareLanguages("en", "es");
         $result = $this->extract();
         $this->assertFalse($result->isError, $result->text);
         $this->assertSame([
@@ -152,6 +181,14 @@ final class ExtractLocalizablesToolTest extends SQLCoreDataTestCase
         /** @var array{extraction: array<string, mixed>} $answer */
         $answer = json_decode($result->text, true);
         return $answer["extraction"];
+    }
+
+    private function declareLanguages(string ...$languages): void
+    {
+        $url = $this->bundleURL->appendingPathComponent("Info")->appendingPathExtension("plist");
+        $information = PropertyListSerialization::propertyListWithURL($url) ?? self::fail("The project has no Info.plist");
+        $information[kCFBundleLocalizationsKey] = new ArrayClass($languages);
+        FileManager::default()->createFile($url->path, PropertyListSerialization::data($information));
     }
 
     private function catalogURL(string $language): URL

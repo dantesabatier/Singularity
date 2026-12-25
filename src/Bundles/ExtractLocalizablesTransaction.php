@@ -9,8 +9,10 @@ use Exception;
 use Override;
 use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Bundle;
+use Sabatier\Foundation\FileManager;
 use Sabatier\Foundation\LocalizationExtraction;
 use Sabatier\Foundation\LocalizationExtractor;
+use Sabatier\Foundation\URL;
 use function Sabatier\Foundation\fatal_error;
 
 /**
@@ -26,9 +28,9 @@ final class ExtractLocalizablesTransaction implements Transaction
 
     /**
      * @param Project $project The project whose source tree is scanned.
-     * @param ArrayClass<string> $languages The language codes to extract.
+     * @param ArrayClass<string>|null $languages The language codes to extract, or `null` for those the project declares in its `Info.plist` and those it already has a catalog for.
      */
-    public function __construct(private readonly Project $project, private readonly ArrayClass $languages)
+    public function __construct(private readonly Project $project, private readonly ?ArrayClass $languages = null)
     {
     }
 
@@ -40,7 +42,23 @@ final class ExtractLocalizablesTransaction implements Transaction
     {
         $url = $this->project->url ?? fatal_error("Project has no URL");
         $bundle = Bundle::bundleWithURL($url);
-        $extractor = new LocalizationExtractor($bundle, $this->languages);
+        $extractor = new LocalizationExtractor($bundle, $this->languages ?? $this->projectLanguages($bundle));
         $this->extraction = $extractor->extract();
+    }
+
+    /**
+     * @return ArrayClass<string>
+     * @throws Exception
+     */
+    private function projectLanguages(Bundle $bundle): ArrayClass
+    {
+        $fileManager = FileManager::default();
+        $resources = $bundle->bundleURL->appendingPathComponent("Resources");
+        /** @var ArrayClass<URL> $directories */
+        $directories = $fileManager->fileExists($resources->path) ? $fileManager->contentsOfDirectory($resources) : new ArrayClass();
+        // A catalog the project never declared is still its own, and leaving it out would let it fall behind in silence.
+        $undeclared = $directories->filter(fn(URL $url): bool => !$bundle->localizations->containsElement($url->lastPathComponent) && $fileManager->fileExists($url->appendingPathComponent("LC_MESSAGES")->appendingPathComponent("Localizable")->appendingPathExtension("po")->path))->map(fn(URL $url): string => $url->lastPathComponent)->sort();
+        $languages = $bundle->localizations->appendingContentsOf($undeclared);
+        return $languages->isEmpty ? new ArrayClass(["en"]) : $languages;
     }
 }

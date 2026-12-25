@@ -250,7 +250,7 @@
     },
     "extract_localizables": {
       "title": "Extract Localizables",
-      "description": "Scans the project's src directory for localized_string() calls and writes them to its gettext catalogs, Resources/<language>/LC_MESSAGES/Localizable.po, compiling each to .mo. Translations already in a catalog are kept and new strings are added untranslated. Pass the project's objectID, and languages to choose the catalogs; without it, English and Spanish. The answer's extraction tells, for each language, how many strings were added and which ones have no translation yet, and truncatedFiles names the files the scanner could not read in full: some of their strings may be missing from every catalog, so report them to the user."
+      "description": "Scans the project's src directory for localized_string() calls and writes them to its gettext catalogs, Resources/<language>/LC_MESSAGES/Localizable.po, compiling each to .mo. Translations already in a catalog are kept and new strings are added untranslated. Pass the project's objectID, and languages to choose the catalogs; without it, the ones the project declares in the CFBundleLocalizations of its Info.plist and the ones it already has a catalog for. The answer's extraction tells, for each language, how many strings were added and which ones have no translation yet, and truncatedFiles names the files the scanner could not read in full: some of their strings may be missing from every catalog, so report them to the user."
     },
     "save_project": {
       "title": "Save Project",

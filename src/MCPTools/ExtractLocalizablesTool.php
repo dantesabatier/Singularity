@@ -38,7 +38,7 @@ final class ExtractLocalizablesTool extends WriteTool
             "languages" => [
                 "type" => "array",
                 "items" => ["type" => "string"],
-                "description" => "Language codes to write a catalog for, as a JSON array: [\"en\", \"es\", \"pt_BR\"]. Omit for English and Spanish.",
+                "description" => "Language codes to write a catalog for, as a JSON array: [\"en\", \"es\", \"pt_BR\"]. Omit for the languages of the project: the ones its Info.plist declares and the ones it already has a catalog for.",
             ],
         ],
         "required" => [ManagedObjectObjectIDKey],
@@ -47,14 +47,17 @@ final class ExtractLocalizablesTool extends WriteTool
     public ?string $authorizationResource {
         get => "Project";
     }
-    /** @var ArrayClass<string> The requested languages, each refused unless it is a language code, because it names a directory inside the project. */
-    private ArrayClass $languages {
+    /** @var ArrayClass<string>|null The requested languages, or `null` for those of the project. Each is refused unless it is a language code, because it names a directory inside the project. */
+    private ?ArrayClass $languages {
         /** @noinspection PhpStrictTypeCheckingInspection */
         get {
             if (isset($this->languages)) {
                 return $this->languages;
             }
-            $argument = $this->arguments["languages"] ?? new ArrayClass(["en", "es"]);
+            $argument = $this->arguments["languages"];
+            if ($argument === null) {
+                return $this->languages = null;
+            }
             $languages = $argument instanceof ArrayClass && !$argument->isEmpty ? $argument : fatal_error("languages must be a non-empty JSON array of language codes, such as [\"en\", \"es\"]");
             return $this->languages = $languages->map(fn(mixed $language): string => is_string($language) && preg_match("/^[a-z]{2,3}([_-][A-Za-z0-9]{2,8})*$/D", $language) === 1 ? $language : fatal_error("languages holds a value that is not a language code. Use codes such as \"en\", \"es\" or \"pt_BR\"."));
         }

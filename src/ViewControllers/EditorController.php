@@ -663,9 +663,9 @@ final class EditorController extends ProjectController
     #[Action(transformers: [JSONTransformer::class])]
     public function localize(): void
     {
-        /** @var ArrayClass<string> $languages */
-        $languages = $this->request->parameters["languages"] ?? new ArrayClass(["en", "es"]);
-        $transaction = new ExtractLocalizablesTransaction($this->project, new ArrayClass($languages));
+        /** @var ArrayClass<string>|null $languages */
+        $languages = $this->request->parameters["languages"];
+        $transaction = new ExtractLocalizablesTransaction($this->project, $languages === null ? null : new ArrayClass($languages));
         $transaction->execute();
         $this->data = $this->project;
     }

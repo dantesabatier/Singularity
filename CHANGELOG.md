@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- **Extract Localizables…** and `extract_localizables` write the catalogs of the project: the languages its `Info.plist` declares in `CFBundleLocalizations` and the ones it already has a catalog for. They used to write English and Spanish whatever the project declared.
+
 ### Removed
 
 - The requirement of the `gettext` extension, here and in the `composer.json` of the projects it generates. Foundation reads the catalogs without it.
