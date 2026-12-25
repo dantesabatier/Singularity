@@ -161,7 +161,7 @@ Most frameworks treat persistence as plumbing and state as transient. Singularit
 
 ## Requirements
 
-- **PHP 8.5+** with extensions: `json`, `gettext`, `intl`, `redis`
+- **PHP 8.5+** with extensions: `json`, `intl`, `redis`
 - **MariaDB** — the store Singularity's own model lives in
 - **Redis** on `127.0.0.1` (default port)
 - **Apache** with `mod_rewrite`, serving the project from the document root (routing is handled by `.htaccess`). On a vhost, also set `Options -MultiViews`.

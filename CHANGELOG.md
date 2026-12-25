@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Removed
+
+- The requirement of the `gettext` extension, here and in the `composer.json` of the projects it generates. Foundation reads the catalogs without it.
+
 ## [1.13.1] - 2026-12-24
 
 ### Fixed

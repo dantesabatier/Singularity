@@ -37,7 +37,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: json, gettext, intl, dom, curl, mbstring, redis, pdo, pdo_mysql
+          extensions: json, intl, dom, curl, mbstring, redis, pdo, pdo_mysql
           ini-values: zend.assertions=1
           coverage: none
 
@@ -48,7 +48,7 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      # The PHP extension only reads catalogs; extracting them runs `xgettext` and `msgfmt`.
+      # Extracting catalogs runs `xgettext` and `msgfmt`; reading them needs no PHP extension.
       - name: Install gettext
         run: sudo apt-get update && sudo apt-get install -y gettext
 
@@ -75,7 +75,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: json, gettext, intl, dom, curl, mbstring, redis, pdo, pdo_mysql
+          extensions: json, intl, dom, curl, mbstring, redis, pdo, pdo_mysql
           ini-values: zend.assertions=1
           coverage: none
 

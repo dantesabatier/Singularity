@@ -13,7 +13,7 @@ usually moves the generated output, not just this tree.
 
 - **PHP 8.5 or newer.** The codebase uses property hooks, asymmetric visibility
   and `#[Override]`; earlier versions will not parse it.
-- The extensions `composer.json` requires: `json`, `gettext`, `intl`, `redis`.
+- The extensions `composer.json` requires: `json`, `intl`, `redis`.
 - **Redis** on `127.0.0.1`, for the Core Data row cache.
 - **MariaDB**, for the store the editor's own managed objects live in.
 - **Node 20 or newer**, for the Vite frontend.

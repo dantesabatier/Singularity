@@ -36,7 +36,7 @@ npm run typecheck
 ```
 
 ### Runtime Requirements
-- PHP 8.5+ with extensions: `json`, `gettext`, `intl`, `redis`
+- PHP 8.5+ with extensions: `json`, `intl`, `redis`
 - Redis on `127.0.0.1` (default port)
 - Apache with mod_rewrite (`.htaccess` handles routing)
 - PHP backend served at `http://localhost:8001/`

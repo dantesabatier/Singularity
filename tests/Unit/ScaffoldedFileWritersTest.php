@@ -99,6 +99,16 @@ final class ScaffoldedFileWritersTest extends TemporaryDirectoryTestCase
     }
 
     /**
+     * Foundation reads the catalogs itself, so requiring the extension would only keep a project
+     * from installing where it is missing.
+     * @throws Exception
+     */
+    public function testThePackageDoesNotRequireTheGettextExtension(): void
+    {
+        self::assertArrayNotHasKey("ext-gettext", $this->composer()["require"]);
+    }
+
+    /**
      * The stack is published, so a generated project resolves it from Packagist like any other
      * dependency. A path repository would name sibling directories that exist only on the machine
      * the project was generated on.

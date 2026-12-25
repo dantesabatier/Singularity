@@ -95,7 +95,7 @@ It applies here as written. `src/` currently satisfies the mechanical rules it c
 
 ## Environment
 
-- PHP 8.5+ required with: `json`, `gettext`, `intl`, `redis`
+- PHP 8.5+ required with: `json`, `intl`, `redis`
 - Redis on `127.0.0.1` (default port) — used for row cache and idempotency store
 - Apache with mod_rewrite (`.htaccess` rewrites all to `index.php?url=$1`)
 - PHP backend runs on `http://localhost:8001/`

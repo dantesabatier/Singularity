@@ -22,7 +22,6 @@
   "require": {
     "php": "^8.5",
     "ext-json": "*",
-    "ext-gettext": "*",
     "ext-intl": "*",
     "ext-redis": "*",
     "latte/latte": "^3.0",

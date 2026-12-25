@@ -34,7 +34,6 @@ final class ComposerJsonFileWriter extends FileWriter
                     "php" => sprintf("^%s", PHP_VERSION),
                     "ext-curl" => "*",
                     "ext-dom" => "*",
-                    "ext-gettext" => "*",
                     "ext-json" => "*",
                     "ext-mbstring" => "*",
                     "sabatier/foundation" => "^1.0",
