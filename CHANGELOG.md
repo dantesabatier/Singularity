@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- **Extract Localizables…** and `extract_localizables` no longer fail on the extraction that follows the first translation with an accent. The catalogs they create declare UTF-8, and the ones already created without it are repaired.
+
 ## [1.13.0] - 2026-12-24
 
 ### Added

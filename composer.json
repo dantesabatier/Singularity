@@ -26,7 +26,7 @@
     "ext-intl": "*",
     "ext-redis": "*",
     "latte/latte": "^3.0",
-    "sabatier/foundation": "^1.4",
+    "sabatier/foundation": "^1.4.2",
     "sabatier/coredata": "^1.0",
     "sabatier/service": "^1.19.1"
   },
