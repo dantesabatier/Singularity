@@ -57,7 +57,7 @@ final class ExtractLocalizablesTransaction implements Transaction
         /** @var ArrayClass<URL> $directories */
         $directories = $fileManager->fileExists($resources->path) ? $fileManager->contentsOfDirectory($resources) : new ArrayClass();
         // A catalog the project never declared is still its own, and leaving it out would let it fall behind in silence.
-        $undeclared = $directories->filter(fn(URL $url): bool => !$bundle->localizations->containsElement($url->lastPathComponent) && $fileManager->fileExists($url->appendingPathComponent("LC_MESSAGES")->appendingPathComponent("Localizable")->appendingPathExtension("po")->path))->map(fn(URL $url): string => $url->lastPathComponent)->sort();
+        $undeclared = $directories->filter(fn(URL $url): bool => $url->hasDirectoryPath && !$bundle->localizations->containsElement($url->lastPathComponent) && $fileManager->fileExists($url->appendingPathComponent("LC_MESSAGES")->appendingPathComponent("Localizable")->appendingPathExtension("po")->path))->map(fn(URL $url): string => $url->lastPathComponent)->sort();
         $languages = $bundle->localizations->appendingContentsOf($undeclared);
         return $languages->isEmpty ? new ArrayClass(["en"]) : $languages;
     }
