@@ -17,7 +17,7 @@ module.exports = {
     rebuildConfig: {},
     makers: [
         {
-            name: "@electron-forge/maker-squirrel",
+            name: "@electron-forge/maker-wix",
             config: {
                 icon: "icon.ico",
                 setupIcon: "icon.ico",

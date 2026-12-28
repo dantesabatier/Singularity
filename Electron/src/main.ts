@@ -1,12 +1,6 @@
-import started from "electron-squirrel-startup"
 import {app, BrowserWindow, dialog, ipcMain, nativeTheme, shell} from "electron"
 import path from "node:path"
 import type {ErrorBoxPayload, ShowWindowPayload} from "./window-api"
-
-if (started) {
-    app.quit()
-}
-
 const ENTRY_URL = "http://localhost:8000/"
 
 type ThemePreference = "system" | "light" | "dark"

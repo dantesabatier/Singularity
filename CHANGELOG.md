@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Windows releases use an MSI installer.
 - **Extract Localizables…** and `extract_localizables` write the catalogs of the project: the languages its `Info.plist` declares in `CFBundleLocalizations` and the ones it already has a catalog for. They used to write English and Spanish whatever the project declared.
 
 ### Removed
