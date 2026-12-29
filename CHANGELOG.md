@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.15.2] - 2026-12-29
+
 ### Fixed
 
 - Saving a project without a `src/Delegate.php` no longer makes its service public. The file Singularity adds installed `PublicAccessPolicy`, so a project that required sign-in stopped asking for it. A public project whose delegate was missing has to set the policy itself.
