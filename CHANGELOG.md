@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-29
+
 ### Added
 
 - **Context Limit** in Preferences, under **LLM Providers**: the tokens a conversation may reach before the Assistant summarizes its oldest messages. It could only be changed in the preferences file.

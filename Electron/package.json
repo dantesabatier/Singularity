@@ -1,6 +1,6 @@
 {
   "name": "singularity",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "description": "A set of tools to build web services in a bit.",
   "main": ".vite/build/main.js",
   "scripts": {
