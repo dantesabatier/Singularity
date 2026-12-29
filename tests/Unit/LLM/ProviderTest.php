@@ -12,6 +12,7 @@ use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\URL;
 use Sabatier\Service\LLM\AnthropicClient;
+use Sabatier\Service\LLM\OpenAIClient;
 use Sabatier\Service\LLM\StandardLLMClient;
 use const App\LLMModelPreferencesDefault;
 
@@ -97,13 +98,20 @@ final class ProviderTest extends TestCase
         self::assertInstanceOf(AnthropicClient::class, $anthropic->client());
     }
 
-    public function testOpenAIIsOfferedAfterAnthropicAndUsesTheStandardClient(): void
+    public function testOpenAIIsOfferedAfterAnthropicAndUsesItsOwnClient(): void
     {
         $defaults = Provider::defaults();
         self::assertSame(["anthropic", "openai"], $defaults->map(fn(Provider $provider): string => $provider->identifier)->array);
-        self::assertSame("https://api.openai.com/v1/chat/completions", $defaults->last?->url->absoluteString);
+        self::assertSame("https://api.openai.com/v1/responses", $defaults->last?->url->absoluteString);
         self::assertFalse($defaults->last->models->isEmpty);
-        self::assertInstanceOf(StandardLLMClient::class, $defaults->last->client());
+        self::assertInstanceOf(OpenAIClient::class, $defaults->last->client());
+    }
+
+    public function testAnEndpointOfTheResponsesAPIUsesItsClient(): void
+    {
+        foreach (["https://api.openai.com/v1/responses" => OpenAIClient::class, "https://api.openai.com/v1/responses/" => OpenAIClient::class, "https://api.openai.com/v1/chat/completions" => StandardLLMClient::class] as $url => $expectedClass) {
+            self::assertInstanceOf($expectedClass, new Provider("OpenAI", "openai", new URL($url), "", new ArrayClass())->client("gpt-6.2-sol"));
+        }
     }
 
     public function testTheDefaultModelIsOneTheDefaultProviderOffers(): void

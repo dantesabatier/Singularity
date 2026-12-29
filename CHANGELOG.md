@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Extract Localizables…** and `extract_localizables` write the catalogs of the project: the languages its `Info.plist` declares in `CFBundleLocalizations` and the ones it already has a catalog for. They used to write English and Spanish whatever the project declared.
 - Existing localization catalogs count only when their language entry is a directory.
 
+### Fixed
+
+- The Assistant works with the OpenAI models offered by default. Their endpoint is now `https://api.openai.com/v1/responses`, because OpenAI's reasoning models refuse tools through Chat Completions. If you already saved your providers, change the endpoint in Preferences.
+
 ### Removed
 
 - The requirement of the `gettext` extension, here and in the `composer.json` of the projects it generates. Foundation reads the catalogs without it.

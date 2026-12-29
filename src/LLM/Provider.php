@@ -11,6 +11,7 @@ use Sabatier\Foundation\UserDefaults;
 use Sabatier\Service\LLM\AnthropicClient;
 use Sabatier\Service\LLM\LLMClient;
 use Sabatier\Service\LLM\OllamaClient;
+use Sabatier\Service\LLM\OpenAIClient;
 use Sabatier\Service\LLM\StandardLLMClient;
 use const App\LLMProvidersPreferencesKey;
 
@@ -53,7 +54,7 @@ final class Provider
     }
 
     /**
-     * Builds the client while preserving explicit provider options. With Anthropic, each turn reuses from the cache the conversation already sent; a `cache_control` among the options replaces the one set here.
+     * Builds the client while preserving explicit provider options. An endpoint that ends in `/responses` speaks OpenAI's Responses API, the only one through which its reasoning models accept tools. With Anthropic, each turn reuses from the cache the conversation already sent; a `cache_control` among the options replaces the one set here.
      * @param string|null $model The selected model, or null for the client's default.
      */
     public function client(?string $model = null): LLMClient
@@ -61,7 +62,7 @@ final class Provider
         $client = match ($this->identifier) {
             "anthropic" => new AnthropicClient($model, $this->url, $this->apiKey),
             "ollama" => new OllamaClient($model, $this->url, $this->apiKey),
-            default => new StandardLLMClient($model, $this->url, $this->apiKey),
+            default => str_ends_with(rtrim($this->url->path, "/"), "/responses") ? new OpenAIClient($model, $this->url, $this->apiKey) : new StandardLLMClient($model, $this->url, $this->apiKey),
         };
         $client->extraBody = $this->options;
         if ($client instanceof AnthropicClient) {
@@ -115,13 +116,13 @@ final class Provider
         );
     }
 
-    /** The Chat Completions endpoint, with models that accept tools through it. */
+    /** The Responses endpoint, the only one through which OpenAI's reasoning models accept tools. */
     public static function openAI(): self
     {
         return new self(
             name: "OpenAI",
             identifier: "openai",
-            url: new URL("https://api.openai.com/v1/chat/completions"),
+            url: new URL("https://api.openai.com/v1/responses"),
             apiKey: "",
             models: new ArrayClass([new Model("GPT-6.3 Astra", "gpt-6.3-astra"), new Model("GPT-6.2 Sol", "gpt-6.2-sol"), new Model("GPT-5.4-mini", "gpt-5.4-mini")])
         );
