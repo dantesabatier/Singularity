@@ -25,6 +25,7 @@ use Sabatier\Service\LLM\LLMMessageRole;
  * @property string|null $summary
  * @property int<0, max> $summarizedMessageCount
  * @property int<0, max> $contextTokens
+ * @property int<0, max> $compactionDeferredTokens
  * @property Project|null $project
  * @property Set<Message> $messages
  * @property Interruption|null $interruption

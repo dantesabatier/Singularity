@@ -173,6 +173,24 @@ final class ConversationRunnerTest extends SQLCoreDataTestCase
         $this->assertSame(LLMRunStopReason::providerFailure, $stored->interruption?->stopReason);
     }
 
+    /** @throws Throwable */
+    #[Test]
+    public function anUnusableSummaryIsStoredAsAWaitAndTheRunGoesOn(): void
+    {
+        $conversation = $this->makeConversation(str_repeat("a", 300));
+        $this->addMessage($conversation, LLMMessageRole::assistant, "Which type?");
+        $question = $this->addMessage($conversation, LLMMessageRole::user, "A string");
+        $client = new ScriptedLLMClient(new ArrayClass([new LLMTurn(" ", new ArrayClass(), 100, 10), new LLMTurn("Done.", new ArrayClass(), 40, 5), new LLMTurn("Authors", new ArrayClass())]));
+
+        $this->makeRunner($client, new LLMConversationCompactor($client, maximumTokens: 40, retainedTokens: 0))->run($conversation, "system", $question);
+
+        $stored = $this->storedConversation();
+        $this->assertNull($stored->summary);
+        $this->assertGreaterThan(100, $stored->compactionDeferredTokens);
+        $this->assertSame(140, $stored->inputTokens);
+        $this->assertSame(4, $stored->messages->count);
+    }
+
     /**
      * Runs a question against scripted turns, the last of which is followed by the title of the conversation.
      * @throws Throwable

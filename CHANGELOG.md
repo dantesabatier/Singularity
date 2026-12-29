@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- A long question or an image counts toward the context limit of the conversation, so the Assistant summarizes in time.
+- When the model fails to write the summary of a conversation, the Assistant waits until the conversation grows before asking again. It asked, and paid for it, on every message. The reason is written to the log.
+
 ## [1.15.0] - 2026-12-29
 
 ### Added

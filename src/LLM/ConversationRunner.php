@@ -146,8 +146,12 @@ final readonly class ConversationRunner
             return null;
         }
         $summary = $conversation->LLMSummary;
-        $compaction = $this->compactor->compact($history, $conversation->contextTokens, $summary);
+        $compaction = $this->compactor->compact($history, $conversation->contextTokens, $summary, $conversation->compactionDeferredTokens);
         $this->charge($conversation, $compaction->inputTokens, $compaction->outputTokens);
+        $conversation->compactionDeferredTokens = $compaction->deferredTokens;
+        if ($compaction->failureReason !== null) {
+            error_log("The conversation could not be summarized: $compaction->failureReason");
+        }
         if ($compaction->summary !== $summary) {
             $conversation->LLMSummary = $compaction->summary;
             $conversation->contextTokens = 0;
