@@ -4,6 +4,7 @@ import {ThemeManager} from "@/Services/ThemeManager"
 
 export class PreferencesController extends ViewController {
     private readonly defaultPaneID = "general"
+    private readonly selectedPaneKey = "preferencesSelectedPane"
     private readonly savedDuration = 2000
     private savedTimer: number | null = null
 
@@ -26,7 +27,7 @@ export class PreferencesController extends ViewController {
 
     private bindView(): void {
         this.bindNavigation()
-        this.showPane(window.location.hash.slice(1))
+        this.showPane(window.location.hash.slice(1) || (localStorage.getItem(this.selectedPaneKey) ?? ""))
         this.bindAppearanceTheme()
         this.bindDictation()
         if (this.savedTimer !== null) {
@@ -66,6 +67,7 @@ export class PreferencesController extends ViewController {
                 const paneID = item.hash.slice(1)
                 this.showPane(paneID, true)
                 history.replaceState(history.state, "", `#${paneID}`)
+                localStorage.setItem(this.selectedPaneKey, paneID)
             }
         })
     }

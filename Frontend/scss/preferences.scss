@@ -239,6 +239,10 @@
     overflow: hidden;
 }
 
+#main[data-view="preferences"] .settings-group + .settings-group {
+    margin-top: 16px;
+}
+
 #main[data-view="preferences"] .settings-row {
     display: flex;
     align-items: center;

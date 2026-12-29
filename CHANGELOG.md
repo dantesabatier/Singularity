@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Context Limit** in Preferences, under **LLM Providers**: the tokens a conversation may reach before the Assistant summarizes its oldest messages. It could only be changed in the preferences file.
+- Preferences reopens at the last section used. It always opened at **General**.
 - The desktop app has a context menu in text fields: spelling suggestions in Spanish and English, **Add to Dictionary**, and Cut, Copy, Paste and Select All. Selected text elsewhere can be copied from it. Windows and Linux download the dictionaries the first time.
 
 ## [1.14.0] - 2026-12-29

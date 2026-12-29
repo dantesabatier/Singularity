@@ -129,6 +129,15 @@
                             <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
                             <p>Add a provider to use the Assistant.</p>
                         </div>
+                        <div class="settings-group">
+                            <div class="settings-row">
+                                <div class="settings-row-text">
+                                    <label for="maximumContextTokens" class="settings-row-label">Context Limit</label>
+                                    <p class="settings-row-description">Tokens a conversation may reach before its oldest messages are summarized. 0 never summarizes.</p>
+                                </div>
+                                <input type="number" name="maximumContextTokens" id="maximumContextTokens" class="form-control settings-row-control" value="{$maximumContextTokens}" min="0" placeholder="{App\LLMMaximumContextTokensPreferencesDefault}" autocomplete="off" data-autosave="true">
+                            </div>
+                        </div>
                     </section>
                     <section id="dictation" class="preferences-pane" aria-labelledby="dictation-title" hidden>
                         <div class="preferences-pane-header">

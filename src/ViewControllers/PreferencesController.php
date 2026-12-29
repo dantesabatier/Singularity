@@ -31,6 +31,7 @@ use const App\EditorSplitSizesPreferencesKey;
 use const App\ExportIncludeCommentsPreferencesKey;
 use const App\ExportIncludeDataPreferencesKey;
 use const App\ExportLastDirectoryPreferencesKey;
+use const App\LLMMaximumContextTokensPreferencesKey;
 use const App\LLMModelPreferencesKey;
 use const App\LLMProviderPreferencesKey;
 use const App\LLMProvidersPreferencesKey;
@@ -145,6 +146,14 @@ final class PreferencesController extends ViewController
         get => UserDefaults::standard()->array(LLMProvidersPreferencesKey);
         set {
             UserDefaults::standard()->setObject($value, LLMProvidersPreferencesKey);
+        }
+    }
+    /** @var int The tokens a conversation may reach before the Assistant summarizes its oldest turns, or zero to never summarize. Null returns to the default. */
+    #[Outlet]
+    public int $maximumContextTokens {
+        get => UserDefaults::standard()->integer(LLMMaximumContextTokensPreferencesKey);
+        set(int|float|null $value) {
+            UserDefaults::standard()->setObject($value === null ? null : max(0, (int)$value), LLMMaximumContextTokensPreferencesKey);
         }
     }
     /** @var string|null Moving to another server discards the stored key, which belongs to the server it was typed for and must not be sent to a different one. */
