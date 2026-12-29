@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-29
+
 ### Fixed
 
 - A long question or an image counts toward the context limit of the conversation, so the Assistant summarizes in time.
