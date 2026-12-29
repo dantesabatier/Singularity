@@ -87,6 +87,7 @@ final readonly class BundleUpdater
     }
 
     /**
+     * Without a delegate the service requires sign-in, and a model read from disk does not say which entity signs in, so the file never opens the project.
      * @throws Exception
      */
     private function updateDelegateIfNeeded(): void
@@ -101,6 +102,6 @@ final readonly class BundleUpdater
         if (!$fileManager->fileExists($sourcesURL->path)) {
             $fileManager->createDirectory($sourcesURL, true, new Dictionary([FileAttributeKey::posixPermissions => 0777]));
         }
-        new DelegateFileWriter($delegateURL, false)->save();
+        new DelegateFileWriter($delegateURL, true)->save();
     }
 }

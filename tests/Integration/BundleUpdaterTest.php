@@ -8,6 +8,7 @@ use App\Bundles\BundleUpdater;
 use App\Bundles\ModelBundle;
 use App\Bundles\NewModelVersionTransaction;
 use App\FileWriters\ModelFileWriter;
+use App\Model\EntityType;
 use App\Model\Model;
 use App\Model\ModelMap;
 use App\Model\Project;
@@ -22,6 +23,9 @@ final class BundleUpdaterTest extends CoreDataTestCase
     private Project $project;
     private Model $model;
     private URL $bundleURL;
+    private URL $delegateURL {
+        get => $this->delegateURL ??= $this->bundleURL->appendingPathComponent("src")->appendingPathComponent("Delegate")->appendingPathExtension("php");
+    }
 
     /**
      * @throws Exception
@@ -156,7 +160,7 @@ final class BundleUpdaterTest extends CoreDataTestCase
     {
         FileManager::default()->createDirectory($this->bundleURL->appendingPathComponent("src"), true);
         $this->update();
-        self::assertTrue(FileManager::default()->fileExists($this->delegateURL()->path));
+        self::assertTrue(FileManager::default()->fileExists($this->delegateURL->path));
     }
 
     /**
@@ -168,7 +172,29 @@ final class BundleUpdaterTest extends CoreDataTestCase
     {
         self::assertFalse(FileManager::default()->fileExists($this->bundleURL->appendingPathComponent("src")->path));
         $this->update();
-        self::assertTrue(FileManager::default()->fileExists($this->delegateURL()->path));
+        self::assertTrue(FileManager::default()->fileExists($this->delegateURL->path));
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testTheScaffoldedDelegateDoesNotOpenAProjectWhoseModelHasAccounts(): void
+    {
+        $this->makeEntity($this->model, "User")->type = EntityType::authorizable;
+        $this->context->save();
+        $this->update();
+        self::assertStringNotContainsString("PublicAccessPolicy", (string)FileManager::default()->contents($this->delegateURL->path));
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testTheScaffoldedDelegateDoesNotOpenAProjectWhoseAccountsAreUnknown(): void
+    {
+        $this->makeEntity($this->model, "User");
+        $this->context->save();
+        $this->update();
+        self::assertStringNotContainsString("PublicAccessPolicy", (string)FileManager::default()->contents($this->delegateURL->path));
     }
 
     /**
@@ -176,7 +202,7 @@ final class BundleUpdaterTest extends CoreDataTestCase
      */
     public function testADelegateTheDeveloperAlreadyWroteIsLeftAlone(): void
     {
-        $url = $this->delegateURL();
+        $url = $this->delegateURL;
         FileManager::default()->createDirectory($url->deletingLastPathComponent(), true);
         FileManager::default()->createFile($url->path, "<?php // hand written\n");
         $this->update();
@@ -192,11 +218,6 @@ final class BundleUpdaterTest extends CoreDataTestCase
         $this->context->save();
         $this->update();
         self::assertTrue(FileManager::default()->fileExists($this->bundleURL->appendingPathComponent(".env")->path));
-    }
-
-    private function delegateURL(): URL
-    {
-        return $this->bundleURL->appendingPathComponent("src")->appendingPathComponent("Delegate")->appendingPathExtension("php");
     }
 
     /**
