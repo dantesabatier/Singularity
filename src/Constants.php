@@ -53,6 +53,10 @@ const LLMProviderPreferencesDefault = "anthropic";
 const LLMModelPreferencesKey = "llmModel";
 /** @var string Registered when the user has expressed no model preference. Must be the API identifier of one of the selected provider's models, not its display name. */
 const LLMModelPreferencesDefault = "claude-opus-5-6";
+/** @var string How many tokens the context of a conversation may reach before the Assistant summarizes its oldest turns, read with `UserDefaults::integer()`. Zero never summarizes. */
+const LLMMaximumContextTokensPreferencesKey = "llmMaximumContextTokens";
+/** @var int Registered when the user has set no limit. */
+const LLMMaximumContextTokensPreferencesDefault = 100000;
 /** @var string Every configured provider, read with `UserDefaults::array()`. An array of provider dictionaries, each carrying its own endpoint, credential and model list; the API key is stripped on the way to the browser by `Provider::$redactedDictionaryRepresentation`. */
 const LLMProvidersPreferencesKey = "llmProviders";
 /** @var string The OpenAI-compatible endpoint dictation sends recordings to, read with `UserDefaults::string()`. Any server answering `POST /v1/audio/transcriptions`, OpenAI's or a local whisper.cpp or speaches. */

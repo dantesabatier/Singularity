@@ -23,6 +23,7 @@ use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Dictionary;
 use Sabatier\Service\AccessPolicy;
 use Sabatier\Service\Application;
+use Sabatier\Service\LLM\LLMConversationCompactor;
 use Sabatier\Service\LLM\LLMExecutionPolicy;
 use Sabatier\Service\LLM\LLMMessage;
 use Sabatier\Service\LLM\LLMMessageRole;
@@ -134,22 +135,76 @@ final class ConversationRunnerTest extends SQLCoreDataTestCase
         $this->assertStringContainsString("invalid x-api-key", $interruption->message);
     }
 
+    /** @throws Throwable */
+    #[Test]
+    public function aLongConversationIsStoredWithItsSummaryAndEveryMessage(): void
+    {
+        $conversation = $this->makeConversation("Add an author");
+        $this->addMessage($conversation, LLMMessageRole::assistant, "Which type?");
+        $question = $this->addMessage($conversation, LLMMessageRole::user, "A string");
+        $client = new ScriptedLLMClient(new ArrayClass([new LLMTurn("The user wants an author.", new ArrayClass(), 100, 10), new LLMTurn("Done.", new ArrayClass(), 40, 5), new LLMTurn("Authors", new ArrayClass())]));
+
+        $this->makeRunner($client, new LLMConversationCompactor($client, maximumTokens: 1, retainedTokens: 0))->run($conversation, "system", $question);
+
+        $stored = $this->storedConversation();
+        $this->assertSame("The user wants an author.", $stored->summary);
+        $this->assertSame(2, $stored->summarizedMessageCount);
+        $this->assertSame(45, $stored->contextTokens);
+        $this->assertSame(140, $stored->inputTokens);
+        $this->assertSame(155, $stored->totalTokens);
+        $this->assertSame(4, $stored->messages->count);
+    }
+
+    /** @throws Throwable */
+    #[Test]
+    public function theSummaryIsStoredEvenWhenTheRunFails(): void
+    {
+        $conversation = $this->makeConversation("Add an author");
+        $this->addMessage($conversation, LLMMessageRole::assistant, "Which type?");
+        $question = $this->addMessage($conversation, LLMMessageRole::user, "A string");
+        $failure = fn(): never => throw new LLMProviderException("invalid x-api-key");
+        $client = new ScriptedLLMClient(new ArrayClass([new LLMTurn("The user wants an author.", new ArrayClass(), 100, 10), $failure, $failure]));
+
+        $this->makeRunner($client, new LLMConversationCompactor($client, maximumTokens: 1, retainedTokens: 0))->run($conversation, "system", $question);
+
+        $stored = $this->storedConversation();
+        $this->assertSame("The user wants an author.", $stored->summary);
+        $this->assertSame(0, $stored->contextTokens);
+        $this->assertSame(LLMRunStopReason::providerFailure, $stored->interruption?->stopReason);
+    }
+
     /**
      * Runs a question against scripted turns, the last of which is followed by the title of the conversation.
      * @throws Throwable
      */
     private function ask(LLMTurn|Closure ...$turns): LLMRun
     {
-        $message = new Message($this->context);
-        $message->role = LLMMessageRole::user;
-        $message->content = "Add an author";
+        $conversation = $this->makeConversation("Add an author");
+        $client = new ScriptedLLMClient(new ArrayClass([...$turns, new LLMTurn("Authors", new ArrayClass())]));
+        return $this->makeRunner($client)->run($conversation, "system", $conversation->messages->last);
+    }
+
+    private function makeRunner(ScriptedLLMClient $client, ?LLMConversationCompactor $compactor = null): ConversationRunner
+    {
+        return new ConversationRunner($this->context, $this->project, $client, new IsolatedToolExecutor($this->context), new LLMExecutionPolicy(writeApproval: fn(LLMToolCall $call): bool => true), $compactor);
+    }
+
+    private function makeConversation(string $question): Conversation
+    {
         $conversation = new Conversation($this->context);
         $conversation->title = "";
         $conversation->provider = "anthropic";
+        $this->addMessage($conversation, LLMMessageRole::user, $question);
+        return $conversation;
+    }
+
+    private function addMessage(Conversation $conversation, LLMMessageRole $role, string $content): Message
+    {
+        $message = new Message($this->context);
+        $message->role = $role;
+        $message->content = $content;
         $conversation->addMessagesObject($message);
-        $client = new ScriptedLLMClient(new ArrayClass([...$turns, new LLMTurn("Authors", new ArrayClass())]));
-        $policy = new LLMExecutionPolicy(writeApproval: fn(LLMToolCall $call): bool => true);
-        return new ConversationRunner($this->context, $this->project, $client, new IsolatedToolExecutor($this->context), $policy)->run($conversation, "system", $message);
+        return $message;
     }
 
     /** @param array<string, mixed> $arguments */

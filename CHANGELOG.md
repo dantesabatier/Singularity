@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- The Assistant summarizes the oldest turns of a conversation once its context passes 100,000 tokens, and continues from the summary. The conversation still shows every message. The `llmMaximumContextTokens` preference changes the limit, and `0` turns it off.
+
 ### Changed
 
 - Windows releases use an MSI installer. Installing a later one replaces the version already installed.

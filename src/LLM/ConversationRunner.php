@@ -16,6 +16,8 @@ use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\Set;
 use Sabatier\Service\LLM\LLMAgent;
 use Sabatier\Service\LLM\LLMClient;
+use Sabatier\Service\LLM\LLMConversationCompactor;
+use Sabatier\Service\LLM\LLMConversationSummary;
 use Sabatier\Service\LLM\LLMConversationTitler;
 use Sabatier\Service\LLM\LLMExecutionPolicy;
 use Sabatier\Service\LLM\LLMMessage;
@@ -43,8 +45,9 @@ final readonly class ConversationRunner
      * @param LLMClient $client The client of the selected provider and model.
      * @param LLMToolExecutor $toolExecutor Runs the tools the model calls.
      * @param LLMExecutionPolicy $executionPolicy Decides which writes run without asking. Every other one stops the run until the user answers it.
+     * @param LLMConversationCompactor|null $compactor Summarizes the oldest turns of a long conversation, or `null` to always send every message.
      */
-    public function __construct(private ManagedObjectContext $context, private Project $project, private LLMClient $client, private LLMToolExecutor $toolExecutor, private LLMExecutionPolicy $executionPolicy)
+    public function __construct(private ManagedObjectContext $context, private Project $project, private LLMClient $client, private LLMToolExecutor $toolExecutor, private LLMExecutionPolicy $executionPolicy, private ?LLMConversationCompactor $compactor = null)
     {
     }
 
@@ -108,10 +111,11 @@ final readonly class ConversationRunner
         $this->project->addConversationsObject($conversation);
         $this->project->selectedConversation = $conversation;
         $this->context->save();
+        $summary = $this->compact($conversation, $history);
         $loop = new RecordingAgentLoop();
         $agent = new LLMAgent($this->client, $this->toolExecutor, executionPolicy: $this->executionPolicy, loop: $loop, toolDiscovery: new LLMToolDiscovery(new ArrayClass(["describe_model", "fetch"])));
         try {
-            $run = $agent->run($history, $systemPrompt);
+            $run = $agent->run($history, $systemPrompt, $summary);
         } catch (Throwable $exception) {
             // A fault in a tool is a defect to fix, so it is logged whole; the user keeps the conversation, with the calls that did run and a notice of what stopped it.
             error_log((string)$exception);
@@ -127,6 +131,29 @@ final readonly class ConversationRunner
             $this->context->save();
         }
         return $run;
+    }
+
+    /**
+     * The stored measure belongs to the context before the summary, so it is cleared: if the run does not get to measure the new one, the next run estimates it.
+     *
+     * @param Conversation $conversation
+     * @param ArrayClass<LLMMessage> $history
+     * @throws Throwable
+     */
+    private function compact(Conversation $conversation, ArrayClass $history): ?LLMConversationSummary
+    {
+        if ($this->compactor === null) {
+            return null;
+        }
+        $summary = $conversation->LLMSummary;
+        $compaction = $this->compactor->compact($history, $conversation->contextTokens, $summary);
+        $this->charge($conversation, $compaction->inputTokens, $compaction->outputTokens);
+        if ($compaction->summary !== $summary) {
+            $conversation->LLMSummary = $compaction->summary;
+            $conversation->contextTokens = 0;
+            $this->context->save();
+        }
+        return $compaction->summary;
     }
 
     /** @throws Throwable */
@@ -174,6 +201,7 @@ final readonly class ConversationRunner
             };
         }
         $this->charge($conversation, $run->inputTokens, $run->outputTokens);
+        $conversation->contextTokens = $run->contextTokens ?: $conversation->contextTokens;
         $this->recordInterruption($conversation, $run, !$callsToApprove->isEmpty);
     }
 

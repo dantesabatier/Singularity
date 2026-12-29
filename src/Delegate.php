@@ -55,6 +55,7 @@ final class Delegate extends ObjectClass implements ApplicationDelegate
             ExportIncludeCommentsPreferencesKey => false,
             LLMProviderPreferencesKey => LLMProviderPreferencesDefault,
             LLMModelPreferencesKey => LLMModelPreferencesDefault,
+            LLMMaximumContextTokensPreferencesKey => LLMMaximumContextTokensPreferencesDefault,
             LLMProvidersPreferencesKey => Provider::defaults()->map(fn(Provider $provider): Dictionary => $provider->dictionaryRepresentation),
             TranscriptionURLPreferencesKey => TranscriptionURLPreferencesDefault,
             TranscriptionModelPreferencesKey => TranscriptionModelPreferencesDefault,

@@ -69,6 +69,7 @@ use Sabatier\Service\ForbiddenException;
 use Sabatier\Service\HTMLTransformer;
 use Sabatier\Service\InternalServerErrorException;
 use Sabatier\Service\JSONTransformer;
+use Sabatier\Service\LLM\LLMConversationCompactor;
 use Sabatier\Service\LLM\LLMExecutionPolicy;
 use Sabatier\Service\LLM\LLMMessageRole;
 use Sabatier\Service\LLM\TranscriptionClient;
@@ -95,6 +96,7 @@ use const App\EditorGraphViewValue;
 use const App\EditorSelectedViewPreferencesKey;
 use const App\EditorSplitSizesPreferencesKey;
 use const App\EditorTableViewValue;
+use const App\LLMMaximumContextTokensPreferencesKey;
 use const App\LLMModelPreferencesKey;
 use const App\LLMProviderPreferencesDefault;
 use const App\LLMProviderPreferencesKey;
@@ -543,7 +545,9 @@ final class EditorController extends ProjectController
             /** @var string $model */
             $model = $this->request->parameters["model"] ?? UserDefaults::standard()->string(LLMModelPreferencesKey) ?? throw new BadRequestException("No model configured.");
             $provider = Provider::find($this->providerID) ?? throw new InternalServerErrorException("Provider `$this->providerID` not configured");
-            return $this->runner = new ConversationRunner($this->managedObjectContext, $this->project, $provider->client($model), new IsolatedToolExecutor($this->managedObjectContext), $this->executionPolicy);
+            $client = $provider->client($model);
+            $maximumTokens = UserDefaults::standard()->integer(LLMMaximumContextTokensPreferencesKey);
+            return $this->runner = new ConversationRunner($this->managedObjectContext, $this->project, $client, new IsolatedToolExecutor($this->managedObjectContext), $this->executionPolicy, $maximumTokens > 0 ? new LLMConversationCompactor($client, $maximumTokens, intdiv($maximumTokens, 5)) : null);
         }
     }
     private string $providerID {

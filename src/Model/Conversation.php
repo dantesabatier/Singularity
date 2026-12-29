@@ -10,6 +10,7 @@ use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Date;
 use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\Set;
+use Sabatier\Service\LLM\LLMConversationSummary;
 use Sabatier\Service\LLM\LLMMessageRole;
 
 /**
@@ -21,6 +22,9 @@ use Sabatier\Service\LLM\LLMMessageRole;
  * @property int<0, max> $inputTokens
  * @property int<0, max> $outputTokens
  * @property float $cost
+ * @property string|null $summary
+ * @property int<0, max> $summarizedMessageCount
+ * @property int<0, max> $contextTokens
  * @property Project|null $project
  * @property Set<Message> $messages
  * @property Interruption|null $interruption
@@ -36,6 +40,14 @@ final class Conversation extends ManagedObject
     /** @var Dictionary<mixed> */
     public Dictionary $dictionaryRepresentation {
         get => new Dictionary(["objectID" => $this->objectID, "title" => $this->title, "provider" => $this->provider, "messages" => $this->messages->map(fn(Message $message): Dictionary => $message->dictionaryRepresentation), "interruption" => $this->interruption?->dictionaryRepresentation]);
+    }
+    /** @var LLMConversationSummary|null What the model receives in place of the oldest messages, or `null` when it receives them all. */
+    public ?LLMConversationSummary $LLMSummary {
+        get => $this->summary === null || $this->summarizedMessageCount === 0 ? null : new LLMConversationSummary($this->summary, $this->summarizedMessageCount);
+        set {
+            $this->summary = $value?->text;
+            $this->summarizedMessageCount = $value->messageCount ?? 0;
+        }
     }
     /** @var Set<ToolCall> The writes the user has yet to accept or reject. Only the last message may hold them, because the next one closes them. */
     public Set $awaitingToolCalls {
