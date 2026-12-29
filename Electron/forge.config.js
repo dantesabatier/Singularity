@@ -1,12 +1,15 @@
 const {FusesPlugin} = require("@electron-forge/plugin-fuses")
 const {FuseV1Options, FuseVersion} = require("@electron/fuses")
 
+const appIdentifier = "com.sabatiersoftware.singularity"
+
 // noinspection SpellCheckingInspection
 module.exports = {
     packagerConfig: {
         name: "Singularity",
         appName: "Singularity",
-        appBundleId: "com.sabatiersoftware.singularity",
+        executableName: "SabatierSingularity",
+        appBundleId: appIdentifier,
         appCopyright: "Copyright © 2026 Dante Sabatier. All rights reserved.",
         icon: "icon",
         asar: true,
@@ -19,6 +22,9 @@ module.exports = {
         {
             name: "@electron-forge/maker-wix",
             config: {
+                exe: "SabatierSingularity.exe",
+                appUserModelId: appIdentifier,
+                upgradeCode: "0F29DC3D-B93B-4D97-9648-C45111505BD7",
                 icon: "icon.ico",
                 setupIcon: "icon.ico",
                 language: 1033,
@@ -29,6 +35,7 @@ module.exports = {
             name: "@electron-forge/maker-deb",
             config: {
                 options: {
+                    bin: "SabatierSingularity",
                     icon: "icon.ico",
                     setupIcon: "icon.ico",
                     language: 1033,

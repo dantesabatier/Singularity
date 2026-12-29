@@ -139,6 +139,10 @@ const createWindow = async () => {
     await mainWindow.loadURL(ENTRY_URL)
 }
 
+if (process.platform === "win32") {
+    app.setAppUserModelId("com.sabatiersoftware.singularity")
+}
+
 app.whenReady().then(() => createWindow())
 app.on("window-all-closed", () => app.quit())
 

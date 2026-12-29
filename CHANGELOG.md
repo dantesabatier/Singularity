@@ -8,7 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- Windows releases use an MSI installer.
+- Windows releases use an MSI installer. Installing a later one replaces the version already installed.
+- The desktop app identifies itself to Windows as `com.sabatiersoftware.singularity`.
+- The executable of the desktop app is `SabatierSingularity`. Windows took `Singularity.exe` for the video game of that name and started Xbox Game Bar with it, which opened a window and closed it at once.
 - **Extract Localizables…** and `extract_localizables` write the catalogs of the project: the languages its `Info.plist` declares in `CFBundleLocalizations` and the ones it already has a catalog for. They used to write English and Spanish whatever the project declared.
 - Existing localization catalogs count only when their language entry is a directory.
 
