@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- The desktop app has a context menu in text fields: spelling suggestions in Spanish and English, **Add to Dictionary**, and Cut, Copy, Paste and Select All. Selected text elsewhere can be copied from it. Windows and Linux download the dictionaries the first time.
+
 ## [1.14.0] - 2026-12-29
 
 ### Added

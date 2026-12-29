@@ -1,4 +1,4 @@
-import {app, BrowserWindow, dialog, ipcMain, nativeTheme, shell} from "electron"
+import {app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session, shell} from "electron"
 import path from "node:path"
 import type {ErrorBoxPayload, ShowWindowPayload} from "./window-api"
 const ENTRY_URL = "http://localhost:8000/"
@@ -123,6 +123,49 @@ const setupWindowErrorHandling = (window: BrowserWindow) => {
     })
 }
 
+const spellCheckerLanguages = ["es", "en-US"]
+
+const spellingMenuItems = (contents: Electron.WebContents, params: Electron.ContextMenuParams): Electron.MenuItemConstructorOptions[] => {
+    if (!params.isEditable || !params.misspelledWord) {
+        return []
+    }
+    const suggestions: Electron.MenuItemConstructorOptions[] = params.dictionarySuggestions.map(suggestion => ({
+        label: suggestion,
+        click: () => contents.replaceMisspelling(suggestion)
+    }))
+    return [
+        ...(suggestions.length > 0 ? suggestions : [{label: "No Guesses Found", enabled: false}]),
+        {type: "separator"},
+        {
+            label: "Add to Dictionary",
+            click: () => contents.session.addWordToSpellCheckerDictionary(params.misspelledWord)
+        },
+        {type: "separator"}
+    ]
+}
+
+const editingMenuItems = ({isEditable, selectionText, editFlags}: Electron.ContextMenuParams): Electron.MenuItemConstructorOptions[] => {
+    if (isEditable) {
+        return [
+            {role: "cut", enabled: editFlags.canCut},
+            {role: "copy", enabled: editFlags.canCopy},
+            {role: "paste", enabled: editFlags.canPaste},
+            {type: "separator"},
+            {role: "selectAll", enabled: editFlags.canSelectAll}
+        ]
+    }
+    return selectionText.trim() ? [{role: "copy", enabled: editFlags.canCopy}] : []
+}
+
+app.on("web-contents-created", (_event, contents) => {
+    contents.on("context-menu", (_menuEvent, params) => {
+        const items = [...spellingMenuItems(contents, params), ...editingMenuItems(params)]
+        if (items.length > 0) {
+            Menu.buildFromTemplate(items).popup({window: BrowserWindow.fromWebContents(contents) ?? undefined})
+        }
+    })
+})
+
 const createWindow = async () => {
     const mainWindow = new BrowserWindow({
         ...windowOptions(),
@@ -143,7 +186,12 @@ if (process.platform === "win32") {
     app.setAppUserModelId("com.sabatiersoftware.singularity")
 }
 
-app.whenReady().then(() => createWindow())
+app.whenReady().then(() => {
+    if (process.platform !== "darwin") {
+        session.defaultSession.setSpellCheckerLanguages(spellCheckerLanguages)
+    }
+    return createWindow()
+})
 app.on("window-all-closed", () => app.quit())
 
 ipcMain.handle("showMessageBox", async (event, arg: Electron.MessageBoxOptions) => {
