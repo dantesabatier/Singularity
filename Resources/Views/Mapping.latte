@@ -9,21 +9,21 @@
                 <img src="/Resources/Images/icon16@1x.png" srcset="/Resources/Images/icon16@2x.png 2x, /Resources/Images/icon16@3x.png 3x" alt="{$title}" class="app-titlebar-icon" width="16" height="16">
             </div>
             <div class="dropdown">
-                <button class="btn btn-icon px-2" type="button" data-bs-toggle="dropdown" data-bs-tooltip="true" aria-expanded="false" style="-webkit-app-region: no-drag;" data-bs-placement="bottom" data-bs-title="Main Menu">
+                <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" data-bs-tooltip="true" aria-expanded="false" style="-webkit-app-region: no-drag;" data-bs-placement="bottom" data-bs-title="Main Menu">
                     <span class="material-symbols-outlined">menu</span>
                 </button>
                 <ul id="mapping-actions-menu" class="dropdown-menu">
                     {include menuActions from "MappingMenuActions.latte"}
                 </ul>
             </div>
-            <div class="ms-2 d-flex align-items-center gap-2 px-2 project-switcher" style="-webkit-app-region: no-drag; background-color: var(--bg-hover); border: 1px solid var(--border-color); border-radius: 6px; height: 28px;">
+            <div class="ms-2 d-flex align-items-center gap-2 project-switcher">
                 {badge($project)} <span class="text-truncate" style="max-width: 200px;">{$project->name}</span>
             </div>
             <div class="ms-auto d-flex align-items-center gap-1" style="-webkit-app-region: no-drag;">
-                <button id="btn-toggle-source" class="btn btn-icon btn-pane-toggle btn-sm active" type="button" data-bs-tooltip="true" data-bs-placement="bottom" data-bs-title="Toggle Navigator">
+                <button id="btn-toggle-source" class="btn btn-icon btn-pane-toggle active" type="button" data-bs-tooltip="true" data-bs-placement="bottom" data-bs-title="Toggle Navigator">
                     <span class="material-symbols-outlined">left_panel_open</span>
                 </button>
-                <button id="btn-toggle-sidebar" class="btn btn-icon btn-pane-toggle btn-sm active" type="button" data-bs-tooltip="true" data-bs-placement="bottom" data-bs-title="Toggle Inspector">
+                <button id="btn-toggle-sidebar" class="btn btn-icon btn-pane-toggle active" type="button" data-bs-tooltip="true" data-bs-placement="bottom" data-bs-title="Toggle Inspector">
                     <span class="material-symbols-outlined">right_panel_open</span>
                 </button>
             </div>

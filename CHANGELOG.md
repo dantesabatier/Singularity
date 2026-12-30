@@ -8,12 +8,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Every window has a new look. The toolbar's buttons and segmented controls are neutral instead of blue, so blue is left for the selection and the main action. Tables and panels are flat cards with titles in plain case, menus highlight in gray, and icons are lighter.
+- The interface uses the Inter typeface, included with the application.
+- The Assistant has its own button in the toolbar and takes the place of the Inspector instead of being one of its tabs. It keeps its own width, can be expanded for a long answer, and names the selected object, which takes you back to the Inspector.
+- The Assistant's conversations open as a list grouped by date, where they can be searched, renamed and deleted.
+- The Assistant's model is chosen below the message, from a single menu grouped by provider. Changes waiting for your answer stay above the message instead of scrolling away with the conversation.
 - The Assistant's answers no longer sit in a bubble; only your messages do. The text keeps a comfortable reading width, and tables and code use the whole panel.
 - The Assistant's conversation has the background of the table and the graph instead of the sidebar's gray, so the header of a table stands out in the dark theme.
+- The Editor, Mapping and the SQL Schema Viewer open maximized. Restoring one gives it the size it used to open with.
 
 ### Fixed
 
 - Bulleted lists in the Assistant's answers show their bullets.
+- The row under the pointer stands out in the dark theme, and the bottom bar no longer covers the last pixels of the panes.
+- Opening another conversation no longer removes the previous one from the project. It lost its project and disappeared from the list.
+- A conversation that already existed keeps the title, the provider and the token count of what is sent in it. Only its messages were saved, so a new conversation stayed untitled and could go back to another provider.
 
 ## [1.15.4] - 2026-12-29
 

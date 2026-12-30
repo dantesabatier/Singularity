@@ -51,6 +51,7 @@ final class Delegate extends ObjectClass implements ApplicationDelegate
             EditorSelectedViewPreferencesKey => EditorTableViewValue,
             EditorSplitSizesPreferencesKey => new ArrayClass([20, 60, 20]),
             EditorAssistantEnabledPreferencesKey => false,
+            EditorAssistantSizePreferencesKey => EditorAssistantSizePreferencesDefault,
             ExportIncludeDataPreferencesKey => true,
             ExportIncludeCommentsPreferencesKey => false,
             LLMProviderPreferencesKey => LLMProviderPreferencesDefault,

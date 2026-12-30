@@ -28,6 +28,8 @@ use App\Model\Attribute;
 use App\Model\CompositeType;
 use App\Model\Configuration;
 use App\Model\Conversation;
+use App\Model\ConversationGroup;
+use App\Model\ConversationHistory;
 use App\Model\Entity;
 use App\Model\EntityType;
 use App\Model\FetchIndex;
@@ -54,6 +56,7 @@ use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\FileManager;
 use Sabatier\Foundation\KeyedUnarchiver;
 use Sabatier\Foundation\Networking\HTTPRequestMethod;
+use Sabatier\Foundation\Nil;
 use Sabatier\Foundation\SearchPathDirectory;
 use Sabatier\Foundation\Set;
 use Sabatier\Foundation\SortDescriptor;
@@ -92,6 +95,7 @@ use Sabatier\Service\Outlet;
 use Throwable;
 use const Sabatier\CoreData\ManagedObjectObjectIDKey;
 use const App\EditorAssistantEnabledPreferencesKey;
+use const App\EditorAssistantSizePreferencesKey;
 use const App\EditorGraphViewValue;
 use const App\EditorSelectedViewPreferencesKey;
 use const App\EditorSplitSizesPreferencesKey;
@@ -132,7 +136,7 @@ final class EditorController extends ProjectController
             UserDefaults::standard()->setObject($value, EditorSelectedViewPreferencesKey);
         }
     }
-    /** @var ArrayClass<int|float>|null The widths of the editor's panes, in percent. */
+    /** @var ArrayClass<int|float>|null The widths of the editor's panes, in percent, with the inspector in the third. */
     #[Outlet]
     public ?ArrayClass $splitSizes {
         get => UserDefaults::standard()->array(EditorSplitSizesPreferencesKey);
@@ -146,6 +150,41 @@ final class EditorController extends ProjectController
         set {
             UserDefaults::standard()->setBool($value, EditorAssistantEnabledPreferencesKey);
         }
+    }
+    #[Outlet]
+    public float $assistantSize {
+        get => UserDefaults::standard()->float(EditorAssistantSizePreferencesKey);
+    }
+    /** @var ArrayClass<int|float> The widths the panes open at, in percent. The Assistant stands where the inspector does, at a width of its own and leaving at least a fifth to the content, as `EditorSplitViewController` keeps it. */
+    #[Outlet]
+    private(set) ArrayClass $paneSizes {
+        get {
+            if (isset($this->paneSizes)) {
+                return $this->paneSizes;
+            }
+            $splitSizes = $this->splitSizes ?? new ArrayClass([20, 60, 20]);
+            if (!$this->isAssistantEnabled) {
+                return $this->paneSizes = $splitSizes;
+            }
+            $sourceSize = min($splitSizes[0], 60);
+            $assistantSize = max(20, min($this->assistantSize, 80 - $sourceSize));
+            return $this->paneSizes = new ArrayClass([$sourceSize, 100 - $sourceSize - $assistantSize, $assistantSize]);
+        }
+    }
+    /** @var bool Whether the selected conversation has messages, which is when its provider stops being the user's to choose. */
+    #[Outlet]
+    public bool $isProviderLocked {
+        get => $this->selectedConversation !== null && !$this->selectedConversation->messages->isEmpty;
+    }
+    /** @var string The provider the next message goes to. */
+    #[Outlet]
+    public string $assistantProviderIdentifier {
+        get => $this->isProviderLocked ? $this->selectedConversation->provider ?? $this->selectedLLMProviderIdentifier : $this->selectedLLMProviderIdentifier;
+    }
+    /** @var ArrayClass<ConversationGroup> */
+    #[Outlet]
+    private(set) ArrayClass $conversationGroups {
+        get => $this->conversationGroups ??= new ConversationHistory($this->project->conversations)->groups;
     }
     /** @var bool Whether dictation can reach a transcription service: the default endpoint is OpenAI's, which refuses a recording without a key, while a server the user pointed it at may need none. */
     #[Outlet]
@@ -885,8 +924,12 @@ final class EditorController extends ProjectController
     {
         /** @var Dictionary<mixed> $snapshot */
         $snapshot = $this->request->parameters["conversation"] ?? throw new BadRequestException("`conversation` is required");
-        $conversation = new Conversation($this->managedObjectContext);
-        $conversation->updateFromSnapshot($snapshot);
+        $objectID = $snapshot[ManagedObjectObjectIDKey];
+        // One that exists is read from the store: built from the request, it would save its messages and none of its own changes.
+        $conversation = $objectID && !$objectID instanceof Nil ? $this->fetchByReference(Conversation::class, (int)$objectID) ?? throw new NotFoundException("Conversation not found") : new Conversation($this->managedObjectContext);
+        if (!$snapshot["title"]) {
+            $conversation->title = "";
+        }
         $conversation->provider = $this->providerID;
         return $conversation;
     }

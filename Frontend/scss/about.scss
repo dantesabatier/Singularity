@@ -19,12 +19,6 @@
 
 .navbar .btn-icon {
     -webkit-app-region: no-drag;
-    transition: all 0.2s ease;
-}
-
-.navbar .btn-icon:hover {
-    background-color: var(--bg-hover);
-    color: var(--accent-blue);
 }
 
 /* App Icon - CRÍTICO: Sin transition para que funcione la animación */
@@ -111,7 +105,6 @@ p {
 /* Buttons */
 .btn {
     -webkit-app-region: no-drag;
-    transition: all 0.2s ease;
 }
 
 .btn-outline-secondary {
@@ -121,21 +114,8 @@ p {
 
 .btn-outline-secondary:hover {
     background-color: var(--bg-hover);
-    border-color: var(--accent-blue);
-    color: var(--accent-blue);
-    transform: translateY(-1px);
-}
-
-.btn-outline-secondary:active {
-    transform: translateY(0);
-}
-
-.btn .material-symbols-outlined {
-    transition: transform 0.2s ease;
-}
-
-.btn:hover .material-symbols-outlined {
-    transform: scale(1.1);
+    border-color: var(--border-light);
+    color: var(--text-bright);
 }
 
 /* Footer */

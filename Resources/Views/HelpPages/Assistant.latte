@@ -3,21 +3,28 @@
         <span class="material-symbols-outlined help-article-icon">auto_awesome</span>
         <h1 class="help-article-title">Assistant</h1>
         <p class="help-article-lead">
-            The Assistant lives in the Editor sidebar and can answer questions or make model changes
+            The Assistant opens in the right pane of the Editor and can answer questions or make model changes
             using the current project and selected object as context.
         </p>
     </header>
 
     <h2 class="help-heading">Start a conversation</h2>
     <ol class="help-steps">
-        <li><strong>Open the Assistant tab</strong> in the Editor sidebar.</li>
-        <li><strong>Choose a provider and model</strong> from the model picker.</li>
+        <li><strong>Click the Assistant button</strong> in the toolbar. It takes the place of the Inspector.</li>
+        <li><strong>Choose a model</strong> from the menu below the input field, where the models are grouped by provider.</li>
         <li><strong>Ask a question or request a change</strong> in the input field. You can attach images when useful.</li>
     </ol>
     <p>
         While the Assistant works, the send button becomes a stop button. Clicking it stops waiting and puts your
         message back in the input field, with its images. The request may still finish on the server, including
-        any changes to the model: open the conversation again from the history menu to see how it ended.
+        any changes to the model: open the conversation again from Conversations to see how it ended.
+    </p>
+
+    <h2 class="help-heading">Make room for the conversation</h2>
+    <p>
+        Drag the edge of the pane to change its width: the Assistant keeps its own, apart from the Inspector's.
+        <strong>Expand</strong>, at the top, widens it for a long answer, and <strong>Reduce</strong> takes it back.
+        <strong>Close</strong> returns the pane to how it was.
     </p>
 
     <h2 class="help-heading">Dictate a message</h2>
@@ -40,14 +47,15 @@
     <h2 class="help-heading">Context and tools</h2>
     <p>
         The Assistant receives the current project, model, selected entity, and selected property when they
-        are available. Its responses may include tool activity, shown as expandable tool groups in
+        are available. The button above the conversation names the object it is looking at; click it to go back to
+        that object in the Inspector. Its responses may include tool activity, shown as expandable tool groups in
         the conversation.
     </p>
 
     <h2 class="help-heading">Accept or reject a change</h2>
     <p>
         The Assistant can read the project freely, but it asks before it writes. Each creation, change or deletion
-        waits in the conversation with what it would do, and so does every other tool that is not read-only:
+        waits above the input field with what it would do, and so does every other tool that is not read-only:
         saving the project, generating its classes, extracting its localizables, running a job or purging the history. Nothing runs until you click <strong>Accept</strong>, or <strong>Delete</strong>
         when something would be deleted.
     </p>
@@ -71,7 +79,7 @@
         <span class="material-symbols-outlined">history</span>
         <div>
             <strong>Conversations are project-scoped.</strong>
-            Use the history menu to switch conversations, start a new one, or remove old conversations.
+            Click <strong>Conversations</strong>, at the top of the Assistant, to search them by title and open one. The menu of each conversation renames or deletes it.
             A conversation with messages keeps its original provider. You can switch models between turns while continuing the same conversation.
         </div>
     </div>

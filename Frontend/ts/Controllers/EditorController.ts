@@ -1,6 +1,7 @@
 import {ViewController} from "@/Application/ViewController"
 import {EditorSplitViewController} from "@/Controllers/Editor/EditorSplitViewController"
 import {EditorAssistantController} from "./Editor/EditorAssistantController"
+import {EditorConversationListController} from "@/Controllers/Editor/EditorConversationListController"
 import {EditorGraphController} from "@/Controllers/Editor/EditorGraphController"
 
 type ManagedReference = {
@@ -22,6 +23,7 @@ export class EditorController extends ViewController {
     private readonly compositeTypeAttributeValue = "2100"
     private readonly splitController = new EditorSplitViewController(this.context)
     private readonly assistantController = new EditorAssistantController(this.context)
+    private readonly conversationListController = new EditorConversationListController(this.context)
     private readonly graphController = new EditorGraphController(this.context)
     private readonly onDocumentClick = (event: MouseEvent): void => {
         const target = event.target
@@ -117,7 +119,31 @@ export class EditorController extends ViewController {
                 this.splitController.toggleSourcePanel()
                 return
             case "toggleSidebarPanel":
-                this.splitController.toggleSidebarPanel()
+                void this.splitController.toggleSidebarPanel()
+                return
+            case "showInspector":
+                void this.splitController.showInspector()
+                return
+            case "toggleAssistant":
+                void this.splitController.toggleAssistant()
+                return
+            case "closeAssistant":
+                void this.splitController.closeAssistant()
+                return
+            case "toggleAssistantSize":
+                this.splitController.toggleAssistantSize()
+                return
+            case "showAssistantHelp":
+                void this.context.desktopBridge.showHelp("assistant")
+                return
+            case "showConversations":
+                this.conversationListController.show()
+                return
+            case "hideConversations":
+                this.conversationListController.hide()
+                return
+            case "renameConversation":
+                this.conversationListController.beginRenaming(element.dataset.conversationId ?? "")
                 return
             case "selectConversation":
                 void this.selectConversation(element)
@@ -183,6 +209,7 @@ export class EditorController extends ViewController {
         const url = `${window.location.origin}${this.context.routeBuilder.build("Viewer", {project: projectID})}`
         await this.context.desktopBridge.showWindow({
             url,
+            isMaximized: true,
             overrideBrowserWindowOptions: {
                 width: 1280,
                 height: 760,
@@ -214,6 +241,7 @@ export class EditorController extends ViewController {
         const url = `${window.location.origin}${this.context.routeBuilder.build("Mapping", {project: projectID})}`
         await this.context.desktopBridge.showWindow({
             url,
+            isMaximized: true,
             overrideBrowserWindowOptions: {
                 width: 1280,
                 height: 760,
@@ -307,6 +335,10 @@ export class EditorController extends ViewController {
         if (!conversationID) {
             return
         }
+        if (this.selectedConversationID === conversationID) {
+            this.conversationListController.hide()
+            return
+        }
         const nextUrl = new URL(window.location.href)
         nextUrl.searchParams.delete("conversation")
         const projectID = nextUrl.searchParams.get("project")
@@ -317,9 +349,14 @@ export class EditorController extends ViewController {
             await this.context.viewNavigator.navigatePartial(nextUrl, {
                 beforeReplace: (url) => this.updateSourceListActiveState(url),
             })
+            this.conversationListController.hide()
         } catch (error) {
             await this.context.desktopBridge.showErrorBox(error)
         }
+    }
+
+    private get selectedConversationID(): string | undefined {
+        return document.getElementById("assistant-messages")?.dataset.conversationId
     }
 
     private updateSourceListActiveState(nextUrl: URL): void {
@@ -512,8 +549,14 @@ export class EditorController extends ViewController {
         if (!projectID) {
             return
         }
+        // A conversation without messages is already a new one.
+        if (this.selectedConversationID && panel.dataset.conversationLocked !== "true") {
+            this.conversationListController.hide()
+            document.getElementById("assistant-input")?.focus()
+            return
+        }
         const existingTitles = new Set(
-            Array.from(document.querySelectorAll<HTMLElement>("[data-editor-action='selectConversation'] span"))
+            Array.from(document.querySelectorAll<HTMLElement>(".ai-conversation__title"))
                 .map(el => el.textContent?.trim() ?? "")
         )
         const defaultTitle = "New conversation"
@@ -545,6 +588,8 @@ export class EditorController extends ViewController {
         await this.context.viewNavigator.navigatePartial(nextUrl, {
             beforeReplace: (url) => this.updateSourceListActiveState(url),
         })
+        this.conversationListController.hide()
+        document.getElementById("assistant-input")?.focus()
     }
 
     private async deleteConversation(element: HTMLElement): Promise<void> {
@@ -558,10 +603,8 @@ export class EditorController extends ViewController {
         }
         const panel = document.getElementById("ai-assistant-panel")
         const projectID = panel instanceof HTMLElement ? panel.dataset.projectObjectId : null
-        const messagesContainer = document.getElementById("assistant-messages")
-        const selectedID = messagesContainer instanceof HTMLElement ? messagesContainer.dataset.conversationId : null
         try {
-            if (projectID && selectedID === conversationID) {
+            if (projectID && this.selectedConversationID === conversationID) {
                 const snapshot = this.projectSelectionSnapshot(projectID, conversationID)
                 await this.requireOK(await this.context.httpClient.patch("/Project", {...snapshot, selectedConversation: null}))
             }
@@ -587,6 +630,7 @@ export class EditorController extends ViewController {
     private initializeSubcontrollers(): void {
         this.splitController.initialize()
         this.assistantController.initialize()
+        this.conversationListController.initialize()
         this.graphController.initialize()
     }
 }

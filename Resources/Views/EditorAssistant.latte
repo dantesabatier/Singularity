@@ -1,208 +1,222 @@
 {templateType App\ViewControllers\EditorController}
 {define editorAssistant}
-    <div id="ai-assistant-panel" class="ai-assistant-panel" data-project-object-id="{$project->objectID|json}" data-project-name="{$project->name}" data-ai-provider="{($selectedConversation?->provider ?? $selectedLLMProviderIdentifier) ?? 'anthropic'}" data-ai-model="{$selectedAIModel ?? 'claude-opus-5'}" {if $selectedConversation && !$selectedConversation->messages->isEmpty}data-conversation-locked="true"{/if}>
-        <div class="ai-assistant-header">
-            <div class="dropdown">
-                <button class="btn btn-icon ai-assistant-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Conversations">
+    <div id="ai-assistant-panel" class="ai-assistant-panel" data-project-object-id="{$project->objectID|json}" data-project-name="{$project->name}" data-ai-provider="{$assistantProviderIdentifier}" data-ai-model="{$selectedAIModel}"{if $isProviderLocked} data-conversation-locked="true"{/if}>
+        <section id="assistant-conversations" class="ai-assistant-view" aria-label="Conversations" hidden>
+            <header class="ai-assistant-header">
+                <button type="button" class="ai-header-btn" data-editor-action="hideConversations" title="Back to the conversation">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </button>
+                <h2 class="ai-assistant-title">Conversations</h2>
+                <button type="button" class="ai-header-btn" data-editor-action="newConversation" title="New conversation">
+                    <span class="material-symbols-outlined">edit_square</span>
+                </button>
+                <button type="button" class="ai-header-btn" data-editor-action="closeAssistant" title="Close">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </header>
+            <p n:if="$conversationGroups->isEmpty" class="ai-conversations-empty">No conversations yet. The ones you start in this project stay here.</p>
+            <div n:if="!$conversationGroups->isEmpty" class="ai-conversations-search">
+                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                <input type="search" id="assistant-conversations-search" class="form-control form-control-sm" placeholder="Search conversations" aria-label="Search conversations" autocomplete="off">
+            </div>
+            <div n:if="!$conversationGroups->isEmpty" id="assistant-conversations-list" class="scroll-view ai-conversations">
+                <section n:foreach="$conversationGroups as $group" class="ai-conversations__group">
+                    <h3 class="ai-conversations__period">{$group->title}</h3>
+                    {foreach $group->conversations as $conversation}
+                        {var $isSelected = $conversation->isEqual($selectedConversation)}
+                        <div class="ai-conversation{if $isSelected} is-selected{/if}" data-conversation-id="{$conversation->objectID|json}">
+                            <button type="button" class="ai-conversation__select" data-editor-action="selectConversation" data-conversation-id="{$conversation->objectID|json}"{if $isSelected} aria-current="true"{/if}>
+                                <span class="ai-conversation__title">{$conversation->title ?: "New conversation"}</span>
+                                <span class="ai-conversation__date">{$conversation->lastModifiedDate?->format($group->dateFormat)}</span>
+                            </button>
+                            <div class="dropdown">
+                                <button type="button" class="ai-header-btn" data-bs-toggle="dropdown" data-bs-popper-config='{l}"strategy":"fixed"{r}' aria-expanded="false" title="More actions">
+                                    <span class="material-symbols-outlined">more_horiz</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><button type="button" class="dropdown-item" data-editor-action="renameConversation" data-conversation-id="{$conversation->objectID|json}">Rename</button></li>
+                                    <li><button type="button" class="dropdown-item" data-editor-action="deleteConversation" data-conversation-id="{$conversation->objectID|json}">Delete</button></li>
+                                </ul>
+                            </div>
+                        </div>
+                    {/foreach}
+                </section>
+                <p id="assistant-conversations-unmatched" class="ai-conversations-empty" hidden>No conversation has that in its title.</p>
+            </div>
+        </section>
+        <section id="assistant-conversation" class="ai-assistant-view" aria-label="Assistant">
+            <header class="ai-assistant-header">
+                <h2 id="assistant-title" class="ai-assistant-title">{$selectedConversation?->title ?: "New conversation"}</h2>
+                <button type="button" class="ai-header-btn" data-editor-action="newConversation" title="New conversation">
+                    <span class="material-symbols-outlined">edit_square</span>
+                </button>
+                <button type="button" id="assistant-conversations-btn" class="ai-header-btn" data-editor-action="showConversations" title="Conversations">
                     <span class="material-symbols-outlined">history</span>
                 </button>
-                <ul class="dropdown-menu">
-                    <li class="d-flex align-items-center justify-content-between ps-2 pe-1">
-                        <h6 class="dropdown-header p-0">Conversations</h6>
-                        <button class="btn btn-icon ai-new-conversation-btn" type="button" data-editor-action="newConversation" title="New conversation">
-                            <span class="material-symbols-outlined">edit_note</span>
-                        </button>
-                    </li>
-                    {if $project->conversations->isEmpty}
-                        <li><span class="dropdown-item text-muted fst-italic pe-none">No conversations</span></li>
-                    {else}
-                        {foreach $project->conversations as $conversation}
-                            <li>
-                                <div style="display: grid; grid-template-columns: 1fr auto; align-items: center; width: 100%;">
-                                    <button class="dropdown-item d-flex align-items-center gap-2" type="button" style="overflow: hidden;" data-editor-action="selectConversation" data-conversation-id="{$conversation->objectID|json}">
-                                        <span class="material-symbols-outlined" style="flex-shrink: 0;">chat</span>
-                                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{$conversation->title ?: "New conversation"}</span>
-                                        <span n:if="$conversation->isEqual($selectedConversation)" class="material-symbols-outlined ms-1" style="flex-shrink: 0;">check</span>
-                                    </button>
-                                    <button class="btn btn-sm btn-icon btn-icon-danger" type="button" data-editor-action="deleteConversation" data-conversation-id="{$conversation->objectID|json}">
-                                        <span class="material-symbols-outlined">delete</span>
-                                    </button>
-                                </div>
-                            </li>
-                        {/foreach}
-                    {/if}
-                </ul>
-            </div>
-            <span class="ai-assistant-title text-truncate flex-grow-1">{$selectedConversation ? ($selectedConversation->title ?: "New conversation") : ""}</span>
-            {* Selector de proveedor (secundario y discreto): solo el ícono + caret.
-               Queda fijo una vez que la conversación tiene mensajes, porque cambiar de
-               proveedor invalidaría el modelo elegido. *}
-            <div class="dropdown">
-                <button class="btn ai-provider-picker-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Select AI Provider" id="assistant-provider-picker-btn" {if $selectedConversation && !$selectedConversation->messages->isEmpty}disabled{/if}>
-                    <span class="ai-provider-icon" id="assistant-provider-icon"></span>
-                    <span class="material-symbols-outlined" style="font-size: 8px; opacity: 0.5;">expand_more</span>
+                <button type="button" class="ai-header-btn" data-editor-action="showAssistantHelp" title="Help">
+                    <span class="material-symbols-outlined">help</span>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end ai-provider-dropdown">
-                    {foreach $aiProviders as $provider}
-                        <li>
-                            <button class="dropdown-item ai-provider-item" type="button" data-provider="{$provider->identifier}" data-label="{$provider->name}">
-                                <span class="ai-provider-icon">{$provider->name|first}</span>
-                                <span class="ai-provider-item-name">{$provider->name}</span>
-                            </button>
-                        </li>
-                    {/foreach}
-                </ul>
-            </div>
-            {* Selector de modelo (primario): el usuario puede cambiarlo en cualquier
-               momento, incluso con mensajes. Lista solo los modelos del proveedor
-               seleccionado; se repuebla desde el TS al cambiar de proveedor. *}
-            <div class="dropdown">
-                <button class="btn ai-model-picker-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Select AI Model" id="assistant-model-picker-btn">
-                    <span class="ai-model-indicator ai-model-indicator-selected" id="assistant-model-indicator"></span>
-                    <span class="ai-model-name" id="assistant-model-name">Opus 5.6</span>
-                    <span class="material-symbols-outlined" style="font-size: 8px; opacity: 0.5;">expand_more</span>
+                <button type="button" id="assistant-size-btn" class="ai-header-btn" data-editor-action="toggleAssistantSize" title="Expand">
+                    <span class="material-symbols-outlined">open_in_full</span>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end ai-model-dropdown" id="assistant-model-dropdown">
-                    {foreach $aiProviders as $provider}
-                        {foreach $provider->models as $model}
-                            <li class="ai-model-option" data-provider="{$provider->identifier}"{if $provider->identifier !== (($selectedConversation?->provider ?? $selectedLLMProviderIdentifier) ?? 'anthropic')} hidden{/if}>
-                                <button class="dropdown-item ai-model-item" type="button" data-provider="{$provider->identifier}" data-model="{$model->identifier}" data-label="{$model->name}">
-                                    <span class="ai-model-item-dot {$selectedAIModel === $model->identifier ? 'ai-model-item-dot-selected'}"></span>
-                                    <span class="ai-model-item-name">{$model->name}</span>
-                                    <code class="ai-model-item-id">{$model->identifier}</code>
-                                </button>
-                            </li>
-                        {/foreach}
-                    {/foreach}
-                </ul>
+                <button type="button" class="ai-header-btn" data-editor-action="closeAssistant" title="Close">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </header>
+            <div class="ai-context-bar">
+                <button type="button" class="ai-context-chip" data-editor-action="showInspector" title="Back to the inspector">
+                    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                    <span id="assistant-context" class="ai-context-chip__name">{$project->name}</span>
+                </button>
             </div>
-            <span id="ai-status" class="ai-status-pill is-idle">Idle</span>
-        </div>
-        <div id="assistant-messages" class="scroll-view ai-assistant-messages flex-grow-1"{if $selectedConversation} data-conversation-id="{$selectedConversation->objectID|json}" data-conversation-title="{$selectedConversation->title|json}" data-interruption="{$selectedConversation->interruption?->dictionaryRepresentation|json}"{/if}>
-            <div n:if="!$selectedConversation || $selectedConversation->messages->isEmpty" class="ai-assistant-empty">
-                <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-                <p class="ai-assistant-empty-title">Design with the Assistant</p>
-                <p>It reads the selected element and changes the model for you.</p>
-                <div class="ai-suggestions">
-                    <button type="button" class="ai-suggestion" data-assistant-suggestion="Explain how the selected entity relates to the rest of the model.">Explain how the selected entity relates to the rest of the model</button>
-                    <button type="button" class="ai-suggestion" data-assistant-suggestion="Add creation and modification dates to every entity that lacks them.">Add creation and modification dates to every entity</button>
-                    <button type="button" class="ai-suggestion" data-assistant-suggestion="Review the model and point out relationships without an inverse.">Find relationships without an inverse</button>
+            <div id="assistant-messages" class="scroll-view ai-assistant-messages flex-grow-1"{if $selectedConversation} data-conversation-id="{$selectedConversation->objectID|json}" data-conversation-title="{$selectedConversation->title}" data-interruption="{$selectedConversation->interruption?->dictionaryRepresentation|json}"{/if}>
+                <div n:if="!$selectedConversation || $selectedConversation->messages->isEmpty" class="ai-assistant-empty">
+                    <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                    <p class="ai-assistant-empty-title">Design with the Assistant</p>
+                    <p>It reads the selected element and changes the model for you.</p>
+                    <div class="ai-suggestions">
+                        <button type="button" class="ai-suggestion" data-assistant-suggestion="Explain how the selected entity relates to the rest of the model.">Explain how the selected entity relates to the rest of the model</button>
+                        <button type="button" class="ai-suggestion" data-assistant-suggestion="Add creation and modification dates to every entity that lacks them.">Add creation and modification dates to every entity</button>
+                        <button type="button" class="ai-suggestion" data-assistant-suggestion="Review the model and point out relationships without an inverse.">Find relationships without an inverse</button>
+                    </div>
                 </div>
-            </div>
-            {foreach $selectedConversation?->rounds ?? [] as $round}
-                {var $message = $round->message}
-                <div class="ai-msg ai-msg--{$message->role->value}" data-message-id="{$message->objectID|json}">
-                    {if $message->role === Sabatier\Service\LLM\LLMMessageRole::tool}
-                    {elseif $message->role === Sabatier\Service\LLM\LLMMessageRole::user}
-                        <div class="ai-bubble">
-                            {if !$message->attachments->isEmpty}
-                                <div class="ai-msg-images">
-                                    {foreach $message->attachments as $attachment}
-                                        <img src="{$attachment->dataURL}" alt="{$attachment->name}" class="ai-msg-img">
-                                    {/foreach}
-                                </div>
-                            {/if}
-                            {$message->content}
-                        </div>
-                        <div class="ai-msg-actions">
-                            <button class="ai-msg-action-btn" data-msg-action="copy" title="Copy">
-                                <span class="material-symbols-outlined">content_paste</span></button>
-                            <button class="ai-msg-action-btn" data-msg-action="edit" title="Edit">
-                                <span class="material-symbols-outlined">edit</span></button>
-                        </div>
-                    {elseif $message->role === Sabatier\Service\LLM\LLMMessageRole::assistant}
-                        {if $message->content}
+                {foreach $selectedConversation?->rounds ?? [] as $round}
+                    {var $message = $round->message}
+                    <div class="ai-msg ai-msg--{$message->role->value}" data-message-id="{$message->objectID|json}">
+                        {if $message->role === Sabatier\Service\LLM\LLMMessageRole::tool}
+                        {elseif $message->role === Sabatier\Service\LLM\LLMMessageRole::user}
                             <div class="ai-bubble">
+                                {if !$message->attachments->isEmpty}
+                                    <div class="ai-msg-images">
+                                        {foreach $message->attachments as $attachment}
+                                            <img src="{$attachment->dataURL}" alt="{$attachment->name}" class="ai-msg-img">
+                                        {/foreach}
+                                    </div>
+                                {/if}
                                 {$message->content}
                             </div>
-                        {/if}
-                        {foreach $round->toolCalls as $toolCall}
-                            <div n:if="$toolCall->structuredContent !== null && $toolCall->status !== App\Model\ToolCallStatus::error && $appToolNames->containsElement($toolCall->name)" class="ai-app-slot" data-tool-call="{$toolCall->dictionaryRepresentation|json}"></div>
-                        {/foreach}
-                        {foreach $round->toolCalls as $toolCall}
-                            {var $preview = $writePreviews[$toolCall->identifier]}
-                            <section n:if="$preview !== null" class="ai-approval" data-tool-call-id="{$toolCall->identifier}" aria-label="{$preview->action} {$preview->title}">
-                                <header class="ai-approval__header">
-                                    <span class="ai-approval__action{if $toolCall->name === 'delete'} ai-approval__action--delete{/if}">{$preview->action}</span>
-                                    <span class="ai-approval__title">{$preview->title}</span>
-                                    <span n:if="$preview->detail !== null" class="ai-approval__detail">{$preview->detail}</span>
-                                </header>
-                                <div n:if="$preview->notice !== null || !$preview->sections->isEmpty" class="ai-approval__body scroll-view">
-                                    <p n:if="$preview->notice !== null" class="ai-approval__notice">{$preview->notice}</p>
-                                    {foreach $preview->sections as $section}
-                                        <h3 class="ai-approval__section">{$section->title}</h3>
-                                        <dl class="ai-approval__rows">
-                                            {foreach $section->rows as $row}
-                                                <div class="ai-approval__row">
-                                                    <dt>{$row->label}</dt>
-                                                    <dd><del n:if="$row->previousValue !== null">{$row->previousValue}</del> <span>{$row->value}</span></dd>
-                                                </div>
-                                            {/foreach}
-                                        </dl>
-                                    {/foreach}
-                                </div>
-                                <footer class="ai-approval__footer">
-                                    <button type="button" class="btn btn-sm btn-secondary" data-action="answer-approval" data-approved="false">Reject</button>
-                                    <button type="button" class="btn btn-sm {if $toolCall->name === 'delete'}btn-danger{else}btn-primary{/if}" data-action="answer-approval" data-approved="true"{if !$preview->isAcceptable} disabled{/if}>{$toolCall->name === "delete" ? "Delete" : "Accept"}</button>
-                                </footer>
-                            </section>
-                        {/foreach}
-                        {if !$round->toolCalls->isEmpty}
-                            {var $failedCount = $round->failedToolCallCount}
-                            {var $pendingCount = $round->pendingToolCallCount}
-                            {var $awaitingCount = $round->awaitingToolCallCount}
-                            {var $rejectedCount = $round->rejectedToolCallCount}
-                            <div class="ai-tool-group">
-                                <button class="ai-tool-group__header{if $failedCount > 0} ai-tool-group__header--error{/if}" type="button" data-action="toggle-tools">
-                                    <span class="material-symbols-outlined ai-tool-group__arrow">chevron_right</span>
-                                    <span class="ai-tool-group__label">{$round->toolCalls->count} tool {$round->toolCalls->count === 1 ? "call" : "calls"}{if $failedCount > 0} · {$failedCount} failed{/if}{if $rejectedCount > 0} · {$rejectedCount} rejected{/if}{if $awaitingCount > 0} · {$awaitingCount} waiting for you{/if}{if $pendingCount > 0} · {$pendingCount} without result{/if}</span>
-                                </button>
-                                <div class="ai-tool-list" hidden>
-                                    {foreach $round->toolCalls as $toolCall}
-                                        {var $isError = $toolCall->status === App\Model\ToolCallStatus::error}
-                                        <div class="ai-tool-item{if $isError} ai-tool-item--error{/if}">
-                                            <span class="material-symbols-outlined ai-tool-item__icon">{=match ($toolCall->status) { App\Model\ToolCallStatus::pending, App\Model\ToolCallStatus::awaitingApproval => "pause_circle", App\Model\ToolCallStatus::rejected => "block", App\Model\ToolCallStatus::error => "error", default => "manufacturing" }}</span>
-                                            <span class="ai-tool-item__name">{$toolCall->name ?? $toolCall->identifier}</span>
-                                        </div>
-                                    {/foreach}
-                                    <div class="ai-tool-done{if $failedCount > 0} ai-tool-done--error{/if}">
-                                        <span class="material-symbols-outlined ai-tool-done__icon">{$pendingCount + $awaitingCount > 0 ? "pause_circle" : ($failedCount > 0 ? "warning" : "check_circle")}</span>
-                                        <span class="ai-tool-done__label">{$awaitingCount > 0 ? "Waiting for you" : ($pendingCount > 0 ? "Not completed" : ($failedCount > 0 ? "Completed with errors" : "Done"))}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        {/if}
-                        {var $tokenCount = $round->inputTokens + $round->outputTokens}
-                        <div n:if="$tokenCount > 0" class="ai-token-usage">{$tokenCount|number} tokens · {$round->inputTokens|number} input{if $round->cacheReadInputTokens > 0 || $round->cacheCreationInputTokens > 0} (cache: {if $round->cacheReadInputTokens > 0}{$round->cacheReadInputTokens|number} read{/if}{if $round->cacheReadInputTokens > 0 && $round->cacheCreationInputTokens > 0}, {/if}{if $round->cacheCreationInputTokens > 0}{$round->cacheCreationInputTokens|number} written{/if}){/if} · {$round->outputTokens|number} output</div>
-                        {if $message->content}
                             <div class="ai-msg-actions">
                                 <button class="ai-msg-action-btn" data-msg-action="copy" title="Copy">
                                     <span class="material-symbols-outlined">content_paste</span></button>
+                                <button class="ai-msg-action-btn" data-msg-action="edit" title="Edit">
+                                    <span class="material-symbols-outlined">edit</span></button>
                             </div>
+                        {elseif $message->role === Sabatier\Service\LLM\LLMMessageRole::assistant}
+                            {if $message->content}
+                                <div class="ai-bubble">
+                                    {$message->content}
+                                </div>
+                            {/if}
+                            {foreach $round->toolCalls as $toolCall}
+                                <div n:if="$toolCall->structuredContent !== null && $toolCall->status !== App\Model\ToolCallStatus::error && $appToolNames->containsElement($toolCall->name)" class="ai-app-slot" data-tool-call="{$toolCall->dictionaryRepresentation|json}"></div>
+                            {/foreach}
+                            {if !$round->toolCalls->isEmpty}
+                                {var $failedCount = $round->failedToolCallCount}
+                                {var $pendingCount = $round->pendingToolCallCount}
+                                {var $awaitingCount = $round->awaitingToolCallCount}
+                                {var $rejectedCount = $round->rejectedToolCallCount}
+                                <div class="ai-tool-group">
+                                    <button class="ai-tool-group__header{if $failedCount > 0} ai-tool-group__header--error{/if}" type="button" data-action="toggle-tools">
+                                        <span class="material-symbols-outlined ai-tool-group__arrow">chevron_right</span>
+                                        <span class="ai-tool-group__label">{$round->toolCalls->count} tool {$round->toolCalls->count === 1 ? "call" : "calls"}{if $failedCount > 0} · {$failedCount} failed{/if}{if $rejectedCount > 0} · {$rejectedCount} rejected{/if}{if $awaitingCount > 0} · {$awaitingCount} waiting for you{/if}{if $pendingCount > 0} · {$pendingCount} without result{/if}</span>
+                                    </button>
+                                    <div class="ai-tool-list" hidden>
+                                        {foreach $round->toolCalls as $toolCall}
+                                            {var $isError = $toolCall->status === App\Model\ToolCallStatus::error}
+                                            <div class="ai-tool-item{if $isError} ai-tool-item--error{/if}">
+                                                <span class="material-symbols-outlined ai-tool-item__icon">{=match ($toolCall->status) { App\Model\ToolCallStatus::pending, App\Model\ToolCallStatus::awaitingApproval => "pause_circle", App\Model\ToolCallStatus::rejected => "block", App\Model\ToolCallStatus::error => "error", default => "manufacturing" }}</span>
+                                                <span class="ai-tool-item__name">{$toolCall->name ?? $toolCall->identifier}</span>
+                                            </div>
+                                        {/foreach}
+                                        <div class="ai-tool-done{if $failedCount > 0} ai-tool-done--error{/if}">
+                                            <span class="material-symbols-outlined ai-tool-done__icon">{$pendingCount + $awaitingCount > 0 ? "pause_circle" : ($failedCount > 0 ? "warning" : "check_circle")}</span>
+                                            <span class="ai-tool-done__label">{$awaitingCount > 0 ? "Waiting for you" : ($pendingCount > 0 ? "Not completed" : ($failedCount > 0 ? "Completed with errors" : "Done"))}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            {/if}
+                            {var $tokenCount = $round->inputTokens + $round->outputTokens}
+                            <div n:if="$tokenCount > 0" class="ai-token-usage">{$tokenCount|number} tokens · {$round->inputTokens|number} input{if $round->cacheReadInputTokens > 0 || $round->cacheCreationInputTokens > 0} (cache: {if $round->cacheReadInputTokens > 0}{$round->cacheReadInputTokens|number} read{/if}{if $round->cacheReadInputTokens > 0 && $round->cacheCreationInputTokens > 0}, {/if}{if $round->cacheCreationInputTokens > 0}{$round->cacheCreationInputTokens|number} written{/if}){/if} · {$round->outputTokens|number} output</div>
+                            {if $message->content}
+                                <div class="ai-msg-actions">
+                                    <button class="ai-msg-action-btn" data-msg-action="copy" title="Copy">
+                                        <span class="material-symbols-outlined">content_paste</span></button>
+                                </div>
+                            {/if}
                         {/if}
-                    {/if}
+                    </div>
+                {/foreach}
+                <div id="assistant-thinking" class="ai-thinking">
+                    <span></span><span></span><span></span>
                 </div>
-            {/foreach}
-            <div id="assistant-thinking" class="ai-thinking">
-                <span></span><span></span><span></span>
             </div>
-        </div>
-        <div class="ai-assistant-input-bar flex-shrink-0">
-            <input type="file" id="assistant-file-input" accept="image/*" multiple style="display:none">
-            <div id="assistant-context" class="ai-context-bar" hidden></div>
-            <div id="assistant-attachments" class="ai-attachment-preview"></div>
-            <div class="ai-assistant-input-row">
-                <button type="button" id="assistant-attach-btn" class="ai-attach-btn" title="Attach image">
-                    <span class="material-symbols-outlined">attach_file</span>
-                </button>
-                <textarea aria-label="Message" id="assistant-input" class="ai-assistant-textarea" rows="2" placeholder="Describe a change to the model…"></textarea>
-                <button type="button" id="assistant-mic-btn" class="ai-attach-btn ai-mic-btn" title="Dictate" aria-label="Dictate" aria-pressed="false" data-state="idle" data-configured="{$isDictationConfigured ? 'true' : 'false'}">
-                    <span class="material-symbols-outlined">mic</span>
-                </button>
-                <button type="button" id="assistant-send-btn" class="ai-send-btn" title="Send" aria-label="Send" disabled>
-                    <span class="material-symbols-outlined">arrow_upward</span>
-                </button>
+            <div n:if="!$writePreviews->isEmpty" id="assistant-approvals" class="ai-approvals scroll-view">
+                {foreach $selectedConversation?->awaitingToolCalls ?? [] as $toolCall}
+                    {var $preview = $writePreviews[$toolCall->identifier]}
+                    <section n:if="$preview !== null" class="ai-approval" data-tool-call-id="{$toolCall->identifier}" aria-label="{$preview->action} {$preview->title}">
+                        <header class="ai-approval__header">
+                            <span class="ai-approval__action{if $toolCall->name === 'delete'} ai-approval__action--delete{/if}">{$preview->action}</span>
+                            <span class="ai-approval__title">{$preview->title}</span>
+                            <span n:if="$preview->detail !== null" class="ai-approval__detail">{$preview->detail}</span>
+                        </header>
+                        <div n:if="$preview->notice !== null || !$preview->sections->isEmpty" class="ai-approval__body">
+                            <p n:if="$preview->notice !== null" class="ai-approval__notice">{$preview->notice}</p>
+                            {foreach $preview->sections as $section}
+                                <h3 class="ai-approval__section">{$section->title}</h3>
+                                <dl class="ai-approval__rows">
+                                    {foreach $section->rows as $row}
+                                        <div class="ai-approval__row">
+                                            <dt>{$row->label}</dt>
+                                            <dd><del n:if="$row->previousValue !== null">{$row->previousValue}</del> <span>{$row->value}</span></dd>
+                                        </div>
+                                    {/foreach}
+                                </dl>
+                            {/foreach}
+                        </div>
+                        <footer class="ai-approval__footer">
+                            <button type="button" class="btn btn-sm btn-secondary" data-action="answer-approval" data-approved="false">Reject</button>
+                            <button type="button" class="btn btn-sm {if $toolCall->name === 'delete'}btn-danger{else}btn-primary{/if}" data-action="answer-approval" data-approved="true"{if !$preview->isAcceptable} disabled{/if}>{$toolCall->name === "delete" ? "Delete" : "Accept"}</button>
+                        </footer>
+                    </section>
+                {/foreach}
             </div>
-        </div>
+            <span id="ai-status" class="visually-hidden" role="status"></span>
+            <div class="ai-composer">
+                <input type="file" id="assistant-file-input" accept="image/*" multiple hidden>
+                <div id="assistant-attachments" class="ai-attachment-preview"></div>
+                <textarea aria-label="Message" id="assistant-input" class="ai-composer__input" rows="2" placeholder="{$writePreviews->isEmpty ? 'Describe a change to the model…' : 'Or ask for something else…'}"></textarea>
+                <div class="ai-composer__actions">
+                    {* The provider is chosen through its models, and it is fixed once the conversation has messages; the model stays free. *}
+                    <div class="dropup ai-model-picker">
+                        <button class="ai-model-picker-btn" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{l}"strategy":"fixed"{r}' aria-expanded="false" title="Model" id="assistant-model-picker-btn">
+                            <span class="ai-model-name" id="assistant-model-name"></span>
+                            <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                        </button>
+                        <ul class="dropdown-menu ai-model-dropdown" id="assistant-model-dropdown">
+                            {foreach $aiProviders as $provider}
+                                {continueIf $isProviderLocked && $provider->identifier !== $assistantProviderIdentifier}
+                                <li><h6 class="dropdown-header">{$provider->name}</h6></li>
+                                <li n:foreach="$provider->models as $model">
+                                    <button class="dropdown-item ai-model-item" type="button" data-provider="{$provider->identifier}" data-model="{$model->identifier}" data-label="{$model->name}">
+                                        <span class="material-symbols-outlined ai-model-item-check" aria-hidden="true">check</span>
+                                        <span class="ai-model-item-name">{$model->name}</span>
+                                    </button>
+                                </li>
+                            {/foreach}
+                            <li n:if="$isProviderLocked && $aiProviders->count > 1" class="ai-model-dropdown__note">Start a new conversation to use another provider.</li>
+                        </ul>
+                    </div>
+                    <button type="button" id="assistant-attach-btn" class="ai-attach-btn" title="Attach image">
+                        <span class="material-symbols-outlined">attach_file</span>
+                    </button>
+                    <button type="button" id="assistant-mic-btn" class="ai-attach-btn ai-mic-btn" title="Dictate" aria-label="Dictate" aria-pressed="false" data-state="idle" data-configured="{$isDictationConfigured ? 'true' : 'false'}">
+                        <span class="material-symbols-outlined">mic</span>
+                    </button>
+                    <button type="button" id="assistant-send-btn" class="ai-send-btn" title="Send" aria-label="Send" disabled>
+                        <span class="material-symbols-outlined">arrow_upward</span>
+                    </button>
+                </div>
+            </div>
+        </section>
     </div>
 {/define}

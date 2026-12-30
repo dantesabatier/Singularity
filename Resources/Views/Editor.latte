@@ -2,7 +2,6 @@
 {templateType App\ViewControllers\EditorController}
 {block title}{$project->name}{/block}
 {block content}
-{var $initialSplitSizes = $splitSizes?->array ?? [20, 60, 20]}
 <div id="main" data-view="editor" class="user-select-none">
     <div n:if="$isGraphViewSelected" id="current-graph-data" data-json="{$project->model?->graph|json}" style="display:none;"></div>
     <nav class="navbar sticky-top border-bottom user-select-none p-0" style="height: 40px; -webkit-app-region: drag; background-color: var(--bg-tertiary); border-color: var(--border-color) !important;">
@@ -11,7 +10,7 @@
                 <img src="/Resources/Images/icon16@1x.png" srcset="/Resources/Images/icon16@2x.png 2x, /Resources/Images/icon16@3x.png 3x" alt="{$title}" class="app-titlebar-icon" width="16" height="16">
             </div>
             <div class="dropdown">
-                <button class="btn btn-icon px-2" type="button" data-bs-toggle="dropdown" data-bs-tooltip="true" aria-expanded="false" style="-webkit-app-region: no-drag;" data-bs-placement="bottom" data-bs-title="Main Menu">
+                <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" data-bs-tooltip="true" aria-expanded="false" style="-webkit-app-region: no-drag;" data-bs-placement="bottom" data-bs-title="Main Menu">
                     <span class="material-symbols-outlined">menu</span>
                 </button>
                 <ul id="editor-actions-menu" class="dropdown-menu">
@@ -19,9 +18,9 @@
                 </ul>
             </div>
             <div class="dropdown ms-2">
-                <button type="button" class="btn btn-sm d-flex align-items-center gap-2 px-2 project-switcher" data-bs-toggle="dropdown" aria-expanded="false" style="-webkit-app-region: no-drag; background-color: var(--bg-hover); border: 1px solid var(--border-color);">
+                <button type="button" class="btn d-flex align-items-center gap-2 project-switcher" data-bs-toggle="dropdown" aria-expanded="false">
                         {badge($project)} <span class="text-truncate" style="max-width: 200px;">{$project->name}</span>
-                    <span class="material-symbols-outlined" style="font-size: 10px;">expand_more</span>
+                    <span class="material-symbols-outlined" style="font-size: 14px;">expand_more</span>
                 </button>
                 <ul class="dropdown-menu">
                     <li><h6 class="dropdown-header">Switch Project</h6></li>
@@ -38,49 +37,48 @@
                 </ul>
             </div>
             <div class="segmented-control small ms-2" id="interactive-switcher">
-                <button class="segmented-control-button {$isTableViewSelected ? active}" data-target="tableView">
+                <button class="segmented-control-button {$isTableViewSelected ? active}" data-target="tableView" title="Table" aria-label="Table">
                     <span class="material-symbols-outlined">list</span>
                 </button>
-                <button class="segmented-control-button {$isGraphViewSelected ? active}" data-target="graphView">
+                <button class="segmented-control-button {$isGraphViewSelected ? active}" data-target="graphView" title="Graph" aria-label="Graph">
                     <span class="material-symbols-outlined">grid_view</span>
                 </button>
             </div>
-            <div class="d-flex align-items-center justify-content-center ms-auto ps-2 ms-2 gap-1" style="border-left: 1px solid var(--border-color); height: 24px;">
+            <div class="d-flex align-items-center justify-content-center ms-auto ps-2 gap-1">
                 <button id="btn-toggle-source"
-                        class="btn btn-icon btn-pane-toggle btn-sm active"
+                        class="btn btn-icon btn-pane-toggle active"
                         data-editor-action="toggleSourcePanel"
                         title="Toggle Navigator"
                         style="-webkit-app-region: no-drag;">
                     <span class="material-symbols-outlined">left_panel_open</span>
                 </button>
                 <button id="btn-toggle-sidebar"
-                        class="btn btn-icon btn-pane-toggle btn-sm active"
+                        class="btn btn-icon btn-pane-toggle {$isAssistantEnabled ? '' : 'active'}"
                         data-editor-action="toggleSidebarPanel"
                         title="Toggle Inspector"
                         style="-webkit-app-region: no-drag;">
                     <span class="material-symbols-outlined">right_panel_open</span>
+                </button>
+                <button id="btn-toggle-assistant"
+                        class="btn btn-icon btn-pane-toggle {$isAssistantEnabled ? 'active' : ''}"
+                        data-editor-action="toggleAssistant"
+                        title="Toggle Assistant"
+                        style="-webkit-app-region: no-drag;">
+                    <span class="material-symbols-outlined">auto_awesome</span>
                 </button>
             </div>
             <div class="window-controls-spacer" style="width: 145px; flex-shrink: 0;"></div>
         </div>
     </nav>
     <div id="editor-runtime" data-project-object-id="{$project->objectID|json}" hidden></div>
-    <div id="split-container" class="split-container" data-split-sizes="{$splitSizes->array}" data-assistant-enabled="{$isAssistantEnabled ? 'true' : 'false'}" style="height: calc(100vh - 68px); display: flex; flex-direction: row;">
-        <div id="source" class="split-panel scroll-view border-end p-2" style="width: {$initialSplitSizes[0]}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important;">
+    <div id="split-container" class="split-container" data-split-sizes="{$splitSizes->array}" data-assistant-size="{$assistantSize}" data-assistant-enabled="{$isAssistantEnabled ? 'true' : 'false'}" style="height: calc(100vh - 68px); display: flex; flex-direction: row;">
+        <div id="source" class="split-panel scroll-view border-end p-2" style="width: {$paneSizes[0]}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important;">
             {include sourceList from "SourceList.latte"}
         </div>
-        <div id="content" class="split-panel scroll-view p-2" style="width: {$initialSplitSizes[1]}%; flex-shrink: 0;">
+        <div id="content" class="split-panel scroll-view p-2" style="width: {$paneSizes[1]}%; flex-shrink: 0;">
             {if $isTableViewSelected} {include content from "Content.latte"} {else} {include graphView from "GraphView.latte"} {/if}
         </div>
-        <div id="sidebar" class="split-panel border-start" style="width: {$initialSplitSizes[2]}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important; display: flex; flex-direction: column;">
-            <div id="sidebar-tabs" class="sidebar-tabs">
-                <button class="sidebar-tab {$isAssistantEnabled ? '' : 'active'}" data-sidebar-tab="inspector" title="Inspector">
-                    <span class="material-symbols-outlined">page_info</span>
-                </button>
-                <button class="sidebar-tab {$isAssistantEnabled ? 'active' : ''}" data-sidebar-tab="assistant" title="Assistant">
-                    <span class="material-symbols-outlined">chat</span>
-                </button>
-            </div>
+        <div id="sidebar" class="split-panel border-start" style="width: {$paneSizes[2]}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important; display: flex; flex-direction: column;">
             <div id="inspector-pane" class="scroll-view pe-1 p-2" style="flex: 1; overflow-y: auto; display: {$isAssistantEnabled ? 'none' : 'block'};">
                 {include inspector from "Inspector.latte"}
             </div>
@@ -91,23 +89,6 @@
             </div>
         </div>
     </div>
-    <!--suppress JSUnresolvedReference, CommaExpressionJS -->
-    <script n:syntax="off">(() => {
-        let e = document.getElementById("split-container"), t = document.getElementById("source"),
-            n = document.getElementById("content"), o = document.getElementById("sidebar");
-        if (!e || !t || !n || !o) {
-            return
-        }
-        let r = e.dataset.splitSizes
-        if (!r) {
-            return
-        }
-        try {
-            let s = JSON.parse(r)
-            Array.isArray(s) && s.length === 3 && (t.style.width = Number(s[0]) + "%", n.style.width = Number(s[1]) + "%", o.style.width = Number(s[2]) + "%")
-        } catch {
-        }
-    })()</script>
     <nav class="breadcrumb-nav" aria-label="breadcrumb">
         <ol id="breadcrumb-list" class="breadcrumb-list">
             {include breadcrumbItems from "EditorBreadcrumb.latte"}

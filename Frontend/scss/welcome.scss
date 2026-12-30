@@ -76,16 +76,16 @@
 }
 
 .welcome-intro h2 {
-    font-size: var(--font-size-3xl);
-    font-weight: 700;
+    font-size: var(--font-size-2xl);
+    font-weight: 600;
     color: var(--text-bright);
     margin-bottom: 12px;
 }
 
 .welcome-intro p {
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-md);
     color: var(--text-secondary);
-    margin-bottom: 32px;
+    margin-bottom: 28px;
 }
 
 .action-buttons {
@@ -112,11 +112,9 @@
 }
 
 .action-btn:hover {
-    background-color: var(--bg-tertiary);
-    border-color: var(--accent-blue);
+    background-color: var(--bg-hover);
+    border-color: var(--border-light);
     color: var(--text-bright);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
 }
 
 .action-btn .material-symbols-outlined {
@@ -134,10 +132,8 @@
 
 .panel-title {
     font-size: var(--font-size-xs);
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     margin-bottom: 16px;
 }
 
@@ -172,16 +168,16 @@
 }
 
 .new-project-header h2 {
-    font-size: var(--font-size-3xl);
-    font-weight: 700;
+    font-size: var(--font-size-2xl);
+    font-weight: 600;
     color: var(--text-bright);
     margin-bottom: 8px;
 }
 
 .new-project-header p {
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-md);
     color: var(--text-secondary);
-    margin-bottom: 32px;
+    margin-bottom: 28px;
 }
 
 .form-section-group {
@@ -190,10 +186,8 @@
 
 .section-title {
     font-size: var(--font-size-xs);
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     margin-bottom: 16px;
 }
 
@@ -393,10 +387,8 @@
 .customize-group-title {
     margin: 12px 0 4px;
     font-size: var(--font-size-xs);
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
 .customize-group-note {
@@ -457,16 +449,6 @@
 .option-row:has(:disabled) .option-row-label,
 .option-row:has(:disabled) .option-row-description {
     color: var(--text-disabled);
-}
-
-.segmented-control .segmented-control-button {
-    min-width: 0;
-}
-
-.btn-check:checked + .segmented-control-button {
-    background-color: var(--accent-blue-fill);
-    color: white;
-    box-shadow: var(--shadow-sm);
 }
 
 .btn-check:disabled + .segmented-control-button {
@@ -602,7 +584,7 @@ body.in-new-project #project-actions {
     background-color: var(--bg-primary);
     border: 1px solid var(--border-color);
     color: var(--text-primary);
-    border-radius: 4px;
+    border-radius: var(--control-radius);
     font-size: var(--font-size-md);
     padding: 6px 10px;
 }

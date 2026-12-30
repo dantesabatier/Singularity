@@ -12,8 +12,8 @@
     padding: 8px 16px;
     color: var(--text-primary);
     text-decoration: none;
-    border-radius: 6px;
-    margin: 2px 0;
+    border-radius: var(--control-radius);
+    margin: 1px 0;
     transition: all 0.15s ease;
     font-size: var(--font-size-md);
     cursor: pointer;
@@ -25,17 +25,9 @@
 }
 
 #main .nav-item.active {
-    background-color: var(--bg-active);
-    color: var(--accent-blue);
+    background-color: var(--control-pressed);
+    color: var(--text-bright);
     font-weight: 500;
-}
-
-#main .nav-item .material-symbols-outlined {
-    transition: transform 0.15s ease;
-}
-
-#main .nav-item:hover .material-symbols-outlined {
-    transform: scale(1.1);
 }
 
 /* Sections */
@@ -84,8 +76,8 @@
 #main input[type="email"]:focus,
 #main select:focus,
 #main textarea:focus {
-    border-color: var(--accent-blue);
-    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 1px var(--border-focus);
 }
 
 #main .form-check-input {
@@ -139,7 +131,6 @@
 /* Sidebar */
 #main .sidebar-header {
     font-size: var(--font-size-xs);
-    letter-spacing: 0.5px;
 }
 
 #main[data-view="preferences"] > .navbar {

@@ -25,10 +25,14 @@ const AutomaticallyDeleteMappingModelFilesPreferencesKey = "automaticallyDeleteM
 const EntityPositionsMappingPreferencesKey = "entityPositionsMapping";
 /** @var string Which view the editor opens in, read with `UserDefaults::string()`. Holds one of `EditorTableViewValue` or `EditorGraphViewValue`, not any string. */
 const EditorSelectedViewPreferencesKey = "editorSelectedView";
-/** @var string The editor's three pane widths as percentages, read with `UserDefaults::array()`. Three numbers that a resize writes back; a fourth pane would need the shape changed, not just the value. */
+/** @var string The editor's three pane widths as percentages, with the inspector in the third, read with `UserDefaults::array()`. Three numbers that a resize writes back; a fourth pane would need the shape changed, not just the value. */
 const EditorSplitSizesPreferencesKey = "editorSplitSizes";
-/** @var string Whether the Assistant panel is available in the editor, read with `UserDefaults::bool()`. */
+/** @var string Whether the Assistant is open in the editor, over the inspector, read with `UserDefaults::bool()`. */
 const EditorAssistantEnabledPreferencesKey = "editorAssistantEnabled";
+/** @var string The width of the Assistant as a percentage of the editor, read with `UserDefaults::float()`. Apart from `EditorSplitSizesPreferencesKey` because the Assistant covers the inspector without taking its width. */
+const EditorAssistantSizePreferencesKey = "editorAssistantSize";
+/** @var float Registered when the user has not resized the Assistant. */
+const EditorAssistantSizePreferencesDefault = 30.0;
 /** @var string The value `EditorSelectedViewPreferencesKey` holds when the user has not chosen the graph view. */
 const EditorTableViewValue = "tableView";
 /** @var string The other value `EditorSelectedViewPreferencesKey` can hold, compared against by `EditorController::$isGraphViewSelected` through the class constant `EditorController::$graphViewValue`. */

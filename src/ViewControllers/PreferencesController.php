@@ -26,6 +26,7 @@ use const App\AutomaticallyDeleteMappingModelFilesPreferencesKey;
 use const App\AppearanceThemePreferencesKey;
 use const App\CompanyNamePreferencesKey;
 use const App\EditorAssistantEnabledPreferencesKey;
+use const App\EditorAssistantSizePreferencesKey;
 use const App\EditorSelectedViewPreferencesKey;
 use const App\EditorSplitSizesPreferencesKey;
 use const App\ExportIncludeCommentsPreferencesKey;
@@ -90,7 +91,7 @@ final class PreferencesController extends ViewController
             UserDefaults::standard()->setObject($value, EditorSelectedViewPreferencesKey);
         }
     }
-    /** @var ArrayClass<int|float>|null The widths of the editor's panes, in percent. */
+    /** @var ArrayClass<int|float>|null The widths of the editor's panes, in percent, with the inspector in the third. */
     #[Outlet]
     public ?ArrayClass $editorSplitSizes {
         get => UserDefaults::standard()->array(EditorSplitSizesPreferencesKey);
@@ -103,6 +104,14 @@ final class PreferencesController extends ViewController
         get => UserDefaults::standard()->bool(EditorAssistantEnabledPreferencesKey);
         set {
             UserDefaults::standard()->setBool($value, EditorAssistantEnabledPreferencesKey);
+        }
+    }
+    /** @var float The width of the Assistant, in percent. */
+    #[Outlet]
+    public float $editorAssistantSize {
+        get => UserDefaults::standard()->float(EditorAssistantSizePreferencesKey);
+        set {
+            UserDefaults::standard()->setFloat($value, EditorAssistantSizePreferencesKey);
         }
     }
     #[Outlet]

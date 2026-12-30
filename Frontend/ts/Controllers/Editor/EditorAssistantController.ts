@@ -138,11 +138,9 @@ export class EditorAssistantController {
     private currentSendBtn: HTMLButtonElement | null = null
     private currentInput: HTMLTextAreaElement | null = null
     private currentModelMenu: Element | null = null
-    private currentProviderMenu: Element | null = null
     private currentFileInput: HTMLInputElement | null = null
     private currentAttachBtn: Element | null = null
-    private currentMessages: Element | null = null
-    private readonly onPopState = (): void => { this.updateContextIndicator() }
+    private currentPanel: Element | null = null
 
     private readonly onFileInputChange = (): void => {
         if (this.currentFileInput) {
@@ -150,7 +148,7 @@ export class EditorAssistantController {
         }
     }
     private readonly onAttachClick = (): void => { this.currentFileInput?.click() }
-    private readonly onMessagesClick = (e: Event): void => {
+    private readonly onPanelClick = (e: Event): void => {
         const btn = (e.target as Element).closest<HTMLElement>("[data-msg-action]")
         if (btn) {
             void this.handleMessageAction(btn)
@@ -188,20 +186,10 @@ export class EditorAssistantController {
     }
 
     private readonly onModelMenuClick = (e: Event): void => {
-        const btn = (e.target as Element).closest<HTMLElement>("[data-model]")
-        if (!btn?.dataset.model) {
-            return
+        const item = (e.target as Element).closest<HTMLElement>("[data-model]")
+        if (item?.dataset.model && item.dataset.provider) {
+            void this.selectModel(item.dataset.provider, item.dataset.model)
         }
-        // The model menu is already filtered to the active provider, so this only changes the model; the model stays free and can be switched even with messages.
-        this.applyModel(btn.dataset.model, true)
-    }
-
-    private readonly onProviderMenuClick = (e: Event): void => {
-        const btn = (e.target as Element).closest<HTMLElement>("[data-provider]")
-        if (!btn?.dataset.provider) {
-            return
-        }
-        this.applyProvider(btn.dataset.provider, true)
     }
 
     public constructor(private readonly context: ApplicationContext) {
@@ -219,11 +207,11 @@ export class EditorAssistantController {
         void this.mountApps()
         this.renderRunStatus()
         this.updateContextIndicator()
-        window.removeEventListener("popstate", this.onPopState)
-        window.addEventListener("popstate", this.onPopState)
     }
 
     private bindElements(): void {
+        const previousProjectID = this.currentProjectID
+        const previousConversationID = this.currentConversationID
         const sendBtn = document.getElementById("assistant-send-btn")
         const input = document.getElementById("assistant-input")
         const panel = document.getElementById("ai-assistant-panel")
@@ -244,6 +232,7 @@ export class EditorAssistantController {
             this.currentInput?.removeEventListener("input", this.onInputChange)
             input.addEventListener("keydown", this.onInputKeydown)
             input.addEventListener("input", this.onInputChange)
+            this.restoreDraft(input, previousProjectID === this.currentProjectID && previousConversationID === this.currentConversationID)
             this.currentInput = input
         }
 
@@ -269,106 +258,72 @@ export class EditorAssistantController {
         }
         this.renderDictationState()
 
-        const messages = document.getElementById("assistant-messages")
-        if (messages && messages !== this.currentMessages) {
-            this.currentMessages?.removeEventListener("click", this.onMessagesClick)
-            messages.addEventListener("click", this.onMessagesClick)
-            this.currentMessages = messages
+        if (panel && panel !== this.currentPanel) {
+            this.currentPanel?.removeEventListener("click", this.onPanelClick)
+            panel.addEventListener("click", this.onPanelClick)
+            this.currentPanel = panel
         }
 
         this.updateSendButton()
     }
 
+    // A change to the model draws the page again, and with it an empty field: what was being written stays, as long as it is for the same conversation.
+    private restoreDraft(input: HTMLTextAreaElement, isSameConversation: boolean): void {
+        if (isSameConversation) {
+            input.value = this.currentInput?.value ?? ""
+        } else {
+            this.pendingAttachments = []
+        }
+        this.renderAttachmentChips()
+    }
+
     private loadSelectionsFromDOM(): void {
         const panel = document.getElementById("ai-assistant-panel")
-        if (!(panel instanceof HTMLElement)) {
-            return
-        }
-        const provider = panel.dataset.aiProvider ?? DEFAULT_PROVIDER
-        const model = panel.dataset.aiModel ?? DEFAULT_MODEL
-        // The provider may come from the conversation and the model from preferences, so the saved model does not always belong to it: applying it first lets applyProvider fall back to the first valid model instead of overwriting it.
-        this.selectedModel = model
-        this.applyProvider(provider, false)
-        if (this.selectedModel === model) {
-            this.applyModel(model, false)
-        }
-        if (panel.dataset.conversationLocked === "true") {
-            this.lockProviderPicker()
-        }
+        const provider = panel?.dataset.aiProvider || DEFAULT_PROVIDER
+        const model = panel?.dataset.aiModel || DEFAULT_MODEL
+        // The provider may come from the conversation and the model from preferences, so the saved model does not always belong to it: the first one the provider offers is used then.
+        const models = [...document.querySelectorAll<HTMLElement>("#assistant-model-dropdown [data-model]")].filter(item => item.dataset.provider === provider).map(item => item.dataset.model ?? "")
+        this.applyModel(provider, models.includes(model) ? model : models[0] ?? model)
     }
 
     private bindModelPicker(): void {
-        const menu = document.querySelector(".ai-model-dropdown")
+        const menu = document.getElementById("assistant-model-dropdown")
         if (menu && menu !== this.currentModelMenu) {
             this.currentModelMenu?.removeEventListener("click", this.onModelMenuClick)
             menu.addEventListener("click", this.onModelMenuClick)
             this.currentModelMenu = menu
         }
-        const providerMenu = document.querySelector(".ai-provider-dropdown")
-        if (providerMenu && providerMenu !== this.currentProviderMenu) {
-            this.currentProviderMenu?.removeEventListener("click", this.onProviderMenuClick)
-            providerMenu.addEventListener("click", this.onProviderMenuClick)
-            this.currentProviderMenu = providerMenu
-        }
     }
 
-    private applyProvider(provider: string, persist: boolean): void {
+    private applyModel(provider: string, model: string): void {
         this.selectedProvider = provider
-
-        const providerBtn = document.querySelector<HTMLElement>(`.ai-provider-item[data-provider="${provider}"]`)
-        const label = providerBtn?.dataset.label ?? provider
-        const icon = document.getElementById("assistant-provider-icon")
-        if (icon) {
-            icon.textContent = label.charAt(0)
-        }
-        const pickerBtn = document.getElementById("assistant-provider-picker-btn")
-        if (pickerBtn) {
-            pickerBtn.dataset.bsTitle = label
-        }
-
-        // The model menu must only offer this provider's models.
-        let firstModelOfProvider: string | null = null
-        let currentStillValid = false
-        document.querySelectorAll<HTMLElement>("#assistant-model-dropdown .ai-model-option").forEach((option) => {
-            const matches = option.dataset.provider === provider
-            option.hidden = !matches
-            if (matches) {
-                const model = option.querySelector<HTMLElement>("[data-model]")?.dataset.model ?? null
-                firstModelOfProvider ??= model
-                if (model === this.selectedModel) {
-                    currentStillValid = true
-                }
+        this.selectedModel = model
+        let label = model
+        document.querySelectorAll<HTMLElement>("#assistant-model-dropdown [data-model]").forEach(item => {
+            const isSelected = item.dataset.provider === provider && item.dataset.model === model
+            item.classList.toggle("is-selected", isSelected)
+            item.toggleAttribute("aria-current", isSelected)
+            if (isSelected) {
+                label = item.dataset.label ?? model
             }
         })
-        // If the active model does not belong to the new provider, fall back to its first one.
-        if (!currentStillValid && firstModelOfProvider) {
-            this.applyModel(firstModelOfProvider, persist)
-        }
-
-        if (persist) {
-            void this.context.actionDispatcher.dispatch("Synchronize", {
-                editorAIProvider: provider,
-            })
+        const name = document.getElementById("assistant-model-name")
+        if (name) {
+            name.textContent = label
         }
     }
 
-    private applyModel(model: string, persist: boolean): void {
-        this.selectedModel = model
-        const modelBtn = document.querySelector<HTMLElement>(`.ai-model-item[data-model="${model}"]`)
-        const label = modelBtn?.dataset.label ?? model
-
-        const nameEl = document.getElementById("assistant-model-name")
-        if (nameEl) {
-            nameEl.textContent = label
+    // The page stays as it is, so what is being written is kept; the panel remembers the choice for the next time it is read.
+    private async selectModel(provider: string, model: string): Promise<void> {
+        this.applyModel(provider, model)
+        const panel = document.getElementById("ai-assistant-panel")
+        if (panel) {
+            panel.dataset.aiProvider = provider
+            panel.dataset.aiModel = model
         }
-        document.querySelectorAll<HTMLElement>("#assistant-model-dropdown .ai-model-item").forEach((item) => {
-            item.querySelector(".ai-model-item-dot")?.classList.toggle("ai-model-item-dot-selected", item.dataset.model === model)
-        })
-        document.getElementById("assistant-model-indicator")?.classList.add("ai-model-indicator-selected")
-        if (persist) {
-            void this.context.actionDispatcher.dispatch("Synchronize", {
-                editorAIModel: model,
-            })
+        const response = await this.context.httpClient.post("Synchronize", {editorAIProvider: provider, editorAIModel: model})
+        if (!response.ok) {
+            await this.context.desktopBridge.showErrorBox(await this.context.httpClient.errorDescription(response))
         }
     }
 
@@ -437,7 +392,7 @@ export class EditorAssistantController {
                 this.currentConversationID = String(data.objectID)
             }
             this.currentConversationTitle = data.title
-            const titleEl = document.querySelector(".ai-assistant-title")
+            const titleEl = document.getElementById("assistant-title")
             if (titleEl) {
                 titleEl.textContent = data.title
             }
@@ -450,11 +405,11 @@ export class EditorAssistantController {
                 }
             }
             this.setStatus("idle")
-            this.lockProviderPicker()
 
             if (modelWasChanged) {
                 await this.context.viewNavigator.push(window.location.href)
-            } else if (isNewConversation) {
+            } else if (isNewConversation || document.getElementById("ai-assistant-panel")?.dataset.conversationLocked !== "true") {
+                // The first message fixes the provider and gives the conversation its title, and both show in more than the header.
                 await this.reloadSelectedConversation()
             }
             this.renderRunStatus()
@@ -1210,15 +1165,6 @@ export class EditorAssistantController {
         return group
     }
 
-    private lockProviderPicker(): void {
-        // The provider is locked once the conversation has messages; the model stays free, since changing provider would invalidate the chosen model.
-        const btn = document.getElementById("assistant-provider-picker-btn")
-        if (btn instanceof HTMLButtonElement && !btn.disabled) {
-            btn.disabled = true
-            btn.dataset.bsTitle = "Provider locked for this conversation"
-        }
-    }
-
     private toggleToolGroup(header: HTMLElement): void {
         const list = header.nextElementSibling as HTMLElement | null
         const arrow = header.querySelector<HTMLElement>(".ai-tool-group__arrow")
@@ -1248,7 +1194,7 @@ export class EditorAssistantController {
         document.getElementById("assistant-run-status")?.remove()
         const run = this.currentConversationID ? this.runStatuses.get(this.currentConversationID) : undefined
         const interruption = this.currentConversationID ? this.interruptions.get(this.currentConversationID) : undefined
-        if (document.querySelector("#assistant-messages .ai-approval")) {
+        if (document.querySelector(".ai-approval")) {
             this.setStatus("waiting")
             this.scrollToBottom()
             return
@@ -1290,9 +1236,7 @@ export class EditorAssistantController {
     private setStatus(state: "idle" | "thinking" | "waiting" | "error" | "done" | "stopped"): void {
         const statusEl = document.getElementById("ai-status")
         if (statusEl) {
-            statusEl.classList.remove("is-idle", "is-thinking", "is-waiting", "is-error", "is-done", "is-stopped")
-            statusEl.classList.add(`is-${state}`)
-            statusEl.textContent = ({"idle": "Idle", "thinking": "Thinking…", "waiting": "Waiting", "error": "Error", "done": "Done", "stopped": "Incomplete"})[state]
+            statusEl.textContent = ({"idle": "", "thinking": "The Assistant is working", "waiting": "The Assistant is waiting for your answer", "error": "The Assistant could not answer", "done": "The Assistant finished", "stopped": "The answer is incomplete"})[state]
         }
         const thinkingEl = document.getElementById("assistant-thinking")
         const isRunning = state === "thinking"
@@ -1308,23 +1252,15 @@ export class EditorAssistantController {
         this.updateSendButton()
     }
 
+    // The breadcrumb already names what is selected, and it is drawn again with every selection.
     private updateContextIndicator(): void {
-        const bar = document.getElementById("assistant-context")
-        if (!bar) return
-        const urlParams = new URLSearchParams(window.location.search)
-        const keys: Array<{ key: string; label: string; icon: string }> = [
-            { key: "entity", label: "Entity", icon: "category" },
-            { key: "property", label: "Property", icon: "text_fields" },
-            { key: "constraint", label: "Constraint", icon: "rule" },
-            { key: "index", label: "Index", icon: "view_list" },
-            { key: "element", label: "Element", icon: "code" },
-            { key: "role", label: "Role", icon: "manage_accounts" },
-        ]
-        const chips = keys
-            .filter(({ key }) => urlParams.has(key))
-            .map(({ label, icon }) => `<span class="ai-ctx-chip"><span class="material-symbols-outlined ai-ctx-chip__icon">${icon}</span>${label}</span>`)
-        bar.innerHTML = chips.join("")
-        bar.hidden = chips.length === 0
+        const context = document.getElementById("assistant-context")
+        const names = [...document.querySelectorAll("#breadcrumb-list .breadcrumb-link")].map(item => (item.querySelector(".breadcrumb-dropdown-btn") ?? item.querySelector("span:not(.model-badge)"))?.textContent?.trim() ?? "")
+        // The first two are the project and its model.
+        const name = names.slice(2).join(".") || names[0]
+        if (context && name) {
+            context.textContent = name
+        }
     }
 
     private updateSendButton(): void {
