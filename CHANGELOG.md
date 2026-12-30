@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-30
+
 ### Changed
 
 - Every window has a new look. The toolbar's buttons and segmented controls are neutral instead of blue, so blue is left for the selection and the main action. Tables and panels are flat cards with titles in plain case, menus highlight in gray, and icons are lighter.
