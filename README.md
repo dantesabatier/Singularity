@@ -168,7 +168,7 @@ Most frameworks treat persistence as plumbing and state as transient. Singularit
 - **Node.js** (for the Vite frontend build)
 - The three sibling Sabatier packages checked out next to this repo: `../Foundation`, `../CoreData`, `../Service`
 
-The PHP backend is served at `http://localhost:8001/`.
+The PHP backend is served at `http://localhost:8000/`.
 
 ---
 

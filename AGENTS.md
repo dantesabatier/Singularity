@@ -69,7 +69,7 @@ $context->save();  // commits all pending changes
 - TS alias: `@` → `Frontend/ts/`
 
 ### Electron
-Electron wraps the PHP server — it does **not** serve the app itself. It opens a `BrowserWindow` to `http://localhost:8001/`. Run PHP backend + Vite first, then Electron.
+Electron wraps the PHP server — it does **not** serve the app itself. It opens a `BrowserWindow` to `http://localhost:8000/`. Run PHP backend + Vite first, then Electron.
 
 ## Conventions
 
@@ -98,7 +98,7 @@ It applies here as written. `src/` currently satisfies the mechanical rules it c
 - PHP 8.5+ required with: `json`, `intl`, `redis`
 - Redis on `127.0.0.1` (default port) — used for row cache and idempotency store
 - Apache with mod_rewrite (`.htaccess` rewrites all to `index.php?url=$1`)
-- PHP backend runs on `http://localhost:8001/`
+- PHP backend runs on `http://localhost:8000/`
 - `Library/` directory is gitignored (logs, runtime data)
 
 ## Releasing

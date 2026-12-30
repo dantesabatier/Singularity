@@ -56,7 +56,7 @@ committed.
 Then run the backend and, if you are working on the frontend, Vite beside it:
 
 ```bash
-php -S 127.0.0.1:8001 index.php
+php -S 127.0.0.1:8000 index.php
 ```
 
 ```bash

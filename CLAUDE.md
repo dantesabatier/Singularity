@@ -39,7 +39,7 @@ npm run typecheck
 - PHP 8.5+ with extensions: `json`, `intl`, `redis`
 - Redis on `127.0.0.1` (default port)
 - Apache with mod_rewrite (`.htaccess` handles routing)
-- PHP backend served at `http://localhost:8001/`
+- PHP backend served at `http://localhost:8000/`
 - Optional: `VITE_DEV_SERVER=http://127.0.0.1:5173` in `.env` for hot-reload in development
 
 ## Architecture
@@ -153,7 +153,7 @@ Server-rendered with **Latte** (`latte/latte`). Templates live in `Resources/Vie
 - Key JS libs: Cytoscape (entity relationship graph), SortableJS (drag-drop reorder), Highlight.js (code preview), Iro (color picker), Split.js (resizable panes)
 
 ### Electron
-`Electron/src/main.ts` opens a `BrowserWindow` pointing to `http://localhost:8001/`. The preload script exposes a `window.api` IPC bridge for native dialogs (`showMessageBox`, `showOpenDialog`, `openPath`, etc.). Electron does not serve the app — it wraps the running PHP server.
+`Electron/src/main.ts` opens a `BrowserWindow` pointing to `http://localhost:8000/`. The preload script exposes a `window.api` IPC bridge for native dialogs (`showMessageBox`, `showOpenDialog`, `openPath`, etc.). Electron does not serve the app — it wraps the running PHP server.
 
 ### Code Generation Pipeline
 `src/Bundles/` handles project scaffolding and updates. `src/FileWriters/` generates actual PHP files (managed object subclasses, delegates, `.env`, `.mom` model files). Writers use an AST-style `ClassFileAssembler` rather than string templates.
