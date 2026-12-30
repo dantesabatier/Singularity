@@ -2198,6 +2198,11 @@ form > .inspector-header:first-of-type {
   }
 }
 
+// The composer shows the focus around the whole box, so the field leaves out the ring every other one has.
+#main .ai-composer__input:focus {
+  box-shadow: none;
+}
+
 .ai-composer__actions {
   display: flex;
   align-items: center;
