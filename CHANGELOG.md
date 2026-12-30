@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.15.4] - 2026-12-29
+
 ### Fixed
 
 - Tables in the Assistant's answers no longer split words and numbers across lines. A table wider than the conversation scrolls sideways.
