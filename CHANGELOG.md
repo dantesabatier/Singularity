@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.16.3] - 2026-12-30
+
 ### Fixed
 
 - The windows that open maximized appear once their page is ready. They showed up empty while it loaded.
