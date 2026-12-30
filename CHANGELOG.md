@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.16.2] - 2026-12-30
+
 ### Fixed
 
 - The Assistant's message box shows a single border when it has the focus, instead of a second one around the text.
