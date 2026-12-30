@@ -1073,10 +1073,12 @@ button {
    8.5 AI Assistant Panel
    ============================================ */
 
+// The conversation is content, like the table and the graph, so it takes their background and not the sidebar's.
 .ai-assistant-panel {
   display: flex;
   flex-direction: column;
   height: 100%;
+  background-color: var(--bg-primary);
 }
 
 /* Header */
@@ -1676,6 +1678,15 @@ button {
   ul, ol {
     padding-left: 18px;
     margin: 4px 0 8px;
+  }
+
+  // The base reset takes the markers off every list.
+  ul {
+    list-style: disc;
+  }
+
+  ul ul {
+    list-style: circle;
   }
 
   li {
