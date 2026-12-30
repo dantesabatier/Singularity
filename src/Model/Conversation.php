@@ -29,6 +29,7 @@ use Sabatier\Service\LLM\LLMMessageRole;
  * @property Project|null $project
  * @property Set<Message> $messages
  * @property Interruption|null $interruption
+ * @property Project|null $selectingProject
  * @method void addMessagesObject(Message $object)
  * @method void removeMessagesObject(Message $object)
  * @method void addMessages(Set<Message> $objects)

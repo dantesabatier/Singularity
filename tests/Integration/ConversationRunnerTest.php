@@ -191,6 +191,17 @@ final class ConversationRunnerTest extends SQLCoreDataTestCase
         $this->assertSame(4, $stored->messages->count);
     }
 
+    /** @throws Throwable */
+    #[Test]
+    public function selectingAnotherConversationKeepsThePreviousOneInTheProject(): void
+    {
+        $this->ask(new LLMTurn("Added it.", new ArrayClass()));
+        $this->ask(new LLMTurn("Added it too.", new ArrayClass()));
+        $project = $this->makeContext()->fetch(Project::fetchRequest())->first ?? self::fail("The project was not stored");
+        $this->assertCount(2, $project->conversations);
+        $this->assertNotNull($project->selectedConversation);
+    }
+
     /**
      * Runs a question against scripted turns, the last of which is followed by the title of the conversation.
      * @throws Throwable
