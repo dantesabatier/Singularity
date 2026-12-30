@@ -402,6 +402,15 @@ button {
   color: var(--text-disabled);
 }
 
+.form-select option {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.form-select option:disabled {
+  color: var(--text-disabled);
+}
+
 /* Transparent Selects (for table cells) */
 .form-select.transparent {
   background-color: transparent;
@@ -2616,6 +2625,11 @@ form > .inspector-header:first-of-type {
 .list-control-table tbody tr.active .form-select {
   color: white;
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+.list-control-table tbody tr.active .form-select:hover,
+.list-control-table tbody tr.active .form-select:focus {
+  background-color: var(--accent-blue-fill-hover);
 }
 
 .list-control-table tbody tr.active .form-select:disabled {
