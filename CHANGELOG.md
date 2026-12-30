@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.15.3] - 2026-12-29
+
+### Fixed
+
+- A search by a parameter of the URL finds values with an apostrophe, a quote or an ampersand. `?name=O'Brien` searched for `O&#039;Brien`. Service 1.22.0 is required.
+
 ## [1.15.2] - 2026-12-29
 
 ### Fixed
