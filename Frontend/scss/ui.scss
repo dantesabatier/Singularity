@@ -1704,11 +1704,15 @@ button {
     color: var(--text-bright);
   }
 
+  // The bubble breaks words; inherited, that squeezes columns to a few letters. A table keeps its words whole and scrolls when it does not fit.
   table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
     border-collapse: collapse;
     font-size: var(--font-size-xs);
     margin: 8px 0;
-    width: 100%;
+    word-break: normal;
   }
 
   th, td {
