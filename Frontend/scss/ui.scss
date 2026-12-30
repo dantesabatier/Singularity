@@ -1578,12 +1578,16 @@ button {
   align-items: flex-start;
 }
 
+.ai-msg--assistant {
+  max-width: 100%;
+}
+
 .ai-bubble {
   padding: 6px 10px;
   border-radius: 10px;
   font-size: var(--font-size-sm);
   line-height: 1.5;
-  word-break: break-word;
+  overflow-wrap: break-word;
   user-select: text;
 }
 
@@ -1594,11 +1598,21 @@ button {
   border-bottom-right-radius: 2px;
 }
 
+// Only what the user writes sits in a bubble. The answer goes on the background: its text keeps a comfortable width, its tables and code use the whole panel.
 .ai-msg--assistant .ai-bubble {
-  background-color: var(--bg-elevated);
+  max-width: 100%;
+  padding: 6px 0;
   color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-bottom-left-radius: 2px;
+
+  > * {
+    max-width: 72ch;
+    text-wrap: pretty;
+  }
+
+  > pre,
+  > table {
+    max-width: 100%;
+  }
 
   > *:first-child {
     margin-top: 0 !important;
@@ -1704,15 +1718,13 @@ button {
     color: var(--text-bright);
   }
 
-  // The bubble breaks words; inherited, that squeezes columns to a few letters. A table keeps its words whole and scrolls when it does not fit.
+  // A table that does not fit scrolls sideways without moving the rest of the conversation.
   table {
     display: block;
-    max-width: 100%;
     overflow-x: auto;
     border-collapse: collapse;
     font-size: var(--font-size-xs);
     margin: 8px 0;
-    word-break: normal;
   }
 
   th, td {
@@ -2062,7 +2074,7 @@ button {
   display: none;
   align-items: center;
   gap: 4px;
-  padding: 6px 10px;
+  padding: 6px 0;
   align-self: flex-start;
 }
 

@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The Assistant's answers no longer sit in a bubble; only your messages do. The text keeps a comfortable reading width, and tables and code use the whole panel.
+
 ## [1.15.4] - 2026-12-29
 
 ### Fixed
