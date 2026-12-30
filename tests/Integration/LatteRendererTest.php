@@ -19,6 +19,7 @@ use Exception;
 use Override;
 use Sabatier\CoreData\AttributeType;
 use Sabatier\CoreData\ManagedObject;
+use Sabatier\Foundation\ArrayClass;
 use Sabatier\Foundation\Bundle;
 use Sabatier\Foundation\Dictionary;
 use Sabatier\Foundation\FileManager;
@@ -65,6 +66,18 @@ final class LatteRendererTest extends GeneratorTestCase
     private function badge(ManagedObject $object): string
     {
         return $this->render("{badge(\$object)}", ["object" => $object]);
+    }
+
+    /**
+     * The page is painted before the scripts size the panes, so the widths have to be valid as the server writes them.
+     * @throws Exception
+     */
+    public function testTheEditorWritesThePaneWidthsWithTheirDecimals(): void
+    {
+        $view = FileManager::default()->contents(dirname(__DIR__, 2) . "/Resources/Views/Editor.latte") ?? self::fail("The Editor has no view");
+        $this->assertSame(3, preg_match_all('/width: \{[^}]*\$paneSizes[^}]*}%/', $view, $matches));
+        $template = implode("", array_map(fn(string $width): string => "<p style=\"$width\"></p>", $matches[0]));
+        $this->assertSame('<p style="width: 19.8828125%"></p><p style="width: 50.1171875%"></p><p style="width: 30%"></p>', $this->render($template, ["paneSizes" => new ArrayClass([19.8828125, 50.1171875, 30])]));
     }
 
     private function expectedBadge(string $letter, string $family): string

@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- The Editor opens with its panes in place. Until the page finished loading, a pane whose width had decimals took the whole window and pushed the others out of it.
+
 ## [1.16.0] - 2026-12-30
 
 ### Changed

@@ -72,13 +72,14 @@
     </nav>
     <div id="editor-runtime" data-project-object-id="{$project->objectID|json}" hidden></div>
     <div id="split-container" class="split-container" data-split-sizes="{$splitSizes->array}" data-assistant-size="{$assistantSize}" data-assistant-enabled="{$isAssistantEnabled ? 'true' : 'false'}" style="height: calc(100vh - 68px); display: flex; flex-direction: row;">
-        <div id="source" class="split-panel scroll-view border-end p-2" style="width: {$paneSizes[0]}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important;">
+        {* Latte escapes the decimal point inside a style, and the browser discards the width. *}
+        <div id="source" class="split-panel scroll-view border-end p-2" style="width: {(float)$paneSizes[0]|noescape}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important;">
             {include sourceList from "SourceList.latte"}
         </div>
-        <div id="content" class="split-panel scroll-view p-2" style="width: {$paneSizes[1]}%; flex-shrink: 0;">
+        <div id="content" class="split-panel scroll-view p-2" style="width: {(float)$paneSizes[1]|noescape}%; flex-shrink: 0;">
             {if $isTableViewSelected} {include content from "Content.latte"} {else} {include graphView from "GraphView.latte"} {/if}
         </div>
-        <div id="sidebar" class="split-panel border-start" style="width: {$paneSizes[2]}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important; display: flex; flex-direction: column;">
+        <div id="sidebar" class="split-panel border-start" style="width: {(float)$paneSizes[2]|noescape}%; flex-shrink: 0; background-color: var(--bg-secondary); border-color: var(--border-color) !important; display: flex; flex-direction: column;">
             <div id="inspector-pane" class="scroll-view pe-1 p-2" style="flex: 1; overflow-y: auto; display: {$isAssistantEnabled ? 'none' : 'block'};">
                 {include inspector from "Inspector.latte"}
             </div>
