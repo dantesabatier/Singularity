@@ -2,6 +2,7 @@
 
 export type ShowWindowPayload = {
     url: string
+    isMaximized?: boolean
     overrideBrowserWindowOptions?: Electron.BrowserWindowConstructorOptions
 }
 

@@ -1,5 +1,6 @@
 export interface ShowWindowOptions {
     readonly url: string
+    readonly isMaximized?: boolean
     readonly overrideBrowserWindowOptions?: Record<string, unknown>
 }
 

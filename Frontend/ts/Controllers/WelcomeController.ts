@@ -220,6 +220,7 @@ export class WelcomeController extends ViewController {
         const url = `${window.location.origin}${this.context.routeBuilder.build("Editor", {project: projectID})}`
         await this.context.desktopBridge.showWindow({
             url,
+            isMaximized: true,
             overrideBrowserWindowOptions: {
                 width: 1280,
                 height: 760,

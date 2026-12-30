@@ -253,6 +253,10 @@ ipcMain.on("showWindow", (event, arg: ShowWindowPayload) => {
     setupWindowErrorHandling(window)
 
     showWindowWithAppearance(window)
+    // Before the page loads: the graph and the schema fit themselves to the window once, when they open.
+    if (arg.isMaximized) {
+        window.maximize()
+    }
     void window.loadURL(arg.url)
 })
 
