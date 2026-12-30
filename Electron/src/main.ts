@@ -1,4 +1,4 @@
-import {app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session, shell} from "electron"
+import {app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, screen, session, shell} from "electron"
 import path from "node:path"
 import type {ErrorBoxPayload, ShowWindowPayload} from "./window-api"
 const ENTRY_URL = "http://localhost:8000/"
@@ -29,7 +29,12 @@ const applyWindowAppearance = (window: BrowserWindow): void => {
 
 nativeTheme.on("updated", () => BrowserWindow.getAllWindows().forEach(applyWindowAppearance))
 
-const showWindowWithAppearance = (window: BrowserWindow): void => {
+const showWindowWithAppearance = (window: BrowserWindow, isMaximized = false): void => {
+    const restoredBounds = window.getBounds()
+    if (isMaximized) {
+        // The graph and the schema fit themselves to the window once, when they open, so the page loads at the size it will have.
+        window.setBounds(screen.getDisplayMatching(restoredBounds).workArea)
+    }
     window.on("ready-to-show", () => {
         void window.webContents.executeJavaScript("document.documentElement.dataset.themePreference")
             .then((preference: unknown) => {
@@ -40,7 +45,15 @@ const showWindowWithAppearance = (window: BrowserWindow): void => {
             })
             .catch(() => undefined)
             .finally(() => {
-                if (!window.isDestroyed()) {
+                if (window.isDestroyed()) {
+                    return
+                }
+                if (isMaximized && !window.isVisible()) {
+                    // Maximizing is what shows the window. Done any earlier, it opens empty.
+                    window.setBounds(restoredBounds)
+                    window.maximize()
+                    window.focus()
+                } else {
                     window.show()
                 }
             })
@@ -252,11 +265,7 @@ ipcMain.on("showWindow", (event, arg: ShowWindowPayload) => {
 
     setupWindowErrorHandling(window)
 
-    showWindowWithAppearance(window)
-    // Before the page loads: the graph and the schema fit themselves to the window once, when they open.
-    if (arg.isMaximized) {
-        window.maximize()
-    }
+    showWindowWithAppearance(window, arg.isMaximized)
     void window.loadURL(arg.url)
 })
 
