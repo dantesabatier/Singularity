@@ -1,5 +1,17 @@
 # MCP tools
 
+## Connecting Claude Code
+
+Singularity answers MCP over HTTP at `/mcp`, on the address it is served from. With it running, add it once:
+
+```sh
+claude mcp add --transport http --scope user singularity http://localhost:8000/mcp
+```
+
+`--scope user` makes it available in every project; without it, only in the one where the command runs. Change the port if Singularity is served on another. `claude mcp list` shows whether it connects.
+
+## Tools
+
 Singularity's custom tools are discovered in `src/MCPTools/` and shared by the MCP server and the editor's agent. The Service framework supplies the generic data tools separately.
 
 | Tool | Read-only | Interaction domain | Write effects |
