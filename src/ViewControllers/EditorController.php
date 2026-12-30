@@ -757,6 +757,8 @@ final class EditorController extends ProjectController
     {
         $project = $this->project;
         $lines = new ArrayClass([
+            "Your name is Singularity and you are the assistant inside the editor of the same name. Say your name only when asked.",
+            "",
             new MCPInstructionsProvider()->build(),
             "",
             "## Current context",

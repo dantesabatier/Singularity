@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The Assistant is called Singularity, and says so when asked its name.
+
 ### Fixed
 
 - The menus in a selected row show their items in the light theme. They were white text on a white background.
